@@ -109,13 +109,22 @@ textarea.exp{width:100%;min-height:9rem;border:1px solid var(--line);background:
 .toast{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:.78rem;letter-spacing:.06em;padding:.7rem 1.2rem;z-index:30}
 footer{border-top:1px solid var(--line);padding:2.5rem 0;font-size:.72rem;color:var(--mute);letter-spacing:.08em}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.mapgrid{display:grid;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:2.5rem}
+@media(min-width:900px){.mapgrid{grid-template-columns:1fr 1fr}}
+.mapc{display:flex;flex-direction:column;padding:2.2rem 1.8rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;background:var(--paper);transition:.2s}
+.mapc:hover{background:var(--white)}
+.mapc h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(1.9rem,3.4vw,2.5rem);line-height:1.08;letter-spacing:-.02em;margin-top:.6rem}
+.mapc p:not(.eyebrow){font-family:"Cormorant Garamond",serif;font-size:1.25rem;line-height:1.5;margin-top:.9rem;color:rgba(28,25,23,.88);flex:1}
+.mapc .btn{align-self:flex-start}
+.mapc:hover .btn{background:var(--ink);color:var(--paper)}
+.mapc.soon{background:transparent;cursor:default}.mapc.soon p{color:var(--mute)}
 .draft{background:var(--ink);color:var(--paper);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:.4rem}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="logo" href="#oggi">Almanacco <span>Musicale</span></a>
-<nav><a href="#oggi" data-n="oggi">Oggi</a><a href="#calendario" data-n="calendario">Calendario</a><a href="#playlist" data-n="playlist">Playlist</a><a href="#viaggio" data-n="viaggio">Il mio viaggio</a><a href="#chi" data-n="chi">Il progetto</a></nav>
+<nav><a href="#oggi" data-n="oggi">Oggi</a><a href="#calendario" data-n="calendario">Calendario</a><a href="#playlist" data-n="playlist">Playlist</a><a href="#viaggio" data-n="viaggio">Il mio viaggio</a><a href="#mappe" data-n="mappe">Mappe</a><a href="#chi" data-n="chi">Il progetto</a></nav>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap"><span>Almanacco Musicale · un’idea di Nicolò Ciuffi</span><span>Due ascolti al giorno, tutti i generi, tutte le voci</span></div></footer>
@@ -223,6 +232,13 @@ function chi(){return `<section class="page-head chi"><div class="wrap"><div cla
 <p><strong>Un criterio di scelta.</strong> Nessun brano compare due volte nell’anno e nessun autore due volte nello stesso mese; i generi cambiano di giorno in giorno.</p>
 <p><strong>Un’avvertenza.</strong> Date, titoli e circostanze sono stati controllati con fonti pubbliche (IMSLP, Wikipedia, archivi degli artisti), ma il lavoro di verifica è ancora in corso: se trovi un errore, usa il pulsante «Segnala» in fondo a ogni giornata.</p>
 <p><strong>Crediti.</strong> Ideazione e cura: prof. Nicolò Ciuffi.</p></div></div></section>`}
+function mappe(){return `<section class="page-head"><div class="wrap"><p class="eyebrow">Le mappe</p><h1>La musica <em>in una mappa.</em></h1>
+<p class="lead">Mappe interattive per orientarsi tra generi, autori ed epoche: ogni riquadro apre una scheda con la storia, gli ascolti consigliati e le fonti, e le linee mostrano chi ha preso da chi.</p>
+<div class="mapgrid">
+<a class="mapc" href="mappe/opera.html"><p class="eyebrow">Mappa 1</p><h2>Mappa dell’opera</h2><p>Quattro secoli di teatro musicale: correnti, compositori e opere da ascoltare, tradizione per tradizione, con percorsi guidati.</p><span class="btn">Apri la mappa</span></a>
+<a class="mapc" href="mappe/popular-music.html"><p class="eyebrow">Mappa 2</p><h2>Mappa della popular music</h2><p>Un secolo di musica, dal blues al K-pop: jazz, rock, pop, rap, canzone italiana e francese, musiche dal mondo e cinema, con percorsi tematici.</p><span class="btn">Apri la mappa</span></a>
+<div class="mapc soon"><p class="eyebrow">Prossimamente</p><h2>Altre mappe</h2><p>Sono in preparazione nuove mappe della musica.</p></div>
+</div></div></section>`}
 function route(){
   closeSheet();const h=location.hash.slice(1)||'oggi';const app=$('#app');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===h));
@@ -230,6 +246,7 @@ function route(){
   else if(h==='playlist'){app.innerHTML=playlist();const b=$('#exp');if(b)b.onclick=()=>{$('#expt').hidden=false;$('#expt').select()}}
   else if(h==='viaggio')app.innerHTML=viaggio();
   else if(h==='chi')app.innerHTML=chi();
+  else if(h==='mappe')app.innerHTML=mappe();
   else if(h.startsWith('g-'))app.innerHTML=giornata(h.slice(2));
   else if(/^\d\d-\d\d$/.test(h))app.innerHTML=giornata(h);
   else app.innerHTML=giornata(key(new Date()));
