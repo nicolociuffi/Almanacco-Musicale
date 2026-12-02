@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="La storia dell'opera in una mappa interattiva: correnti, compositori, opere da ascoltare e percorsi guidati.">
+<title>Mappa dell'opera · Almanacco Musicale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: mappa verticale (tempo dall'alto in basso, una colonna per tradizione nazionale,
+   due corsie per Francia e area tedesca) a sinistra; scheda della corrente selezionata a destra. */
+:root{
+  --bg:#f3f1f3; --surface:#ffffff; --ink:#1d1a1f; --muted:#6a636b; --line:#d8d3d8;
+  --accent:#a3122f;
+  --c0:#2a7a4b; --c1:#2b5fa8; --c2:#96670a; --c3:#7a3fa0; --c4:#0f7880;
+  --display:"Bodoni Moda","Bodoni 72","Didot",Georgia,serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151217; --surface:#201c23; --ink:#ece8ee; --muted:#a79fae; --line:#3b3541;
+    --accent:#ff6b81;
+    --c0:#6fcf97; --c1:#7fb0ff; --c2:#e0b24a; --c3:#c79bf0; --c4:#5fd0d8;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151217; --surface:#201c23; --ink:#ece8ee; --muted:#a79fae; --line:#3b3541;
+  --accent:#ff6b81;
+  --c0:#6fcf97; --c1:#7fb0ff; --c2:#e0b24a; --c3:#c79bf0; --c4:#5fd0d8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+header{padding:28px 20px 14px;max-width:1560px;margin:0 auto}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:68ch;margin:0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:16px}
+.search{position:relative;flex:0 1 320px;min-width:220px}
+.search label{position:absolute;left:-9999px}
+#q{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+#q::placeholder{color:var(--muted)}
+#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#res{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;display:none;max-height:320px;overflow:auto}
+#res.open{display:block}
+#res button{all:unset;display:block;width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;cursor:pointer}
+#res button:hover,#res button:focus-visible{background:var(--bg)}
+#res .s{display:block;font-size:12px;color:var(--muted)}
+#res .empty{padding:7px 9px;color:var(--muted);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;flex-basis:100%;font-size:14px}
+.tools span{color:var(--muted);margin-right:6px}
+.seg{display:inline-flex;align-items:center}
+.seg button,.plain,.sel select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+.seg button:first-of-type{border-radius:8px 0 0 8px;border-right:0}
+.seg button:last-of-type{border-radius:0 8px 8px 0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plain,.sel select{border-radius:8px}
+.tools button:focus-visible,.sel select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.gl{all:unset;cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px}
+button.gl:hover{color:var(--accent)}
+button.gl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gldef{margin:8px 0 2px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:14px}
+button.more{all:unset;cursor:pointer;display:inline-block;margin-top:10px;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:2px}
+dl.gloss{margin:0;display:flex;flex-direction:column;gap:2px}
+dl.gloss dt{font-weight:600;margin-top:10px}
+dl.gloss dd{margin:0;color:var(--muted);font-size:14px}
+.famlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.famlist button,.plist button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--bc,var(--accent));border-radius:6px;font-size:15px}
+.famlist button:hover,.plist button:hover,.starts button:hover{background:var(--bg)}
+.famlist .c{color:var(--muted);font-size:13px;white-space:nowrap}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plist button{display:block}.plist b{display:block}.plist span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.starts{display:flex;flex-wrap:wrap;gap:6px}
+.starts button{all:unset;cursor:pointer;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;border-left:4px solid var(--bc)}
+.famlist button:focus-visible,.plist button:focus-visible,.starts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pathbox{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 16px}
+.pathbox p{margin:0}
+.pathbox .pt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pathbox .pn{font-weight:700;margin-top:2px}
+.pathbox .pd{color:var(--muted);font-size:14px;margin-top:6px}
+.pathbox .px{margin-top:6px}
+.pathbox a.pl{display:inline-block;margin-top:8px;color:var(--accent);font-size:14px;text-underline-offset:2px}
+.pathbox .pb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pathbox .pb button{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.pathbox .pb button:disabled{opacity:.45;cursor:default}
+.pathbox .pb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pbc{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pbc.cur{fill:var(--ink)}
+.pbt{fill:var(--surface);font:700 11px var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:44px;height:10px;flex:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;max-width:1560px;margin:0 auto;padding:0 20px 40px;align-items:start}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+#map{display:block;min-width:1000px;width:100%;height:auto}
+#panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 20px 22px;border-top:5px solid var(--pc,var(--accent))}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pc,var(--accent));margin:0 0 6px}
+#panel h2{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.when{color:var(--muted);margin:0 0 12px;font-variant-numeric:tabular-nums}
+#panel h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;font-weight:700}
+#panel p.desc{margin:0}
+#panel p.desc+p.desc{margin-top:10px}
+dl.comp dt a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px}
+dl.comp dt a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+ul.src{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+ul.src a{color:var(--accent);text-underline-offset:2px}
+dl.comp{margin:0;display:flex;flex-direction:column;gap:8px}
+dl.comp dt{font-weight:600}
+dl.comp dt span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+dl.comp dd{margin:0;color:var(--muted);font-size:14px}
+ul.listen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.listen li{border-left:2px solid var(--line);padding-left:10px}
+ul.listen .work{font-weight:600}
+ul.listen .piece{color:var(--muted)}
+ul.listen a{color:var(--accent);font-size:13px;text-underline-offset:2px}
+.rel{display:flex;flex-direction:column;gap:6px}
+.rel button{all:unset;cursor:pointer;display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;border-left:4px solid var(--bc,var(--line))}
+.rel button:hover{background:var(--bg)}
+.rel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rel .n{font-weight:600}
+.rel .t{font-size:12px;color:var(--muted);display:block}
+.rel .t b{font-weight:700}
+.rel .t b.reaction{color:var(--accent)}
+.none{color:var(--muted);margin:0;font-size:14px}
+footer{max-width:1560px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:13px}
+footer p{max-width:75ch;margin:0}
+
+/* SVG */
+.grid{stroke:var(--line);stroke-width:1}
+.yl{fill:var(--muted);font:500 11px var(--body);font-variant-numeric:tabular-nums}
+.per{fill:var(--muted);font:700 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase}
+.perbar{stroke:var(--line);stroke-width:1}
+.colh{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.lane{fill:var(--muted);font:500 10.5px var(--body)}
+.colsep{stroke:var(--line);stroke-width:1;stroke-dasharray:1 5}
+.link{fill:none;stroke:var(--ink);stroke-width:1.3;opacity:.2;transition:opacity .15s}
+.link.influence{stroke-dasharray:6 5}
+.link.reaction{stroke:var(--accent);stroke-dasharray:2 5;stroke-linecap:round;stroke-width:1.9}
+.link.on{opacity:1;stroke-width:2.2}
+.link.reaction.on{stroke-width:2.6}
+.mk{fill:var(--ink)} .mkr{fill:var(--accent)}
+.node{cursor:pointer}
+.node rect.b{fill:var(--surface);stroke:var(--nc);stroke-width:1.3}
+.node rect.s{fill:var(--nc)}
+.node text.nm{fill:var(--ink);font:600 12.5px var(--body)}
+.node text.yr{fill:var(--muted);font:500 11px var(--body);font-variant-numeric:tabular-nums}
+.node:hover rect.b{stroke-width:2.4}
+.node.near rect.b{stroke-width:2.2}
+.node.sel rect.b{stroke:var(--ink);stroke-width:2.6}
+.node:focus{outline:none}
+.node:focus-visible rect.b{stroke:var(--accent);stroke-width:3}
+@media (prefers-reduced-motion: reduce){.link{transition:none}}
+@media (max-width:1040px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 24px}
+  header{padding:22px 16px 12px}
+  #panel{position:sticky;top:auto;bottom:0;max-height:46vh;margin-top:12px;border-radius:10px 10px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  #panel h2{font-size:23px}
+  footer{padding:0 16px 28px}
+}
+:root[data-theme="light"]{--bg:#FDFBF7;--surface:#FFFFFF;--ink:#1C1917;--muted:#78716C;--line:#EAE5D9;--accent:#7A1A2E;
+  --display:"Cormorant Garamond","Times New Roman",serif;--body:"Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34px,5vw,58px)!important}
+#panel h2{font-weight:600!important;letter-spacing:-.01em}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg)}
+.sitebar .in{max-width:1680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px 22px;flex-wrap:wrap;min-height:58px}
+.sitebar .logo{font-family:"Cormorant Garamond",serif;font-size:1.45rem;font-weight:600;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.sitebar .logo span{color:#7A1A2E}
+.sitebar nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+.sitebar nav a{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover,.sitebar nav a.on{color:var(--ink);border-bottom-color:#7A1A2E}
+</style>
+</head>
+<body>
+<div class="sitebar"><div class="in"><a class="logo" href="../index.html#oggi">Almanacco <span>Musicale</span></a>
+<nav aria-label="Almanacco Musicale"><a href="../index.html#oggi">Oggi</a><a href="../index.html#calendario">Calendario</a><a href="../index.html#mappe" class="on">Mappe</a><a href="../index.html#chi">Il progetto</a></nav></div></div>
+
+<header>
+  <h1>Mappa dell'opera</h1>
+  <p class="lede">Quattro secoli di teatro musicale, dalla favola in musica del 1600 al minimalismo americano. Il tempo scorre dall'alto in basso; ogni colonna è una tradizione nazionale, e Francia e area tedesca hanno una seconda corsia per i generi con dialoghi parlati. Scegli una corrente per leggerne la scheda, oppure segui un percorso guidato. Il testo ha due livelli, breve e completo, e i termini tecnici sottolineati si aprono con un tocco.</p>
+  <div class="bar">
+    <div class="search">
+      <label for="q">Cerca una corrente, un compositore o un'opera</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Cerca: Rossini, Carmen, verismo…">
+      <ul id="res"></ul>
+    </div>
+    <div class="legend" aria-label="Legenda dei collegamenti">
+      <span><svg viewBox="0 0 44 10" aria-hidden="true"><line x1="0" y1="5" x2="44" y2="5" stroke="currentColor" stroke-width="2"/></svg>Derivazione diretta</span>
+      <span><svg viewBox="0 0 44 10" aria-hidden="true"><line x1="0" y1="5" x2="44" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/></svg>Influenza</span>
+      <span><svg viewBox="0 0 44 10" aria-hidden="true"><line x1="1" y1="5" x2="44" y2="5" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/></svg>Reazione polemica</span>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Livello del testo"><span>Testo</span><button type="button" id="lvS">Breve</button><button type="button" id="lvF">Completo</button></div>
+      <label class="sel"><span>Percorso guidato</span><select id="path"><option value="">Nessuno</option></select></label>
+      <button type="button" id="homeb" class="plain">Inizio</button>
+      <button type="button" id="glb" class="plain">Glossario</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="mapbox"><svg id="map" role="group" aria-label="Mappa delle correnti dell'opera dal 1600 a oggi"></svg></div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+
+<footer><p id="foot"></p></footer>
+
+<script>
+(function(){
+"use strict";
+var COLS=["Italia","Francia","Area tedesca","Russia e Boemia","Inghilterra e USA"];
+// corsie: indice = corsia sulla mappa, valore = tradizione
+var SLOTS=[0,1,1,2,2,3,4];
+var LANE={1:"opera e dramma",2:"parlati e teatro leggero",3:"opera e dramma",4:"parlati e teatro leggero"};
+var W_EN="https://en.wikipedia.org/wiki/";
+// n nome, y anno d'avvio, s corsia, pl luoghi, d descrizione (paragrafi),
+// k compositori [nome, date, opere, (termine di ricerca)], l ascolti [compositore, opera, anno, brano], f fonti [etichetta, url]
+var N=[
+ {id:"favola",n:"Favola in musica",y:1600,s:0,pl:"Firenze, Mantova",
+  d:["L'opera nasce a Firenze dalle discussioni della Camerata riunita in casa del conte Giovanni de' Bardi a partire dal 1573. Musicisti e letterati come Vincenzo Galilei, Girolamo Mei e Giulio Caccini volevano ritrovare la forza espressiva della tragedia greca, che immaginavano interamente cantata, e contestavano la polifonia perché rendeva incomprensibili le parole. La soluzione fu la monodia: una voce sola, sostenuta da pochi accordi, che declama il testo a metà strada fra il parlare e il cantare.",
+     "Il primo esperimento, la Dafne di Peri su versi di Rinuccini (carnevale 1598), è quasi del tutto perduto. La più antica partitura d'opera conservata è l'Euridice dello stesso Peri, eseguita a Palazzo Pitti il 6 ottobre 1600 per le nozze di Maria de' Medici con Enrico IV di Francia.",
+     "Sette anni dopo, a Mantova, Monteverdi trasforma l'esperimento in teatro compiuto: L'Orfeo alterna recitativo, arie strofiche, cori, danze e ritornelli strumentali, e indica in partitura quali strumenti devono suonare. È la più antica opera rimasta stabilmente in repertorio."],
+  k:[["Jacopo Peri","1561–1633","Dafne (1598), Euridice (1600)"],["Giulio Caccini","1551–1618","Euridice (1602)"],["Claudio Monteverdi","1567–1643","L'Orfeo (1607), L'Arianna (1608)"]],
+  l:[["Monteverdi","L'Orfeo",1607,"Toccata"],["Monteverdi","L'Orfeo",1607,"«Possente spirto»"],["Monteverdi","L'Orfeo",1607,"«Vi ricorda, o boschi ombrosi»"],["Monteverdi","L'Arianna",1608,"Lamento d'Arianna «Lasciatemi morire»"],["Peri","Euridice",1600,"Prologo della Tragedia"],["Caccini","Le nuove musiche",1602,"«Amarilli, mia bella»"]],
+  f:[["Wikipedia (en), Florentine Camerata",W_EN+"Florentine_Camerata"],["Wikipedia (en), Origins of opera",W_EN+"Origins_of_opera"]]},
+ {id:"veneziana",n:"Opera veneziana",y:1637,s:0,pl:"Venezia",
+  d:["Nel 1637 il Teatro San Cassiano, di proprietà della famiglia Tron, apre al pubblico pagante con L'Andromeda di Francesco Manelli su libretto di Benedetto Ferrari. È la prima volta che l'opera esce dalle corti: a gestirla è un impresario, i palchi si affittano ai nobili e la platea è aperta a chi compra il biglietto. Entro la fine del secolo Venezia conta una decina di teatri d'opera ed è la capitale europea del genere.",
+     "Il mercato cambia lo spettacolo. I cori e le grandi orchestre costano, quindi si riducono; contano i cantanti solisti e le macchine sceniche. Le trame passano dal mito alla storia e mescolano eroi, servi e nutrici comiche. Nelle ultime opere di Monteverdi e in quelle del suo allievo Cavalli il recitativo si scioglie sempre più spesso in brevi arie, e il lamento su basso ostinato diventa un momento atteso."],
+  k:[["Claudio Monteverdi","1567–1643","Il ritorno d'Ulisse in patria (1640), L'incoronazione di Poppea (1643)"],["Francesco Cavalli","1602–1676","Giasone (1649), La Calisto (1651), Ercole amante (1662)"],["Antonio Cesti","1623–1669","Orontea (1656), Il pomo d'oro (1668)"]],
+  l:[["Monteverdi","L'incoronazione di Poppea",1643,"«Pur ti miro»"],["Monteverdi","L'incoronazione di Poppea",1643,"«Addio, Roma»"],["Monteverdi","Il ritorno d'Ulisse in patria",1640,"«Di misera regina»"],["Cavalli","Giasone",1649,"«Delizie, contenti»"],["Cavalli","La Calisto",1651,"«Piante ombrose»"],["Cesti","Orontea",1656,"«Intorno all'idol mio»"]],
+  f:[["Wikipedia (it), La Calisto","https://it.wikipedia.org/wiki/La_Calisto"],["Gramophone, Cavalli: Giasone","https://www.gramophone.co.uk/reviews/cavalli-giasone-0"],["Wikipedia (en), Teatro San Cassiano",W_EN+"Teatro_San_Cassiano"],["Cambridge Companion to Seventeenth-Century Opera, cap. 5","https://www.cambridge.org/core/books/cambridge-companion-to-seventeenthcentury-opera/opera-for-a-paying-public-italy-c-1637c-1700/14208E41A8D6F019830093DD99F97299"]]},
+ {id:"seria",n:"Opera seria",y:1710,s:0,pl:"Napoli, Roma, Londra, Vienna",
+  d:["È lo stile che domina l'Europa dagli anni Dieci del Settecento fino al 1770 circa. Nasce da una riforma letteraria: l'Accademia dell'Arcadia e Apostolo Zeno eliminano le scene comiche, gli intrecci «immorali» e gli eccessi spettacolari, e chiedono soggetti storici o mitologici in cui la virtù viene premiata. Pietro Metastasio, poeta della corte di Vienna, fissa il modello: i suoi libretti vengono messi in musica decine di volte da compositori diversi.",
+     "La struttura è rigida: tre atti, recitativo secco per l'azione e arie col da capo (A–B–A) per gli affetti, con la ripresa ornata a piacere dal cantante, che dopo l'aria esce di scena. I duetti sono rari, il coro compare quasi solo nel lieto fine. I protagonisti sono i castrati, come Farinelli, e le prime donne.",
+     "Il sistema entra in crisi quando Jommelli, Traetta e poi Gluck danno più peso all'orchestra e al dramma. Tra gli ultimi esempi c'è La clemenza di Tito di Mozart (1791)."],
+  k:[["Alessandro Scarlatti","1660–1725","Mitridate Eupatore (1707), Griselda (1721)"],["Georg Friedrich Händel","1685–1759","Rinaldo (1711), Giulio Cesare (1724), Alcina (1735)"],["Antonio Vivaldi","1678–1741","Il Giustino (1724), Orlando furioso (1727)"],["Johann Adolf Hasse","1699–1783","Artaserse (1730), Cleofide (1731)"],["Wolfgang Amadeus Mozart","1756–1791","Idomeneo (1781), La clemenza di Tito (1791)"]],
+  l:[["Händel","Rinaldo",1711,"«Lascia ch'io pianga»"],["Händel","Giulio Cesare",1724,"«Piangerò la sorte mia»"],["Händel","Alcina",1735,"«Verdi prati»"],["Vivaldi","Il Giustino",1724,"«Vedrò con mio diletto»"],["Broschi","Artaserse",1734,"«Son qual nave ch'agitata» (scritta per Farinelli)"],["Mozart","La clemenza di Tito",1791,"«Parto, parto»"]],
+  f:[["Wikipedia (en), Opera seria",W_EN+"Opera_seria"],["Encyclopaedia Britannica, Opera seria","https://britannica.com/print/article/429874"]]},
+ {id:"buffa",n:"Opera buffa",y:1733,s:0,pl:"Napoli, Venezia, Vienna",
+  d:["L'opera comica nasce a Napoli nei primi anni del Settecento con commedie in dialetto come La Cilla (1706), ambientate fra gente comune. In parallelo, i teatri d'opera seria riempiono gli intervalli con gli intermezzi: brevi farse a due personaggi. Il più celebre, La serva padrona di Pergolesi, va in scena al San Bartolomeo nel 1733 fra gli atti del Prigionier superbo; l'opera seria fu presto dimenticata, l'intermezzo fece il giro d'Europa.",
+     "A metà secolo Goldoni e Galuppi a Venezia danno al genere tre atti e una vera trama (Il filosofo di campagna, 1754), e La Cecchina di Piccinni (1760) vi aggiunge il sentimento. Le voci sono quelle naturali: soprano brillante, tenore amoroso, basso buffo, niente castrati. La novità musicale più importante è il finale d'atto, in cui i personaggi entrano uno dopo l'altro e l'azione procede cantando.",
+     "Con Mozart e Da Ponte la commedia acquista profondità drammatica. Il genere si chiude a metà Ottocento con il Don Pasquale di Donizetti (1843)."],
+  k:[["Giovanni Battista Pergolesi","1710–1736","Lo frate 'nnamorato (1732), La serva padrona (1733)"],["Baldassare Galuppi","1706–1785","Il filosofo di campagna (1754)"],["Niccolò Piccinni","1728–1800","La buona figliola (1760)"],["Giovanni Paisiello","1740–1816","Il barbiere di Siviglia (1782), Nina (1789)"],["Domenico Cimarosa","1749–1801","Il matrimonio segreto (1792)"],["Wolfgang Amadeus Mozart","1756–1791","Le nozze di Figaro (1786), Don Giovanni (1787), Così fan tutte (1790)"]],
+  l:[["Pergolesi","La serva padrona",1733,"«Stizzoso, mio stizzoso»"],["Paisiello","Nina",1789,"«Il mio ben quando verrà»"],["Mozart","Le nozze di Figaro",1786,"Finale dell'atto II"],["Mozart","Don Giovanni",1787,"«Là ci darem la mano»"],["Mozart","Così fan tutte",1790,"«Soave sia il vento»"],["Cimarosa","Il matrimonio segreto",1792,"«Pria che spunti in ciel l'aurora»"]],
+  f:[["Wikipedia (en), Opera buffa",W_EN+"Opera_buffa"],["Wikipedia (en), La serva padrona",W_EN+"La_serva_padrona"],["Encyclopaedia Britannica, Opera buffa","https://www.britannica.com/print/article/429831"]]},
+ {id:"belcanto",n:"Belcanto",y:1813,s:0,pl:"Venezia, Napoli, Milano, Parigi",
+  d:["L'espressione «bel canto» entra nell'uso solo verso il 1860, quando si comincia a rimpiangere uno stile ormai al tramonto: legato, agilità, messa di voce, ornamenti scelti dal cantante. Oggi indica soprattutto l'opera italiana del primo Ottocento, quella di Rossini, Bellini e Donizetti.",
+     "Rossini, che esordisce a Venezia nel 1810 e si impone nel 1813 con Tancredi e L'italiana in Algeri, dà alle scene una forma ricorrente: un tempo lento cantabile, un episodio di passaggio, una cabaletta veloce. Unisce il ritmo dell'opera buffa alla nobiltà di quella seria e pretende che i cantanti eseguano gli abbellimenti scritti da lui. Bellini lavora sulla melodia lunga e spoglia; Donizetti, con circa settanta titoli, spinge verso un dramma più rapido e violento e prepara la strada a Verdi.",
+     "Molte di queste opere uscirono dal repertorio quando si affermarono voci più pesanti. Vi sono rientrate dagli anni Cinquanta del Novecento grazie a interpreti come Maria Callas, Joan Sutherland e Marilyn Horne."],
+  k:[["Gioachino Rossini","1792–1868","Tancredi (1813), L'italiana in Algeri (1813), Il barbiere di Siviglia (1816), La Cenerentola (1817), Semiramide (1823)"],["Vincenzo Bellini","1801–1835","La sonnambula (1831), Norma (1831), I puritani (1835)"],["Gaetano Donizetti","1797–1848","Anna Bolena (1830), L'elisir d'amore (1832), Lucia di Lammermoor (1835), Don Pasquale (1843)"]],
+  l:[["Rossini","Il barbiere di Siviglia",1816,"«Largo al factotum»"],["Rossini","La Cenerentola",1817,"«Nacqui all'affanno… Non più mesta»"],["Rossini","Semiramide",1823,"«Bel raggio lusinghier»"],["Bellini","Norma",1831,"«Casta diva»"],["Bellini","I puritani",1835,"«A te, o cara»"],["Donizetti","L'elisir d'amore",1832,"«Una furtiva lagrima»"],["Donizetti","Lucia di Lammermoor",1835,"Scena della pazzia"]],
+  f:[["Wikipedia (en), Bel canto",W_EN+"Bel_canto"],["Encyclopaedia Britannica, Opera: Italy in the first half of the 19th century","https://www.britannica.com/art/opera-music/Italy-in-the-first-half-of-the-19th-century"]]},
+ {id:"verdi",n:"Giuseppe Verdi",y:1842,s:0,pl:"Milano, Venezia, Roma, Parigi",
+  d:["Nabucco va in scena alla Scala il 9 marzo 1842 e apre quelli che Verdi chiamerà gli «anni di galera»: una ventina di opere in sedici anni. Le prime seguono le forme ereditate da Rossini, ma con una concisione e un'energia nuove. Con Rigoletto (Venezia 1851), Il trovatore (Roma 1853) e La traviata (Venezia 1853, accolta male alla prima) i numeri si fondono in scene ampie, e ogni opera ha un proprio colore, quello che Verdi chiamava «tinta».",
+     "I lavori scritti per Parigi, da Les vêpres siciliennes a Don Carlos, e Aida (Il Cairo 1871) assorbono le dimensioni del grand opéra. Dopo un lungo silenzio, la collaborazione con Arrigo Boito produce la revisione di Simon Boccanegra (1881), Otello (1887) e Falstaff (1893), in cui le forme tradizionali sono compresse in un flusso continuo.",
+     "Sul Verdi «bardo del Risorgimento» gli storici sono oggi più cauti: il bis di «Va, pensiero» alla prima è una leggenda, anche se il coro divenne davvero un simbolo nazionale."],
+  k:[["Giuseppe Verdi","1813–1901","Nabucco (1842), Macbeth (1847), Rigoletto (1851), Il trovatore (1853), La traviata (1853), Un ballo in maschera (1859), Aida (1871), Otello (1887), Falstaff (1893)"]],
+  l:[["Verdi","Nabucco",1842,"«Va, pensiero»"],["Verdi","Rigoletto",1851,"Quartetto «Bella figlia dell'amore»"],["Verdi","Il trovatore",1853,"«Di quella pira»"],["Verdi","La traviata",1853,"«Sempre libera»"],["Verdi","Aida",1871,"Marcia trionfale"],["Verdi","Otello",1887,"«Ave Maria»"],["Verdi","Falstaff",1893,"Fuga finale «Tutto nel mondo è burla»"]],
+  f:[["Wikipedia (en), Giuseppe Verdi",W_EN+"Giuseppe_Verdi"]]},
+ {id:"scapigliatura",n:"Scapigliatura",y:1868,s:0,pl:"Milano",
+  d:["La Scapigliatura è il movimento di giovani scrittori e artisti milanesi che, negli anni dopo l'Unità, vuole svecchiare la cultura italiana guardando a Parigi e alla Germania. In musica i suoi portavoce sono Arrigo Boito e Franco Faccio. Nel 1863 un'ode di Boito sull'arte italiana da risanare fu presa da Verdi come un'offesa personale.",
+     "Il 5 marzo 1868 Boito, autore di versi e musica, dirige alla Scala il suo Mefistofele: è un fiasco, e l'opera viene ritirata dopo due sere. Tornerà con successo, molto accorciata, a Bologna nel 1875. Con lo pseudonimo Tobia Gorrio Boito scrive poi il libretto della Gioconda di Ponchielli (1876), che unisce masse, balletto e colpi di scena del grand opéra alla vocalità italiana.",
+     "Il gruppo fa da ponte fra due epoche: Boito diventa il librettista dell'ultimo Verdi, e Ponchielli, insegnante al Conservatorio di Milano, ha fra gli allievi Puccini e Mascagni."],
+  k:[["Arrigo Boito","1842–1918","Mefistofele (1868; seconda versione 1875), Nerone (1924, postumo)"],["Franco Faccio","1840–1891","Amleto (1865)"],["Amilcare Ponchielli","1834–1886","La Gioconda (1876)"],["Alfredo Catalani","1854–1893","Loreley (1890), La Wally (1892)"]],
+  l:[["Boito","Mefistofele",1868,"Prologo in cielo"],["Boito","Mefistofele",1868,"«L'altra notte in fondo al mare»"],["Ponchielli","La Gioconda",1876,"Danza delle ore"],["Ponchielli","La Gioconda",1876,"«Cielo e mar»"],["Ponchielli","La Gioconda",1876,"«Suicidio!»"],["Catalani","La Wally",1892,"«Ebben? Ne andrò lontana»"]],
+  f:[["Treccani, Boito (Dizionario Biografico)","https://www.treccani.it/enciclopedia/arrigo-boito_(Dizionario-Biografico)/"],["Treccani, Faccio (Dizionario Biografico)","https://www.treccani.it/enciclopedia/faccio-francesco-antonio-detto-franco_(Dizionario-Biografico)/"],["Wikipedia (en), Arrigo Boito",W_EN+"Arrigo_Boito"],["italianopera.org, Arrigo Boito","https://www.italianopera.org/en/artists/poets/librettists/b/boito-arrigo/"]]},
+ {id:"verismo",n:"Verismo",y:1890,s:0,pl:"Roma, Milano, Torino",
+  d:["La data di nascita è precisa: il 17 maggio 1890, al Teatro Costanzi di Roma, va in scena Cavalleria rusticana di Mascagni, tratta dalla novella di Verga e vincitrice del concorso per opere in un atto bandito dall'editore Sonzogno, a cui erano arrivate 73 partiture. Due anni dopo Pagliacci di Leoncavallo ne ripete il successo.",
+     "Sono opere brevi, ambientate fra contadini e gente di strada, con passioni che finiscono nel sangue. La musica scorre senza la vecchia divisione fra recitativi e numeri chiusi; le arie nascono dalla situazione scenica e il canto è declamato, più potente e meno ornato di quello del belcanto.",
+     "«Verismo» indica in senso largo tutta la Giovane Scuola (Mascagni, Leoncavallo, Giordano, Cilea, Puccini), anche quando i soggetti sono storici o esotici. Puccini è il più raffinato del gruppo, attento all'orchestra di Wagner e di Debussy; fra i suoi titoli, Tosca e Il tabarro sono quelli che la critica definisce veristi senza riserve."],
+  k:[["Pietro Mascagni","1863–1945","Cavalleria rusticana (1890), Iris (1898)"],["Ruggero Leoncavallo","1857–1919","Pagliacci (1892)"],["Umberto Giordano","1867–1948","Andrea Chénier (1896), Fedora (1898)"],["Francesco Cilea","1866–1950","Adriana Lecouvreur (1902)"],["Giacomo Puccini","1858–1924","Manon Lescaut (1893), La bohème (1896), Tosca (1900), Madama Butterfly (1904), Il tabarro (1918), Turandot (1926, postuma)"]],
+  l:[["Mascagni","Cavalleria rusticana",1890,"Intermezzo"],["Leoncavallo","Pagliacci",1892,"«Vesti la giubba»"],["Giordano","Andrea Chénier",1896,"«La mamma morta»"],["Cilea","Adriana Lecouvreur",1902,"«Io son l'umile ancella»"],["Puccini","La bohème",1896,"«Che gelida manina»"],["Puccini","Tosca",1900,"«Vissi d'arte»"],["Puccini","Madama Butterfly",1904,"«Un bel dì vedremo»"],["Puccini","Turandot",1926,"«Nessun dorma»"]],
+  f:[["Wikipedia (en), Verismo",W_EN+"Verismo"],["Wikipedia (en), Cavalleria rusticana",W_EN+"Cavalleria_rusticana"],["italianopera.org, Verismo","https://www.italianopera.org/en/history/periodization/periods/verismo/"]]},
+ {id:"novita",n:"Novecento italiano",y:1940,s:0,pl:"Firenze, Venezia, Milano",
+  d:["I compositori nati intorno al 1880 (Casella, Malipiero, Pizzetti), la cosiddetta Generazione dell'Ottanta, voltano le spalle al melodramma verista e cercano modelli nella musica italiana antica. Malipiero cura l'edizione completa delle opere di Monteverdi e scrive un teatro fatto di quadri staccati.",
+     "Luigi Dallapiccola è il primo italiano ad adottare la dodecafonia, e la usa per parlare di libertà e oppressione. Il prigioniero, composto fra il 1944 e il 1948, viene trasmesso dalla RAI il 1º dicembre 1949 e messo in scena a Firenze il 20 maggio 1950: dura meno di un'ora e si chiude con una domanda sussurrata, «La libertà?».",
+     "Nel dopoguerra Luigi Nono porta in teatro l'impegno politico con Intolleranza 1960 (Venezia 1961), fra cori su nastro e proiezioni; Luciano Berio lavora invece sulla voce e sull'ascolto, fino a Un re in ascolto (1984)."],
+  k:[["Ildebrando Pizzetti","1880–1968","Fedra (1915), Assassinio nella cattedrale (1958)"],["Gian Francesco Malipiero","1882–1973","Sette canzoni (1920), Torneo notturno (1931)"],["Luigi Dallapiccola","1904–1975","Volo di notte (1940), Il prigioniero (1949), Ulisse (1968)"],["Luigi Nono","1924–1990","Intolleranza 1960 (1961), Prometeo (1984)"],["Luciano Berio","1925–2003","Passaggio (1963), Un re in ascolto (1984)"]],
+  l:[["Dallapiccola","Il prigioniero",1949,"Prologo: ballata della Madre"],["Dallapiccola","Il prigioniero",1949,"Primo intermezzo corale"],["Nono","Intolleranza 1960",1961,"Coro iniziale"],["Nono","Prometeo",1984,"Prologo"],["Berio","Un re in ascolto",1984,"Aria di Prospero"]],
+  f:[["Wikipedia (en), Il prigioniero",W_EN+"Il_prigioniero"],["Wikipedia (en), Luigi Dallapiccola",W_EN+"Luigi_Dallapiccola"]]},
+
+ {id:"tragedie",n:"Tragédie en musique",y:1673,s:1,pl:"Parigi, Versailles",
+  d:["Il 27 aprile 1673 Lully e il poeta Philippe Quinault presentano Cadmus et Hermione, primo esempio di un genere pensato per Luigi XIV e in dichiarata alternativa all'opera italiana. Il modello è la tragedia recitata di Corneille e Racine: il recitativo segue la declamazione degli attori e le arie sono brevi.",
+     "La struttura resta fissa per quasi un secolo: un prologo allegorico che celebra il re, poi cinque atti, ognuno con un divertissement di cori e danze. I soggetti vengono dalla mitologia o dai poemi di Tasso e Ariosto, e spesso non finiscono in tragedia.",
+     "Dopo Lully il genere passa a Charpentier, Campra e Marais. Dal 1733, con Hippolyte et Aricie, Rameau lo rinnova con un'armonia e un'orchestra molto più ricche: i suoi cinque titoli ne sono considerati il vertice."],
+  k:[["Jean-Baptiste Lully","1632–1687","Cadmus et Hermione (1673), Alceste (1674), Atys (1676), Armide (1686)"],["Marc-Antoine Charpentier","1643–1704","Médée (1693)"],["André Campra","1660–1744","L'Europe galante (1697), Tancrède (1702)"],["Jean-Philippe Rameau","1683–1764","Hippolyte et Aricie (1733), Les Indes galantes (1735), Castor et Pollux (1737), Platée (1745)"]],
+  l:[["Lully","Atys",1676,"Scena del sonno «Dormons, dormons tous»"],["Lully","Armide",1686,"«Enfin il est en ma puissance»"],["Charpentier","Médée",1693,"«Quel prix de mon amour»"],["Rameau","Hippolyte et Aricie",1733,"Trio delle Parche"],["Rameau","Les Indes galantes",1735,"«Les Sauvages»"],["Rameau","Castor et Pollux",1737,"«Tristes apprêts, pâles flambeaux»"]],
+  f:[["Wikipedia (en), Tragédie en musique",W_EN+"Trag%C3%A9die_en_musique"],["Wikipedia (en), Cadmus et Hermione",W_EN+"Cadmus_et_Hermione"],["Opéra national de Paris, L'opéra au XVIIe siècle","https://www.operadeparis.fr/apropos/histoire/lopera-au-xviie-siecle"]]},
+ {id:"grandopera",n:"Grand opéra",y:1828,s:1,pl:"Parigi",
+  d:["Fra la fine degli anni Venti e il 1860 circa l'Opéra di Parigi impone in Europa un formato nuovo: opere interamente cantate, di solito in cinque atti, su grandi episodi storici, con molti personaggi, masse corali e scenografie spettacolari. Lo avevano preparato Spontini, Cherubini e il Rossini francese. Il primo titolo è La muette de Portici di Auber (29 febbraio 1828), su libretto di Scribe; nel 1830 una sua recita a Bruxelles fu la scintilla della rivolta che portò all'indipendenza del Belgio.",
+     "Dopo Guillaume Tell di Rossini (1829), il direttore Louis Véron e lo scenografo Cicéri puntano su Meyerbeer: Robert le diable (1831), Les Huguenots (1836) e Le prophète (1849) sono i successi del secolo. Il balletto a metà serata era d'obbligo: nel 1861 il Tannhäuser di Wagner, che lo collocava nel primo atto, fu ritirato dopo tre recite.",
+     "Il genere segna il primo Wagner (Rienzi) e il Verdi di Don Carlos. Les Troyens di Berlioz, che ne è l'esito più alto, fu eseguita per intero solo molto dopo la morte dell'autore."],
+  k:[["Daniel Auber","1782–1871","La muette de Portici (1828)"],["Gioachino Rossini","1792–1868","Guillaume Tell (1829)"],["Giacomo Meyerbeer","1791–1864","Robert le diable (1831), Les Huguenots (1836), Le prophète (1849), L'Africaine (1865, postuma)"],["Fromental Halévy","1799–1862","La Juive (1835)"],["Hector Berlioz","1803–1869","Les Troyens (1863)"],["Giuseppe Verdi","1813–1901","Les vêpres siciliennes (1855), Don Carlos (1867)"]],
+  l:[["Auber","La muette de Portici",1828,"Duetto «Amour sacré de la patrie»"],["Rossini","Guillaume Tell",1829,"Ouverture"],["Rossini","Guillaume Tell",1829,"«Asile héréditaire»"],["Meyerbeer","Robert le diable",1831,"Balletto delle monache"],["Halévy","La Juive",1835,"«Rachel, quand du Seigneur»"],["Meyerbeer","Les Huguenots",1836,"Benedizione dei pugnali"],["Berlioz","Les Troyens",1863,"Caccia reale e tempesta"],["Verdi","Don Carlos",1867,"Scena dell'autodafé"]],
+  f:[["Wikipedia (en), Grand opera",W_EN+"Grand_opera"],["Opéra national de Paris, Le grand opéra 1828-1867","https://www.operadeparis.fr/visites/expositions/le-grand-opera-1828-1867-le-spectacle-de-lhistoire/la-revolution-en-marche"],["Encyclopaedia Britannica, Opera","https://www.britannica.com/art/opera-music/Italy-in-the-first-half-of-the-19th-century"]]},
+ {id:"oplyrique",n:"Opéra lyrique",y:1859,s:1,pl:"Parigi",
+  d:["A metà Ottocento un terzo teatro parigino, il Théâtre-Lyrique, si inserisce fra il fasto dell'Opéra e la leggerezza dell'Opéra-Comique. Vi nasce nel marzo 1859 il Faust di Gounod, in origine con dialoghi parlati. I recitativi furono aggiunti poco dopo e il balletto nel 1869, quando l'opera passò all'Opéra: da allora è uno dei titoli più rappresentati al mondo.",
+     "Il nuovo genere prende soggetti da Goethe e Shakespeare ma li riduce alla storia d'amore, in un clima intimo. Lo stile di Gounod, fatto di melodia naturale e di rispetto per gli accenti della lingua, segna tutta la musica francese successiva: Bizet fu suo allievo, Massenet ne sviluppò il lato sensuale, e Debussy vi riconobbe un momento della sensibilità francese.",
+     "Appartiene a quest'area anche l'ultimo lavoro di Offenbach, Les contes d'Hoffmann, andato in scena postumo all'Opéra-Comique nel 1881."],
+  k:[["Charles Gounod","1818–1893","Faust (1859), Roméo et Juliette (1867)"],["Georges Bizet","1838–1875","Les pêcheurs de perles (1863)"],["Camille Saint-Saëns","1835–1921","Samson et Dalila (1877)"],["Jacques Offenbach","1819–1880","Les contes d'Hoffmann (1881, postuma)"],["Jules Massenet","1842–1912","Manon (1884), Werther (1892), Thaïs (1894)"]],
+  l:[["Gounod","Faust",1859,"Aria dei gioielli"],["Gounod","Faust",1859,"«Salut! demeure chaste et pure»"],["Gounod","Roméo et Juliette",1867,"«Je veux vivre»"],["Bizet","Les pêcheurs de perles",1863,"«Au fond du temple saint»"],["Saint-Saëns","Samson et Dalila",1877,"«Mon cœur s'ouvre à ta voix»"],["Offenbach","Les contes d'Hoffmann",1881,"Barcarola"],["Massenet","Manon",1884,"«Adieu, notre petite table»"],["Massenet","Werther",1892,"«Pourquoi me réveiller»"]],
+  f:[["Wikipedia (en), Charles Gounod",W_EN+"Charles_Gounod"],["Wikipedia (en), Jacques Offenbach",W_EN+"Jacques_Offenbach"]]},
+ {id:"debussy",n:"Debussy e Ravel",y:1902,s:1,pl:"Parigi",
+  d:["Pelléas et Mélisande, unica opera compiuta di Debussy, va in scena all'Opéra-Comique il 30 aprile 1902, diretta da André Messager con Mary Garden protagonista. Debussy l'aveva composta fra il 1893 e il 1895 mettendo in musica direttamente, con pochi tagli, il dramma simbolista di Maeterlinck.",
+     "Non ci sono arie né pezzi d'insieme: le voci seguono il ritmo del francese parlato, quasi senza melodia, mentre l'orchestra crea l'atmosfera e collega le scene con interludi. È una risposta a Wagner, di cui Debussy conserva i motivi ricorrenti ma rifiuta l'enfasi, e deve molto alla declamazione di Boris Godunov. La critica si divise; l'opera restò in repertorio e cambiò il teatro musicale francese.",
+     "Sulla stessa linea si muovono Dukas, il Ravel delle due opere brevi e, in Ungheria, il Bartók del Castello di Barbablù."],
+  k:[["Claude Debussy","1862–1918","Pelléas et Mélisande (1902)"],["Paul Dukas","1865–1935","Ariane et Barbe-bleue (1907)"],["Maurice Ravel","1875–1937","L'heure espagnole (1911), L'enfant et les sortilèges (1925)"],["Béla Bartók","1881–1945","Il castello di Barbablù (1918)"]],
+  l:[["Debussy","Pelléas et Mélisande",1902,"Scena della torre (atto III)"],["Debussy","Pelléas et Mélisande",1902,"Interludi orchestrali"],["Debussy","Pelléas et Mélisande",1902,"Morte di Mélisande (atto V)"],["Ravel","L'heure espagnole",1911,"Quintetto finale"],["Ravel","L'enfant et les sortilèges",1925,"Duetto dei gatti"],["Bartók","Il castello di Barbablù",1918,"Quinta porta"]],
+  f:[["Wikipedia (en), Pelléas et Mélisande",W_EN+"Pell%C3%A9as_et_M%C3%A9lisande_(opera)"],["Encyclopædia Universalis, Pelléas et Mélisande","https://www.universalis.fr/encyclopedie/pelleas-et-melisande/"]]},
+ {id:"novfr",n:"Novecento francese",y:1947,s:1,pl:"Parigi, Milano",
+  d:["Francis Poulenc arriva al teatro con una farsa surrealista da Apollinaire, Les mamelles de Tirésias (1947), e dieci anni dopo scrive l'opera francese più eseguita del secondo Novecento. Dialogues des Carmélites debutta alla Scala il 26 gennaio 1957, in italiano, e a Parigi il 21 giugno. Il testo di Bernanos racconta le sedici carmelitane di Compiègne ghigliottinate nel 1794.",
+     "La scrittura è tonale e la parola sempre comprensibile; nella dedica Poulenc dichiara i suoi debiti verso Monteverdi, Verdi, Musorgskij e Debussy. Nella scena finale le suore salgono al patibolo cantando il Salve Regina, e a ogni colpo della lama una voce si spegne.",
+     "Olivier Messiaen compone una sola opera, Saint François d'Assise (1983): otto quadri quasi senza azione, costruiti sui canti d'uccelli trascritti dal vero."],
+  k:[["Darius Milhaud","1892–1974","Christophe Colomb (1930)"],["Francis Poulenc","1899–1963","Les mamelles de Tirésias (1947), Dialogues des Carmélites (1957), La voix humaine (1959)"],["Olivier Messiaen","1908–1992","Saint François d'Assise (1983)"]],
+  l:[["Poulenc","Les mamelles de Tirésias",1947,"«Non, monsieur mon mari»"],["Poulenc","Dialogues des Carmélites",1957,"«Ave Maria» (atto II)"],["Poulenc","Dialogues des Carmélites",1957,"Salve Regina (scena finale)"],["Poulenc","La voix humaine",1959,"Monodramma, inizio"],["Messiaen","Saint François d'Assise",1983,"La predica agli uccelli"]],
+  f:[["Wikipedia (en), Dialogues of the Carmelites",W_EN+"Dialogues_of_the_Carmelites"],["Wikipedia (en), Opera",W_EN+"Opera"]]},
+
+ {id:"opcomique",n:"Opéra-comique",y:1752,s:2,pl:"Parigi",
+  d:["Il genere nasce all'inizio del Settecento nei teatri delle due fiere parigine, Saint-Germain e Saint-Laurent, con commedie in cui si cantavano parole nuove su motivi popolari noti a tutti (i vaudevilles). Dal 1715 questi spettacoli hanno un nome ufficiale, Opéra-Comique.",
+     "La svolta arriva con la Querelle des Bouffons (1752-1754), la polemica scatenata dalle recite parigine della Serva padrona: i sostenitori della musica italiana, Rousseau in testa, spingono verso partiture scritte apposta. Con Duni, Philidor, Monsigny e soprattutto Grétry nasce un teatro sentimentale e borghese, dove le parti cantate si alternano ai dialoghi parlati.",
+     "«Comique» non vuol dire comico: ciò che definisce il genere è il parlato. Negli anni della Rivoluzione accoglie soggetti tragici come la Médée di Cherubini (1797); nell'Ottocento torna alla commedia con Boieldieu e Auber, e nel 1875 dà alla scena una tragedia, Carmen."],
+  k:[["François-André Philidor","1726–1795","Tom Jones (1765)"],["André Grétry","1741–1813","Zémire et Azor (1771), Richard Cœur-de-lion (1784)"],["Luigi Cherubini","1760–1842","Médée (1797), Les deux journées (1800)"],["François-Adrien Boieldieu","1775–1834","La dame blanche (1825)"],["Daniel Auber","1782–1871","Fra Diavolo (1830)"],["Georges Bizet","1838–1875","Carmen (1875)"]],
+  l:[["Grétry","Zémire et Azor",1771,"«La fauvette avec ses petits»"],["Grétry","Richard Cœur-de-lion",1784,"«Ô Richard, ô mon roi»"],["Cherubini","Médée",1797,"«Vous voyez de vos fils la mère infortunée»"],["Boieldieu","La dame blanche",1825,"«Viens, gentille dame»"],["Auber","Fra Diavolo",1830,"«Voyez sur cette roche»"],["Bizet","Carmen",1875,"Habanera"],["Bizet","Carmen",1875,"«La fleur que tu m'avais jetée»"]],
+  f:[["Wikipedia (en), Opéra comique",W_EN+"Op%C3%A9ra_comique"]]},
+ {id:"operetta",n:"Operetta parigina",y:1858,s:2,pl:"Parigi",
+  d:["Dopo i primi tentativi di Hervé, è Jacques Offenbach a dare forma al genere. Nel 1855 apre il Théâtre des Bouffes-Parisiens, dove la licenza gli consente all'inizio solo atti unici con tre cantanti. Caduto il limite, Orphée aux enfers (1858) è la sua prima operetta in più atti: gli dèi dell'Olimpo si annoiano, scendono agli Inferi e ballano il galop, poi diventato sinonimo di can-can.",
+     "Negli anni Sessanta La belle Hélène, La vie parisienne e La Grande-Duchesse de Gérolstein prendono in giro la corte e la società del Secondo Impero, e insieme l'opera seria e i suoi miti. Dialoghi parlati, couplets, ritmi di danza e un'orchestra leggera sono gli ingredienti.",
+     "Dopo la guerra del 1870 e la caduta di Napoleone III Offenbach, tedesco di nascita e legato al vecchio regime, perde il favore di Parigi, mentre resta popolarissimo a Vienna, Londra e New York."],
+  k:[["Hervé","1825–1892","Mam'zelle Nitouche (1883)","Hervé compositore"],["Jacques Offenbach","1819–1880","Orphée aux enfers (1858), La belle Hélène (1864), La vie parisienne (1866), La Grande-Duchesse de Gérolstein (1867), La Périchole (1868)"],["Charles Lecocq","1832–1918","La fille de Madame Angot (1872)"]],
+  l:[["Offenbach","Orphée aux enfers",1858,"Galop infernal"],["Offenbach","La belle Hélène",1864,"«Au mont Ida»"],["Offenbach","La vie parisienne",1866,"«Je suis Brésilien, j'ai de l'or»"],["Offenbach","La Grande-Duchesse de Gérolstein",1867,"«Ah! que j'aime les militaires»"],["Offenbach","La Périchole",1868,"«Ah! quel dîner je viens de faire»"]],
+  f:[["Wikipedia (en), Jacques Offenbach",W_EN+"Jacques_Offenbach"],["Wikipedia (en), Operetta",W_EN+"Operetta"]]},
+
+ {id:"gluck",n:"Riforma di Gluck",y:1762,s:3,pl:"Vienna, Parigi",
+  d:["A Vienna, intorno al direttore dei teatri di corte Giacomo Durazzo, si forma un gruppo deciso a superare l'opera metastasiana: ne fanno parte Gluck, il poeta Ranieri de' Calzabigi e il coreografo Angiolini. Il primo frutto è Orfeo ed Euridice, in scena il 5 ottobre 1762: tre soli personaggi, cori e danze dentro l'azione, nessun recitativo secco.",
+     "La prefazione di Alceste (1767), scritta da Calzabigi e firmata da Gluck, è il manifesto della riforma: niente arie col da capo, niente virtuosismi né lunghi vocalizzi, testo intonato sillabicamente, recitativo sempre accompagnato dall'orchestra, un'ouverture che prepari il dramma.",
+     "Nel 1773 Gluck si trasferisce a Parigi, dove adatta il suo stile alla tradizione francese. Iphigénie en Aulide (1774) apre la disputa fra gluckisti e piccinnisti; Iphigénie en Tauride (1779) è il suo capolavoro. La sua lezione passa a Salieri, Cherubini e Spontini, e più tardi a Berlioz e Wagner."],
+  k:[["Christoph Willibald Gluck","1714–1787","Orfeo ed Euridice (1762), Alceste (1767), Paride ed Elena (1770), Iphigénie en Aulide (1774), Iphigénie en Tauride (1779)"],["Tommaso Traetta","1727–1779","Antigona (1772)"],["Antonio Salieri","1750–1825","Les Danaïdes (1784)"]],
+  l:[["Gluck","Orfeo ed Euridice",1762,"«Che farò senza Euridice»"],["Gluck","Orphée et Eurydice",1774,"Danza degli spiriti beati (versione di Parigi)"],["Gluck","Alceste",1767,"«Divinités du Styx» (versione di Parigi)"],["Gluck","Paride ed Elena",1770,"«O del mio dolce ardor»"],["Gluck","Iphigénie en Aulide",1774,"Ouverture"],["Gluck","Iphigénie en Tauride",1779,"«Ô malheureuse Iphigénie»"]],
+  f:[["Wikipedia (en), Christoph Willibald Gluck",W_EN+"Christoph_Willibald_Gluck"],["Wikipedia (en), Opera seria",W_EN+"Opera_seria"]]},
+ {id:"romantica",n:"Opera romantica",y:1821,s:3,pl:"Berlino, Dresda",
+  d:["Il 18 giugno 1821 va in scena allo Schauspielhaus di Berlino Der Freischütz (Il franco cacciatore) di Carl Maria von Weber, su libretto di Friedrich Kind: è considerata la prima opera romantica tedesca. Ha ancora i dialoghi parlati del Singspiel, ma il mondo è nuovo: la foresta boema, i cacciatori, il patto col demonio.",
+     "La scena della Gola del lupo, dove si fondono le pallottole magiche, resta uno dei ritratti più efficaci del soprannaturale in musica: tremoli, timbri cupi, voci parlate su un'orchestra che fa da protagonista. Le melodie hanno un tono popolare, ma sono invenzioni di Weber. Il successo fu immediato e internazionale.",
+     "Su questa strada si mettono Marschner, con i suoi vampiri e spiriti, e il giovane Wagner: L'olandese volante, Tannhäuser e Lohengrin sono ancora «opere romantiche», con motivi che ritornano a ricordare personaggi e forze."],
+  k:[["Carl Maria von Weber","1786–1826","Der Freischütz (1821), Euryanthe (1823), Oberon (1826)"],["Heinrich Marschner","1795–1861","Der Vampyr (1828), Hans Heiling (1833)"],["Richard Wagner","1813–1883","Der fliegende Holländer (1843), Tannhäuser (1845), Lohengrin (1850)"]],
+  l:[["Weber","Der Freischütz",1821,"Ouverture"],["Weber","Der Freischütz",1821,"«Leise, leise, fromme Weise»"],["Weber","Der Freischütz",1821,"Scena della Gola del lupo"],["Weber","Der Freischütz",1821,"Coro dei cacciatori"],["Wagner","Der fliegende Holländer",1843,"Ouverture"],["Wagner","Tannhäuser",1845,"Coro dei pellegrini"],["Wagner","Lohengrin",1850,"Preludio"]],
+  f:[["Wikipedia (en), Der Freischütz",W_EN+"Der_Freisch%C3%BCtz"],["Wikipedia (en), Opera",W_EN+"Opera"]]},
+ {id:"wagner",n:"Dramma wagneriano",y:1865,s:3,pl:"Monaco, Bayreuth",
+  d:["Negli scritti L'opera d'arte dell'avvenire (1849) e Opera e dramma (1851) Wagner teorizza il Gesamtkunstwerk, l'opera d'arte totale in cui poesia, musica e scena formano un unico racconto continuo. Scrive da sé i libretti, abolisce la distinzione fra aria e recitativo e affida all'orchestra una rete di Leitmotive, brevi temi legati a personaggi, oggetti e idee.",
+     "Tristan und Isolde, composta fra il 1857 e il 1859, fu giudicata ineseguibile a Vienna dopo più di settanta prove; andò in scena a Monaco il 10 giugno 1865, diretta da Hans von Bülow, grazie al re Ludwig II di Baviera. Il suo cromatismo, che rinvia di continuo la risoluzione delle dissonanze, segna tutta la musica successiva, da Mahler a Schönberg.",
+     "Per il ciclo dell'Anello Wagner fa costruire a Bayreuth un teatro apposito, con la sala al buio e l'orchestra nascosta: la tetralogia vi viene eseguita per intero nell'agosto 1876, e Parsifal nel 1882."],
+  k:[["Richard Wagner","1813–1883","Tristan und Isolde (1865), Die Meistersinger von Nürnberg (1868), Der Ring des Nibelungen (1876), Parsifal (1882)"]],
+  l:[["Wagner","Tristan und Isolde",1865,"Preludio e Morte di Isotta"],["Wagner","Die Meistersinger von Nürnberg",1868,"Preludio"],["Wagner","Die Walküre",1870,"Cavalcata delle valchirie"],["Wagner","Die Walküre",1870,"Addio di Wotan e incantesimo del fuoco"],["Wagner","Götterdämmerung",1876,"Marcia funebre di Sigfrido"],["Wagner","Parsifal",1882,"Incantesimo del Venerdì santo"]],
+  f:[["Wikipedia (en), Richard Wagner",W_EN+"Richard_Wagner"],["Wikipedia (en), Tristan und Isolde",W_EN+"Tristan_und_Isolde"]]},
+ {id:"strauss",n:"Richard Strauss",y:1905,s:3,pl:"Dresda, Vienna",
+  d:["Richard Strauss arriva all'opera da direttore d'orchestra e autore di poemi sinfonici, formato sul modello di Wagner e Liszt. Salome, dal dramma di Oscar Wilde, debutta alla Königliches Opernhaus di Dresda il 9 dicembre 1905, diretta da Ernst von Schuch, con un successo clamoroso; il soggetto scandalizzò parte della critica. Elektra (1909) spinge ancora oltre la dissonanza ed è il primo lavoro con il poeta Hugo von Hofmannsthal.",
+     "Poi Strauss cambia rotta. Der Rosenkavalier (1911), ambientato nella Vienna di Maria Teresa, torna a un linguaggio tardoromantico più dolce, pieno di valzer, e resta il suo titolo più amato. La collaborazione con Hofmannsthal prosegue con Ariadne auf Naxos e Die Frau ohne Schatten; l'ultima opera, Capriccio (1942), mette in scena una discussione su che cosa venga prima, la parola o la musica.",
+     "Nella stessa area post-wagneriana si collocano la fiaba di Humperdinck e il giovane Korngold."],
+  k:[["Engelbert Humperdinck","1854–1921","Hänsel und Gretel (1893)"],["Richard Strauss","1864–1949","Salome (1905), Elektra (1909), Der Rosenkavalier (1911), Ariadne auf Naxos (1916), Die Frau ohne Schatten (1919), Capriccio (1942)"],["Erich Wolfgang Korngold","1897–1957","Die tote Stadt (1920)"]],
+  l:[["Humperdinck","Hänsel und Gretel",1893,"Preghiera della sera"],["R. Strauss","Salome",1905,"Danza dei sette veli"],["R. Strauss","Salome",1905,"Scena finale"],["R. Strauss","Elektra",1909,"Scena del riconoscimento"],["R. Strauss","Der Rosenkavalier",1911,"Presentazione della rosa"],["R. Strauss","Der Rosenkavalier",1911,"Terzetto finale"],["R. Strauss","Ariadne auf Naxos",1916,"«Es gibt ein Reich»"],["Korngold","Die tote Stadt",1920,"«Glück, das mir verblieb»"]],
+  f:[["Treccani, Richard Strauss","https://www.treccani.it/enciclopedia/richard-strauss/"],["Wikipedia (it), Salomè","https://it.wikipedia.org/wiki/Salom%C3%A8_(opera)"],["Gramophone, Salome: which recording is best?","https://www.gramophone.co.uk/content/features/richard-strausss-salome-which-recording-is-best"],["Wikipedia (en), Richard Strauss",W_EN+"Richard_Strauss"]]},
+ {id:"espressionismo",n:"Espressionismo",y:1925,s:3,pl:"Vienna, Berlino",
+  d:["Con Arnold Schönberg e i suoi allievi Alban Berg e Anton Webern, la Seconda scuola di Vienna, la musica abbandona la tonalità. Il monodramma Erwartung, composto da Schönberg nel 1909 e rappresentato solo nel 1924, è un unico grido di mezz'ora per una donna sola in un bosco. Da Pierrot lunaire (1912) viene lo Sprechgesang, una recitazione intonata a metà fra canto e parola.",
+     "Il capolavoro teatrale è Wozzeck di Berg, dal dramma di Büchner, composto fra il 1914 e il 1922 e diretto da Erich Kleiber alla Staatsoper di Berlino il 14 dicembre 1925. Ognuna delle quindici scene poggia su una forma della musica strumentale: suite, passacaglia, fuga, invenzioni su una nota o su un ritmo. Berg voleva però che lo spettatore pensasse solo alla vicenda del soldato.",
+     "Lulu di Berg e Moses und Aron di Schönberg, scritte con il metodo dodecafonico, restarono incompiute."],
+  k:[["Arnold Schönberg","1874–1951","Erwartung (1924), Die glückliche Hand (1924), Von heute auf morgen (1930), Moses und Aron (1957, incompiuta)"],["Alban Berg","1885–1935","Wozzeck (1925), Lulu (1937, incompiuta)"]],
+  l:[["Schönberg","Erwartung",1924,"Monodramma, scena IV"],["Berg","Wozzeck",1925,"Ninna nanna di Marie (atto I, scena 3)"],["Berg","Wozzeck",1925,"Interludio in re minore (atto III)"],["Berg","Lulu",1937,"Lied der Lulu"],["Schönberg","Moses und Aron",1957,"Danza intorno al vitello d'oro"]],
+  f:[["Wikipedia (en), Wozzeck",W_EN+"Wozzeck"],["Wikipedia (en), Arnold Schoenberg",W_EN+"Arnold_Schoenberg"],["Boston Symphony Orchestra, Wozzeck","https://bso.org/works/wozzeck"]]},
+ {id:"dopoguerra",n:"Dopoguerra",y:1952,s:3,pl:"Colonia, Amburgo, Stoccolma",
+  d:["Dopo il 1945 l'avanguardia riunita a Darmstadt diffida dell'opera, vista come un genere compromesso con il passato. Hans Werner Henze sceglie la strada opposta: si allontana presto dal serialismo, nel 1953 lascia la Germania per l'Italia e scrive un teatro cantabile e politicamente schierato, da Boulevard Solitude ai Bassarids presentati al Festival di Salisburgo.",
+     "Die Soldaten di Bernd Alois Zimmermann, iniziata nel 1957 e in un primo tempo dichiarata ineseguibile dai responsabili del teatro di Colonia, va in scena il 15 febbraio 1965 diretta da Michael Gielen. Più scene si svolgono in contemporanea, con film, nastri e un complesso jazz; il tempo dell'azione è «ieri, oggi e domani».",
+     "György Ligeti risponde con il grottesco di Le Grand Macabre (1978); Karlheinz Stockhausen dedica oltre vent'anni al ciclo Licht, sette opere per i sette giorni della settimana."],
+  k:[["Bernd Alois Zimmermann","1918–1970","Die Soldaten (1965)"],["György Ligeti","1923–2006","Le Grand Macabre (1978)"],["Hans Werner Henze","1926–2012","Boulevard Solitude (1952), Der Prinz von Homburg (1960), Der junge Lord (1965), The Bassarids (1966)"],["Karlheinz Stockhausen","1928–2007","Donnerstag aus Licht (1981)"],["Aribert Reimann","1936–2024","Lear (1978)"]],
+  l:[["Henze","Boulevard Solitude",1952,"Intermezzi orchestrali"],["Zimmermann","Die Soldaten",1965,"Preludio"],["Ligeti","Le Grand Macabre",1978,"Arie di Gepopo (Mysteries of the Macabre)"],["Reimann","Lear",1978,"Scena della tempesta"],["Stockhausen","Donnerstag aus Licht",1981,"Michaels Reise um die Erde"]],
+  f:[["Wikipedia (en), Die Soldaten",W_EN+"Die_Soldaten"],["Wikipedia (en), Hans Werner Henze",W_EN+"Hans_Werner_Henze"],["Encyclopædia Universalis, Die Soldaten","https://www.universalis.fr/encyclopedie/die-soldaten/"]]},
+
+ {id:"singspiel",n:"Singspiel",y:1778,s:4,pl:"Lipsia, Vienna, Berlino",
+  d:["Singspiel significa «recita cantata»: un'opera in tedesco in cui i numeri musicali si alternano ai dialoghi parlati. La spinta decisiva viene dall'Inghilterra: la ballad opera The Devil to Pay, tradotta in tedesco nel 1736 e data ad Amburgo e Lipsia negli anni Quaranta, viene rifatta nel 1766 da Johann Adam Hiller e dal poeta Christian Felix Weisse, ricordati come i padri del genere.",
+     "Nel 1778 l'imperatore Giuseppe II fonda a Vienna il Nationalsingspiel, una compagnia stabile per l'opera in lingua tedesca. Per questa scena Mozart scrive Die Entführung aus dem Serail (1782), che al tono popolare unisce arie di grande virtuosismo. Nel 1791 Die Zauberflöte, scritta per un teatro di periferia, mescola fiaba, comicità e simbologia massonica.",
+     "Conservano i dialoghi parlati anche Fidelio di Beethoven e Der Freischütz di Weber: il Singspiel è la radice dell'opera romantica tedesca."],
+  k:[["Johann Adam Hiller","1728–1804","Die verwandelten Weiber (1766), Die Jagd (1770)"],["Wolfgang Amadeus Mozart","1756–1791","Die Entführung aus dem Serail (1782), Die Zauberflöte (1791)"],["Ludwig van Beethoven","1770–1827","Fidelio (1805; versione definitiva 1814)"]],
+  l:[["Mozart","Die Entführung aus dem Serail",1782,"Ouverture"],["Mozart","Die Entführung aus dem Serail",1782,"«Martern aller Arten»"],["Mozart","Die Zauberflöte",1791,"«Der Vogelfänger bin ich ja»"],["Mozart","Die Zauberflöte",1791,"«Der Hölle Rache»"],["Mozart","Die Zauberflöte",1791,"«In diesen heil'gen Hallen»"],["Beethoven","Fidelio",1814,"«Abscheulicher! Wo eilst du hin?»"],["Beethoven","Fidelio",1814,"Coro dei prigionieri"]],
+  f:[["Treccani, Singspiel (Enciclopedia Italiana)","https://www.treccani.it/enciclopedia/singspiel_(Enciclopedia-Italiana)/"],["Wikipedia (it), Ignaz Umlauf","https://it.wikipedia.org/wiki/Ignaz_Umlauf"],["Wikipedia (en), Singspiel",W_EN+"Singspiel"],["Wikipedia (en), Ballad opera",W_EN+"Ballad_opera"]]},
+ {id:"opviennese",n:"Operetta viennese",y:1874,s:4,pl:"Vienna, Budapest",
+  d:["Nel 1861 Offenbach presenta i suoi lavori al Carltheater di Vienna con enorme successo, e il genere mette radici. Franz von Suppé ne studia le partiture e nel 1865 scrive Die schöne Galathée sul modello della Belle Hélène. Fu lo stesso Offenbach a incoraggiare Johann Strauss, il re del valzer, a comporre per il teatro. Dopo il 1870 Vienna prende il posto di Parigi come capitale dell'operetta.",
+     "Die Fledermaus (Il pipistrello, 1874) è il capolavoro dell'età d'oro: un intreccio di travestimenti che ruota intorno a una festa e allo champagne. Rispetto a Parigi c'è meno satira e più danza: valzer, polka, csárdás.",
+     "L'età d'argento si apre nel 1905 con Die lustige Witwe (La vedova allegra) di Franz Lehár, successo mondiale, e prosegue con l'ungherese Emmerich Kálmán. Dagli anni Trenta l'operetta cede il passo al musical, di cui è l'antenata diretta."],
+  k:[["Franz von Suppé","1819–1895","Die schöne Galathée (1865), Leichte Kavallerie (1866), Boccaccio (1879)"],["Johann Strauss figlio","1825–1899","Die Fledermaus (1874), Der Zigeunerbaron (1885)","Johann Strauss (figlio)"],["Franz Lehár","1870–1948","Die lustige Witwe (1905), Das Land des Lächelns (1929)"],["Emmerich Kálmán","1882–1953","Die Csárdásfürstin (1915)"]],
+  l:[["Suppé","Leichte Kavallerie",1866,"Ouverture"],["J. Strauss figlio","Die Fledermaus",1874,"Ouverture"],["J. Strauss figlio","Die Fledermaus",1874,"«Mein Herr Marquis»"],["Lehár","Die lustige Witwe",1905,"Canzone di Vilja"],["Lehár","Die lustige Witwe",1905,"«Lippen schweigen»"],["Kálmán","Die Csárdásfürstin",1915,"«Tanzen möcht' ich»"],["Lehár","Das Land des Lächelns",1929,"«Dein ist mein ganzes Herz»"]],
+  f:[["Wikipedia (en), Operetta",W_EN+"Operetta"],["Wikipedia (en), Jacques Offenbach",W_EN+"Jacques_Offenbach"]]},
+ {id:"zeitoper",n:"Weill e la Zeitoper",y:1927,s:4,pl:"Lipsia, Berlino",
+  d:["Zeitoper vuol dire «opera del tempo presente»: un genere breve, legato alla Germania di Weimar. Come l'opera buffa, mette in scena personaggi contemporanei in trame comiche o satiriche, ma con treni, telefoni, aeroplani e soprattutto il jazz. L'esempio per eccellenza è Jonny spielt auf di Ernst Krenek (Lipsia, 10 febbraio 1927), storia di un violinista jazz nero, ripresa centinaia di volte in una sola stagione. Seguono Hindemith con Hin und zurück e Neues vom Tage, e perfino Schönberg con Von heute auf morgen.",
+     "Kurt Weill parte dalla stessa idea di una musica utile e accessibile e, lavorando con Bertolt Brecht, arriva al teatro epico: le canzoni interrompono l'azione e la commentano con ironia invece di commuovere. Die Dreigroschenoper (1928) rielabora The Beggar's Opera di John Gay; Aufstieg und Fall der Stadt Mahagonny (1930) è una vera opera sulla città dove tutto si compra.",
+     "I riferimenti al jazz, più ancora della satira, attirano l'ostilità della destra: il nazismo chiude l'esperienza e Weill lascia la Germania nel marzo 1933."],
+  k:[["Paul Hindemith","1895–1963","Cardillac (1926), Hin und zurück (1927), Neues vom Tage (1929)"],["Ernst Krenek","1900–1991","Jonny spielt auf (1927)"],["Kurt Weill","1900–1950","Der Zar lässt sich photographieren (1928), Die Dreigroschenoper (1928), Aufstieg und Fall der Stadt Mahagonny (1930)"]],
+  l:[["Krenek","Jonny spielt auf",1927,"Coro finale"],["Weill","Die Dreigroschenoper",1928,"Die Moritat von Mackie Messer"],["Weill","Die Dreigroschenoper",1928,"Seeräuber-Jenny"],["Hindemith","Neues vom Tage",1929,"Ouverture"],["Weill","Aufstieg und Fall der Stadt Mahagonny",1930,"Alabama Song"]],
+  f:[["Wikipedia (en), Zeitoper",W_EN+"Zeitoper"],["Wikipedia (en), Kurt Weill",W_EN+"Kurt_Weill"],["Wikipedia (en), Jonny spielt auf",W_EN+"Jonny_spielt_auf"]]},
+
+ {id:"russa",n:"Opera russa",y:1836,s:5,pl:"San Pietroburgo, Mosca",
+  d:["Nel Settecento l'opera in Russia è un affare di corte affidato agli italiani: Francesco Araja, a Pietroburgo dal 1735, scrive nel 1755 la prima opera in lingua russa, e più tardi vi lavorano Paisiello e Cimarosa. La tradizione nazionale comincia con Michail Glinka: Una vita per lo zar (1836) e Ruslan e Ljudmila (1842) uniscono la tecnica europea a melodie e soggetti russi.",
+     "La generazione successiva cerca una verità più radicale. Dargomyžskij, nel Convitato di pietra (1872), mette in musica i versi di Puškin parola per parola. Musorgskij applica lo stesso principio a Boris Godunov (1874), dove il popolo, cioè il coro, è protagonista quanto lo zar.",
+     "Rimskij-Korsakov scrive quindici opere, in gran parte fiabe dai colori orchestrali sgargianti. Čajkovskij preferisce il dramma intimo: Evgenij Onegin (Mosca 1879) e La dama di picche (Pietroburgo 1890) sono oggi i titoli russi più rappresentati nel mondo."],
+  k:[["Michail Glinka","1804–1857","Una vita per lo zar (1836), Ruslan e Ljudmila (1842)"],["Aleksandr Dargomyžskij","1813–1869","Rusalka (1856), Il convitato di pietra (1872, postuma)"],["Modest Musorgskij","1839–1881","Boris Godunov (1874), Chovanščina (1886, postuma)"],["Aleksandr Borodin","1833–1887","Il principe Igor (1890, postuma)"],["Pëtr Čajkovskij","1840–1893","Evgenij Onegin (1879), La dama di picche (1890)","Pëtr Il'ič Čajkovskij"],["Nikolaj Rimskij-Korsakov","1844–1908","Sadko (1898), La fiaba dello zar Saltan (1900), Il gallo d'oro (1909, postuma)"]],
+  l:[["Glinka","Ruslan e Ljudmila",1842,"Ouverture"],["Musorgskij","Boris Godunov",1874,"Scena dell'incoronazione"],["Musorgskij","Chovanščina",1886,"Preludio «Alba sulla Moscova»"],["Čajkovskij","Evgenij Onegin",1879,"Scena della lettera"],["Čajkovskij","Evgenij Onegin",1879,"Aria di Lenskij"],["Borodin","Il principe Igor",1890,"Danze polovesiane"],["Rimskij-Korsakov","La fiaba dello zar Saltan",1900,"Il volo del calabrone"]],
+  f:[["Wikipedia (en), Russian opera",W_EN+"Russian_opera"]]},
+ {id:"ceca",n:"Opera ceca",y:1866,s:5,pl:"Praga, Brno",
+  d:["Bedřich Smetana fonda l'opera nazionale ceca al Teatro Provvisorio di Praga, dove nel 1866 presenta le sue prime due opere, I brandeburghesi in Boemia e La sposa venduta. La seconda, una commedia di villaggio con polke e furiant, parte in sordina e trionfa nella versione in tre atti del 1870. Per Dalibor (1868) Smetana viene accusato di wagnerismo; Libuše inaugura nel 1881 il Teatro Nazionale.",
+     "Leoš Janáček, moravo, parte dal canto popolare della sua regione e dalle «melodie del parlato»: dal 1879 annota su pentagramma ritmo e intonazione delle frasi che sente pronunciare, e ne ricava le linee vocali. Jenůfa va in scena a Brno nel 1904; Praga la rifiuta fino al 1916, quando il compositore ha sessantadue anni.",
+     "Da quel momento Janáček scrive in pochi anni quattro capolavori, da Káťa Kabanová a Da una casa di morti, eseguita postuma nel 1930."],
+  k:[["Bedřich Smetana","1824–1884","I brandeburghesi in Boemia (1866), La sposa venduta (1866), Dalibor (1868), Libuše (1881)"],["Antonín Dvořák","1841–1904","Rusalka (1901)"],["Leoš Janáček","1854–1928","Jenůfa (1904), Káťa Kabanová (1921), La piccola volpe astuta (1924), L'affare Makropulos (1926), Da una casa di morti (1930, postuma)"]],
+  l:[["Smetana","La sposa venduta",1866,"Ouverture"],["Smetana","La sposa venduta",1866,"Danza dei commedianti"],["Dvořák","Rusalka",1901,"Canto alla luna"],["Janáček","Jenůfa",1904,"Preghiera di Jenůfa (atto II)"],["Janáček","La piccola volpe astuta",1924,"Finale: monologo del guardacaccia"],["Janáček","Da una casa di morti",1930,"Ouverture"]],
+  f:[["Wikipedia (en), Bedřich Smetana",W_EN+"Bed%C5%99ich_Smetana"],["Wikipedia (en), Leoš Janáček",W_EN+"Leo%C5%A1_Jan%C3%A1%C4%8Dek"]]},
+ {id:"novrusso",n:"Novecento russo",y:1921,s:5,pl:"Leningrado, Mosca, l'emigrazione",
+  d:["Dopo la Rivoluzione le strade si dividono. Stravinskij, emigrato, tratta l'opera come un genere da reinventare ogni volta: l'opera-oratorio in latino Oedipus rex (1927), poi il neoclassicismo di The Rake's Progress (1951), ricalcato sulle forme del Settecento. Prokof'ev fa debuttare a Chicago nel 1921 L'amore delle tre melarance, fiaba satirica da Gozzi, e una volta tornato in patria lavora per oltre dieci anni a Guerra e pace.",
+     "In Unione Sovietica il giovane Šostakovič scrive Il naso (1930), grottesco e sperimentale, subito accusato di formalismo. Lady Macbeth del distretto di Mcensk (1934) ha un successo enorme di pubblico e di critica, finché nel gennaio 1936 un editoriale della Pravda, «Caos anziché musica», la stronca. Segue una campagna in tutto il paese e l'opera sparisce dai cartelloni.",
+     "Šostakovič non scriverà più per il teatro d'opera; nel 1962 ripresenta il lavoro, attenuato, con il titolo Katerina Izmajlova."],
+  k:[["Igor' Stravinskij","1882–1971","Oedipus rex (1927), The Rake's Progress (1951)","Igor' Fëdorovič Stravinskij"],["Sergej Prokof'ev","1891–1953","L'amore delle tre melarance (1921), Guerra e pace (1946), L'angelo di fuoco (1955, postuma)"],["Dmitrij Šostakovič","1906–1975","Il naso (1930), Lady Macbeth del distretto di Mcensk (1934)"]],
+  l:[["Prokof'ev","L'amore delle tre melarance",1921,"Marcia"],["Stravinskij","Oedipus rex",1927,"Coro «Gloria»"],["Šostakovič","Il naso",1930,"Intermezzo per percussioni"],["Šostakovič","Lady Macbeth del distretto di Mcensk",1934,"Interludi orchestrali"],["Prokof'ev","Guerra e pace",1946,"Valzer"],["Stravinskij","The Rake's Progress",1951,"«No word from Tom»"]],
+  f:[["Wikipedia (en), Russian opera",W_EN+"Russian_opera"],["Wikipedia (en), Dmitri Shostakovich",W_EN+"Dmitri_Shostakovich"]]},
+
+ {id:"purcell",n:"Barocco inglese",y:1689,s:6,pl:"Londra",
+  d:["Nell'Inghilterra del Seicento la musica entra in teatro attraverso il masque di corte e poi la semi-opera, in cui un dramma recitato ospita grandi scene cantate e danzate. Le eccezioni interamente cantate sono due: Venus and Adonis di John Blow e, sul suo modello, Dido and Aeneas di Henry Purcell, su libretto di Nahum Tate dal quarto libro dell'Eneide.",
+     "La data di Dido è incerta. Fu composta al più tardi nel 1688, e la sola esecuzione documentata è quella del 1689 nel collegio femminile di Josias Priest a Chelsea. Dura circa un'ora ed è l'unica vera opera di Purcell. Il lamento finale di Didone è costruito su un basso che ripete sempre la stessa discesa cromatica.",
+     "Purcell muore a trentasei anni senza eredi diretti: dal 1711 la scena londinese sarà dominata dall'opera italiana di Händel."],
+  k:[["John Blow","1649–1708","Venus and Adonis (1683)"],["Henry Purcell","1659–1695","Dido and Aeneas (1689), King Arthur (1691), The Fairy-Queen (1692)"]],
+  l:[["Purcell","Dido and Aeneas",1689,"«Ah! Belinda»"],["Purcell","Dido and Aeneas",1689,"Lamento di Didone «When I am laid in earth»"],["Purcell","Dido and Aeneas",1689,"Coro finale «With drooping wings»"],["Purcell","King Arthur",1691,"Aria del Genio del freddo"],["Purcell","King Arthur",1691,"«Fairest Isle»"],["Purcell","The Fairy-Queen",1692,"«O let me weep»"]],
+  f:[["Wikipedia (en), Dido and Aeneas",W_EN+"Dido_and_Aeneas"]]},
+ {id:"ballad",n:"Ballad opera",y:1728,s:6,pl:"Londra",
+  d:["È un genere comico inglese che alterna dialoghi parlati e canzoni su melodie già note: arie popolari, motivi di Purcell e di altri compositori, filastrocche. Nasce come parodia dell'opera seria italiana che dominava Londra.",
+     "Il primo esempio, e il più fortunato, è The Beggar's Opera (1728), testo di John Gay e musiche arrangiate da Johann Christoph Pepusch. I personaggi sono ladri, ricettatori e prostitute, e la morale dell'opera eroica è capovolta; il ricettatore Peachum è una caricatura del primo ministro Walpole. Il seguito, Polly, fu vietato dalla censura.",
+     "Verso il 1750 la formula si esaurisce. Thomas Arne la rinnova con Love in a Village (1762), dal tono pastorale e con musica in gran parte originale. L'eredità è lunga: The Devil to Pay di Coffey, tradotta in tedesco, è all'origine del Singspiel, e dalla ballad opera discendono le operette di Gilbert e Sullivan e L'opera da tre soldi di Brecht e Weill."],
+  k:[["John Gay","1685–1732","The Beggar's Opera (1728), Polly (1729)"],["Johann Christoph Pepusch","1667–1752","The Beggar's Opera (1728)"],["Charles Coffey","m. 1745","The Devil to Pay (1731)"],["Thomas Arne","1710–1778","Love in a Village (1762)"]],
+  l:[["Gay e Pepusch","The Beggar's Opera",1728,"«Over the hills and far away»"],["Gay e Pepusch","The Beggar's Opera",1728,"«Fill ev'ry glass»"],["Gay e Pepusch","The Beggar's Opera",1728,"«Let us take the road»"],["Britten","The Beggar's Opera",1948,"Versione di Benjamin Britten"]],
+  f:[["Treccani, Beggar's opera","https://www.treccani.it/enciclopedia/beggar-s-opera/"],["Gramophone, Handel in the Playhouse","https://www.gramophone.co.uk/review/handel-in-the-playhouse"],["Wikipedia (en), Ballad opera",W_EN+"Ballad_opera"]]},
+ {id:"britten",n:"Britten e Tippett",y:1945,s:6,pl:"Londra, Aldeburgh",
+  d:["Peter Grimes debutta al Sadler's Wells di Londra nel giugno 1945, a guerra appena finita, e fa di Benjamin Britten una figura internazionale: fu salutata come la prima opera inglese davvero riuscita dai tempi di Purcell. Protagonista è un pescatore respinto dal suo villaggio. L'individuo isolato di fronte a una comunità ostile e l'innocenza corrotta tornano in quasi tutti i suoi lavori.",
+     "Deluso dai conflitti interni alla compagnia, Britten fonda con il tenore Peter Pears l'English Opera Group, per cui scrive opere da camera con pochi strumenti, fino a The Turn of the Screw (1954), e nel 1948 il Festival di Aldeburgh. Alle grandi scene tornano Billy Budd, A Midsummer Night's Dream e Death in Venice.",
+     "Il legame con Purcell è dichiarato: Britten ne cura edizioni per l'esecuzione e ne varia un tema nella Guida del giovane all'orchestra. Da ragazzo avrebbe voluto studiare a Vienna con Alban Berg."],
+  k:[["Benjamin Britten","1913–1976","Peter Grimes (1945), Albert Herring (1947), Billy Budd (1951), The Turn of the Screw (1954), A Midsummer Night's Dream (1960), Death in Venice (1973)"],["Michael Tippett","1905–1998","The Midsummer Marriage (1955), King Priam (1962)"]],
+  l:[["Britten","Peter Grimes",1945,"Quattro interludi marini"],["Britten","Peter Grimes",1945,"«Now the Great Bear and Pleiades»"],["Britten","Billy Budd",1951,"«Look! Through the port comes the moonshine astray»"],["Britten","The Turn of the Screw",1954,"«Malo, Malo»"],["Tippett","The Midsummer Marriage",1955,"Danze rituali"],["Britten","A Midsummer Night's Dream",1960,"Apertura del bosco"]],
+  f:[["Wikipedia (en), Benjamin Britten",W_EN+"Benjamin_Britten"]]},
+ {id:"minimalismo",n:"Minimalismo",y:1976,s:6,pl:"Avignone, New York, Houston",
+  d:["Einstein on the Beach, di Philip Glass e del regista Robert Wilson, debutta al Festival di Avignone il 25 luglio 1976. Dura circa cinque ore senza intervallo; il pubblico può entrare e uscire. I quattro atti sono collegati da cinque brevi «knee plays» e non raccontano una storia. I testi cantati sono numeri e nomi delle note, nati come sillabe di prova e poi lasciati. La musica procede per piccole cellule ripetute, che si allungano o si accorciano di una nota alla volta.",
+     "È la prima opera di una trilogia di ritratti proseguita con Satyagraha, su Gandhi, e Akhnaten, sul faraone eretico.",
+     "John Adams riporta nell'opera personaggi e intreccio. Nixon in China (Houston, 22 ottobre 1987), con libretto di Alice Goodman e regia di Peter Sellars, mette in scena la visita del presidente americano a Pechino nel 1972; alla pulsazione minimalista si mescolano echi di Wagner, di Stravinskij e delle big band."],
+  k:[["Philip Glass","n. 1937","Einstein on the Beach (1976), Satyagraha (1980), Akhnaten (1984)"],["John Adams","n. 1947","Nixon in China (1987), The Death of Klinghoffer (1991), Doctor Atomic (2005)","John Adams compositore"]],
+  l:[["Glass","Einstein on the Beach",1976,"Knee Play 1"],["Glass","Einstein on the Beach",1976,"Spaceship"],["Glass","Satyagraha",1980,"Evening Song"],["Glass","Akhnaten",1984,"Inno al sole"],["Adams","Nixon in China",1987,"«News has a kind of mystery»"],["Adams","Nixon in China",1987,"«I am the wife of Mao Tse-tung»"],["Adams","Doctor Atomic",2005,"«Batter my heart»"]],
+  f:[["Wikipedia (en), Einstein on the Beach",W_EN+"Einstein_on_the_Beach"],["Wikipedia (en), Nixon in China",W_EN+"Nixon_in_China"]]}
+];
+// [da, a, tipo, nota]  tipo: parent | influence | reaction
+var L=[
+ ["favola","veneziana","parent","Monteverdi porta il nuovo stile dalle corti ai teatri pubblici"],
+ ["veneziana","seria","parent","L'aria solistica diventa il centro dello spettacolo"],
+ ["veneziana","tragedie","influence","Cavalli a Parigi nel 1660-62; Lully, fiorentino, parte dal modello italiano e lo rovescia"],
+ ["veneziana","purcell","influence","Recitativo e lamento su basso ostinato"],
+ ["tragedie","purcell","influence","Ouverture alla francese, cori e danze"],
+ ["seria","buffa","parent","Gli intermezzi comici fra gli atti diventano un genere autonomo"],
+ ["seria","ballad","reaction","Parodia dell'opera italiana di Händel, con canzoni popolari al posto delle arie"],
+ ["seria","gluck","reaction","Contro le arie col da capo e lo strapotere dei cantanti"],
+ ["tragedie","gluck","influence","Cori, danze e declamazione continua"],
+ ["buffa","opcomique","influence","La serva padrona a Parigi (1752) accende la Querelle des Bouffons"],
+ ["buffa","singspiel","influence","Concertati e finali d'atto"],
+ ["opcomique","singspiel","influence","Alternanza di canto e dialoghi parlati"],
+ ["ballad","singspiel","influence","The Devil to Pay, tradotta in tedesco nel 1736 e rifatta da Weisse e Hiller nel 1766, dà il via al genere"],
+ ["seria","belcanto","parent","Virtuosismo vocale e soggetti seri"],
+ ["buffa","belcanto","parent","Ritmo, crescendo e concertati di Rossini"],
+ ["gluck","grandopera","influence","Attraverso Cherubini e Spontini, la tragedia riformata a Parigi"],
+ ["opcomique","grandopera","influence","Scribe e Auber vengono dall'opéra-comique"],
+ ["opcomique","operetta","parent","Dialoghi parlati e numeri brevi, in chiave satirica"],
+ ["opcomique","oplyrique","parent","Faust nasce con i dialoghi parlati; il tono si fa serio e sentimentale"],
+ ["grandopera","oplyrique","influence","Stesso pubblico e stessi cantanti, ma dimensioni più raccolte"],
+ ["singspiel","romantica","parent","Dal Flauto magico e da Fidelio al Franco cacciatore"],
+ ["belcanto","verdi","parent","La «solita forma» come punto di partenza"],
+ ["grandopera","verdi","influence","Vespri siciliani, Don Carlos, Aida"],
+ ["belcanto","russa","influence","Glinka studia in Italia fra il 1830 e il 1833"],
+ ["romantica","wagner","parent","Motivi ricorrenti e orchestra protagonista"],
+ ["grandopera","wagner","reaction","Dopo Rienzi, la polemica contro Meyerbeer e gli «effetti senza causa»"],
+ ["romantica","ceca","influence","Il modello dell'opera nazionale romantica"],
+ ["verdi","scapigliatura","reaction","I giovani milanesi contestano la tradizione; anni dopo Boito diventa il librettista di Verdi"],
+ ["wagner","scapigliatura","influence","Lohengrin a Bologna nel 1871, prima opera di Wagner rappresentata in Italia","b"],
+ ["grandopera","scapigliatura","influence","La Gioconda: masse corali, balletto, colpi di scena"],
+ ["scapigliatura","verismo","parent","Ponchielli insegna a Puccini e Mascagni al Conservatorio di Milano"],
+ ["verdi","verismo","parent","Continuità drammatica dell'ultimo Verdi"],
+ ["opcomique","verismo","influence","Carmen: ambiente popolare e finale di sangue"],
+ ["wagner","verismo","influence","Orchestra continua e motivi conduttori in Puccini"],
+ ["operetta","opviennese","parent","Offenbach trionfa a Vienna nel 1861 e incoraggia Johann Strauss a scrivere per il teatro"],
+ ["singspiel","opviennese","influence","La tradizione del teatro popolare viennese in tedesco"],
+ ["wagner","strauss","parent","Orchestra, Leitmotive e armonia cromatica"],
+ ["oplyrique","debussy","influence","Prosodia francese e mezze tinte di Gounod e Massenet"],
+ ["wagner","debussy","reaction","Debussy cerca un teatro «dopo Wagner, non secondo Wagner»"],
+ ["russa","debussy","influence","La declamazione di Boris Godunov"],
+ ["strauss","espressionismo","parent","Da Salome ed Elektra all'atonalità"],
+ ["russa","novrusso","parent","Declamazione di Musorgskij, fiabe di Rimskij-Korsakov"],
+ ["espressionismo","novrusso","influence","Wozzeck a Leningrado nel 1927 colpisce il giovane Šostakovič","t"],
+ ["opviennese","zeitoper","influence","Canzoni, ballabili e gusto per l'attualità"],
+ ["ballad","zeitoper","influence","L'opera da tre soldi rielabora The Beggar's Opera"],
+ ["wagner","zeitoper","reaction","Il teatro epico di Brecht contro il pathos e l'illusione wagneriana"],
+ ["espressionismo","zeitoper","reaction","La Nuova oggettività contro il soggettivismo espressionista"],
+ ["verismo","novita","reaction","La Generazione dell'Ottanta rifiuta il melodramma verista"],
+ ["favola","novita","influence","Malipiero cura l'edizione completa di Monteverdi"],
+ ["espressionismo","novita","influence","Dallapiccola adotta la dodecafonia"],
+ ["debussy","novfr","parent","Declamazione sillabica e orchestra trasparente"],
+ ["purcell","britten","influence","Britten studia e riporta in scena Purcell"],
+ ["espressionismo","britten","influence","L'ammirazione di Britten per Berg"],
+ ["verdi","britten","influence","Senso del teatro e grandi scene corali"],
+ ["espressionismo","dopoguerra","parent","Wozzeck è il modello dichiarato dei Soldati; la serie si estende a tutti i parametri"],
+ ["zeitoper","dopoguerra","influence","Impegno politico e montaggio di stili diversi"],
+ ["dopoguerra","minimalismo","reaction","Contro la complessità seriale del dopoguerra"]
+];
+
+var NS="http://www.w3.org/2000/svg";
+var AX=86, CW=168, NW=148, NH=40, TOP=64, Y0=1590, Y1=2000, K=3.7;
+var W=AX+SLOTS.length*CW+8, H=TOP+(Y1-Y0)*K+26;
+var svg=document.getElementById("map"), panel=document.getElementById("panel");
+svg.setAttribute("viewBox","0 0 "+W+" "+H);
+var byId={}; N.forEach(function(n){n.c=SLOTS[n.s];byId[n.id]=n;});
+function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function h(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function yy(y){return TOP+(y-Y0)*K;}
+function cx(n){return AX+n.s*CW+CW/2;}
+
+// frecce
+var defs=el("defs",{});
+[["mk","mk"],["mkr","mkr"]].forEach(function(m){
+  var mk=el("marker",{id:m[0],viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+  mk.appendChild(el("path",{d:"M0 0L10 5L0 10z","class":m[1]}));defs.appendChild(mk);
+});
+svg.appendChild(defs);
+
+// griglia del tempo, periodi, intestazioni
+var g=el("g",{"aria-hidden":"true"});
+for(var y=1600;y<=2000;y+=50){
+  g.appendChild(el("line",{x1:AX-8,y1:yy(y),x2:W-8,y2:yy(y),"class":"grid"}));
+  g.appendChild(el("text",{x:AX-14,y:yy(y)+4,"text-anchor":"end","class":"yl"},String(y)));
+}
+[["Barocco",1600,1750],["Classicismo",1750,1820],["Romanticismo",1820,1900],["Novecento",1900,2000]].forEach(function(p){
+  var a=yy(p[1])+5,b=yy(p[2])-5,m=(a+b)/2;
+  g.appendChild(el("line",{x1:22,y1:a,x2:22,y2:b,"class":"perbar"}));
+  g.appendChild(el("text",{x:14,y:m,"text-anchor":"middle",transform:"rotate(-90 14 "+m+")","class":"per"},p[0]));
+});
+COLS.forEach(function(c,i){
+  var first=SLOTS.indexOf(i),last=SLOTS.lastIndexOf(i);
+  g.appendChild(el("text",{x:AX+(first+last+1)/2*CW,y:24,"text-anchor":"middle","class":"colh",fill:"var(--c"+i+")"},c));
+  if(first>0)g.appendChild(el("line",{x1:AX+first*CW,y1:10,x2:AX+first*CW,y2:H-10,"class":"colsep"}));
+});
+SLOTS.forEach(function(c,s){if(LANE[s])g.appendChild(el("text",{x:AX+s*CW+CW/2,y:42,"text-anchor":"middle","class":"lane"},LANE[s]));});
+svg.appendChild(g);
+
+// collegamenti. Stessa corsia con nodi in mezzo: il tratto corre nel margine fra le corsie.
+var inc={},out={},sideCount={};
+function skips(a,b){return a.s===b.s&&N.some(function(n){return n.s===a.s&&n.y>a.y&&n.y<b.y;});}
+L.forEach(function(l){var a=byId[l[0]],b=byId[l[1]];l.side=skips(a,b);
+  l.flat=!l.side&&(yy(b.y)-yy(a.y)-NH)<14;
+  if(l.side){l.k=sideCount[a.s]=(sideCount[a.s]||0)+1;}
+  else if(!l.flat){(out[a.id]=out[a.id]||[]).push(l);(inc[b.id]=inc[b.id]||[]).push(l);}});
+function slot(list,l,key){list.sort(function(p,q){return byId[p[key]].s-byId[q[key]].s||byId[p[key]].y-byId[q[key]].y;});
+  var i=list.indexOf(l),n=list.length,step=Math.min(20,(NW-40)/Math.max(1,n-1));return (i-(n-1)/2)*step;}
+var lg=el("g",{});
+L.forEach(function(l){
+  var a=byId[l[0]],b=byId[l[1]],d;
+  if(l.side){
+    var dir=l.k%2?1:-1,depth=6+6*Math.floor((l.k-1)/2),x=cx(a)+dir*NW/2,gx=x+dir*depth,r=5;
+    var ya=yy(a.y)+NH/2+6,yb=yy(b.y)+NH/2-6;
+    d="M"+x+" "+ya+"L"+(gx-dir*r)+" "+ya+"Q"+gx+" "+ya+" "+gx+" "+(ya+r)+"L"+gx+" "+(yb-r)+"Q"+gx+" "+yb+" "+(gx-dir*r)+" "+yb+"L"+(x+dir)+" "+yb;
+  }else if(l.flat){
+    // correnti quasi contemporanee: il tratto corre in orizzontale da un fianco all'altro
+    var dr=b.s>a.s?1:-1,x1=cx(a)+dr*NW/2,x2=cx(b)-dr*(NW/2+1),ta=yy(a.y),tb=yy(b.y),y1,y2,cc;
+    if(Math.abs(b.s-a.s)===1){y1=y2=(Math.max(ta,tb)+Math.min(ta,tb)+NH)/2;cc=(CW-NW)/2;}
+    else{var o=l[4]==="t"?8:NH-8;y1=ta+o;y2=tb+o;cc=40;}
+    d="M"+x1+" "+y1+"C"+(x1+dr*cc)+" "+y1+" "+(x2-dr*cc)+" "+y2+" "+x2+" "+y2;
+  }else{
+    var ax=cx(a)+slot(out[a.id],l,1),ay=yy(a.y)+NH,bx=cx(b)+slot(inc[b.id],l,0),by=yy(b.y)-1,dy=Math.max(24,(by-ay)*0.5);
+    d="M"+ax+" "+ay+"C"+ax+" "+(ay+dy)+" "+bx+" "+(by-dy)+" "+bx+" "+by;
+  }
+  l.el=el("path",{d:d,"class":"link "+l[2],"marker-end":"url(#"+(l[2]==="reaction"?"mkr":"mk")+")"});
+  lg.appendChild(l.el);
+});
+svg.appendChild(lg);
+
+// nodi
+var ng=el("g",{});
+N.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(n){
+  var x=cx(n)-NW/2,y=yy(n.y);
+  var gn=el("g",{"class":"node",tabindex:"0",role:"button","aria-label":n.n+", dal "+n.y+", "+COLS[n.c],style:"--nc:var(--c"+n.c+")"});
+  gn.appendChild(el("rect",{x:x,y:y,width:NW,height:NH,rx:6,"class":"b"}));
+  gn.appendChild(el("rect",{x:x,y:y,width:6,height:NH,rx:3,"class":"s"}));
+  n.tx=el("text",{x:x+15,y:y+17,"class":"nm"},n.n);gn.appendChild(n.tx);
+  gn.appendChild(el("text",{x:x+15,y:y+32,"class":"yr"},"dal "+n.y));
+  gn.addEventListener("click",function(){select(n.id,true);});
+  gn.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.id,true);}});
+  n.el=gn;ng.appendChild(gn);
+});
+svg.appendChild(ng);
+// se un nome non entra nel riquadro, lo si stringe quanto basta
+function fit(){var max=NW-24;N.forEach(function(n){try{n.tx.removeAttribute("textLength");
+  if(n.tx.getComputedTextLength()>max){n.tx.setAttribute("textLength",max);n.tx.setAttribute("lengthAdjust","spacingAndGlyphs");}}catch(e){}});}
+fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+
+// ---- Glossario: t termine, f forme riconosciute nei testi, d definizione
+var GL=[
+ {t:"Aria",f:["aria","arie"],d:"Brano per voce solista in cui il personaggio esprime un sentimento: l'azione si ferma e la musica prende il sopravvento."},
+ {t:"Recitativo",f:["recitativo","recitativi"],d:"Canto vicino al parlato, usato per i dialoghi e per far avanzare l'azione. È «secco» se lo accompagna solo il clavicembalo, «accompagnato» se interviene l'orchestra."},
+ {t:"Aria col da capo",f:["da capo"],d:"Aria in tre parti (A–B–A): dopo la sezione centrale si ripete la prima, che il cantante arricchisce con abbellimenti."},
+ {t:"Cabaletta",f:["cabaletta","cabalette"],d:"Sezione finale, veloce e brillante, di un'aria o di un duetto dell'Ottocento italiano. Segue un tempo lento cantabile."},
+ {t:"Basso ostinato",f:["basso ostinato"],d:"Breve disegno del basso ripetuto molte volte, mentre le voci sopra cambiano."},
+ {t:"Basso buffo",f:["basso buffo"],d:"Voce maschile grave specializzata nei ruoli comici, agile nel canto sillabato veloce."},
+ {t:"Monodia",f:["monodia"],d:"Canto a una sola voce con un accompagnamento di accordi, contrapposto alla polifonia."},
+ {t:"Polifonia",f:["polifonia"],d:"Musica in cui più voci indipendenti cantano insieme melodie diverse."},
+ {t:"Libretto",f:["libretto","libretti"],d:"Il testo di un'opera, scritto dal librettista: versi, personaggi, indicazioni di scena."},
+ {t:"Intermezzo",f:["intermezzi","intermezzo"],d:"Breve opera comica eseguita negli intervalli di un'opera seria. Indica anche un brano orchestrale fra due scene."},
+ {t:"Finale d'atto",f:["finale d'atto"],d:"Lunga scena d'insieme che chiude un atto: i personaggi si aggiungono uno alla volta e la tensione cresce."},
+ {t:"Castrato",f:["castrati","castrato"],d:"Cantante evirato prima della pubertà per conservare la voce acuta, unita alla potenza di un adulto. Fu il protagonista dell'opera fra Sei e Settecento."},
+ {t:"Leitmotiv",f:["leitmotive","leitmotiv"],d:"Breve tema musicale associato a un personaggio, un oggetto o un'idea, che ritorna e si trasforma nel corso dell'opera."},
+ {t:"Sprechgesang",f:["sprechgesang"],d:"«Canto parlato»: la voce tocca le note scritte ma le abbandona subito, a metà fra recitazione e canto."},
+ {t:"Dodecafonia",f:["dodecafonia","dodecafonico"],d:"Metodo ideato da Schönberg: il brano si costruisce su una serie che ordina tutte le dodici note, senza una nota principale."},
+ {t:"Serialismo",f:["serialismo"],d:"Estensione della dodecafonia: non solo le note ma anche durate, intensità e timbri sono organizzati in serie."},
+ {t:"Tonalità",f:["tonalità"],d:"Sistema in cui la musica gravita intorno a una nota e a un accordo principali. La musica che vi rinuncia si dice atonale."},
+ {t:"Cromatismo",f:["cromatismo"],d:"Uso insistito dei semitoni, cioè di note estranee alla scala di partenza, che rende l'armonia instabile."},
+ {t:"Ouverture",f:["ouverture"],d:"Brano orchestrale che apre l'opera prima che si alzi il sipario."},
+ {t:"Prologo",f:["prologo"],d:"Scena introduttiva, staccata dalla vicenda, che presenta o commenta l'opera."},
+ {t:"Ritornello",f:["ritornelli","ritornello"],d:"Breve passo strumentale che ritorna fra le strofe di un'aria o fra le scene."},
+ {t:"Lamento",f:["lamento"],d:"Aria di dolore, spesso costruita su un basso che scende e si ripete."},
+ {t:"Declamazione",f:["declamazione"],d:"Modo di cantare che segue da vicino accenti e ritmo delle parole."},
+ {t:"Messa di voce",f:["messa di voce"],d:"Tecnica del belcanto: una nota tenuta che cresce dal pianissimo al forte e torna indietro."},
+ {t:"Numeri chiusi",f:["numeri chiusi"],d:"I pezzi separati e compiuti (aria, duetto, coro) di cui è fatta l'opera tradizionale."},
+ {t:"Tinta",f:["tinta"],d:"Parola di Verdi per il colore d'insieme di un'opera: l'atmosfera che la distingue da tutte le altre."},
+ {t:"Impresario",f:["impresario"],d:"Chi gestisce un teatro a proprio rischio: ingaggia cantanti e compositori e vive degli incassi."},
+ {t:"Divertissement",f:["divertissement"],d:"Nell'opera francese, episodio di danze e cori inserito in ogni atto."},
+ {t:"Vaudeville",f:["vaudevilles"],d:"Motivo popolare noto a tutti su cui si cantavano parole nuove."},
+ {t:"Couplets",f:["couplets"],d:"Canzone a strofe con ritornello, tipica dell'opéra-comique e dell'operetta."},
+ {t:"Galop",f:["galop"],d:"Danza velocissima in due tempi, di moda nell'Ottocento."},
+ {t:"Csárdás",f:["csárdás"],d:"Danza ungherese in due parti, una lenta e una vorticosa."},
+ {t:"Masque",f:["masque"],d:"Spettacolo di corte inglese con poesia, musica, danza e scenografie sontuose."},
+ {t:"Semi-opera",f:["semi-opera"],d:"Genere inglese del Seicento: un dramma recitato con ampie scene cantate e danzate."},
+ {t:"Gesamtkunstwerk",f:["gesamtkunstwerk"],d:"«Opera d'arte totale»: l'ideale wagneriano di fondere poesia, musica e scena in un tutto unico."},
+ {t:"Monodramma",f:["monodramma"],d:"Opera per un solo personaggio."},
+ {t:"Opera-oratorio",f:["opera-oratorio"],d:"Lavoro a metà fra i due generi: personaggi e trama come nell'opera, ma poca o nessuna azione scenica."},
+ {t:"Teatro epico",f:["teatro epico"],d:"Il teatro di Brecht: lo spettatore non deve immedesimarsi nei personaggi ma osservare e giudicare."},
+ {t:"Neoclassicismo",f:["neoclassicismo"],d:"Corrente del Novecento che riprende forme e stili del Sei e Settecento, guardandoli con distacco moderno."},
+ {t:"Knee play",f:["knee plays"],d:"Breve scena di collegamento fra gli atti di Einstein on the Beach. Il nome viene dal ginocchio, che unisce due parti."}
+];
+// ---- Testi brevi (livello «Breve»)
+var SH={
+ favola:"A Firenze, intorno al 1600, un gruppo di musicisti e letterati prova a far rivivere la tragedia greca cantandola dall'inizio alla fine: nasce l'opera. Con L'Orfeo di Monteverdi (1607) l'esperimento diventa vero teatro.",
+ veneziana:"Nel 1637 a Venezia apre il primo teatro d'opera dove si entra pagando il biglietto. L'opera esce dalle corti, diventa un affare e punta sui cantanti solisti.",
+ seria:"L'opera «seria» domina l'Europa del Settecento: storie di eroi antichi, una fila di arie in cui i cantanti, soprattutto i castrati, mostrano la loro bravura.",
+ buffa:"È l'opera comica italiana: personaggi di tutti i giorni, servi furbi e padroni brontoloni, ritmo veloce. Nasce a Napoli e arriva al suo vertice con Mozart.",
+ belcanto:"Rossini, Bellini e Donizetti: l'opera italiana del primo Ottocento, dove la bellezza e l'agilità della voce contano più di tutto.",
+ verdi:"Verdi parte dalle forme del belcanto e le piega alla verità dei personaggi. In cinquant'anni, da Nabucco a Falstaff, cambia l'opera italiana senza mai rinnegarla.",
+ scapigliatura:"I giovani artisti ribelli della Milano di fine Ottocento vogliono un'opera più moderna, aperta all'Europa. Tra loro Boito, che poi scriverà i libretti dell'ultimo Verdi.",
+ verismo:"Dal 1890 l'opera racconta la gente comune: contadini, pagliacci, artisti poveri, con passioni violente e canto appassionato. È il mondo di Mascagni, Leoncavallo e Puccini.",
+ novita:"I compositori italiani del Novecento lasciano il melodramma e cercano strade nuove: la musica antica, la dodecafonia, l'impegno politico. Il titolo simbolo è Il prigioniero di Dallapiccola.",
+ tragedie:"L'opera francese nata per il Re Sole: cinque atti solenni, molta danza, cori e un canto modellato sulla recitazione teatrale. La inventa Lully, la porta al vertice Rameau.",
+ grandopera:"Lo spettacolo più grandioso dell'Ottocento: cinque atti, storia, folle in scena, balletto ed effetti speciali, all'Opéra di Parigi. Il suo re è Meyerbeer.",
+ oplyrique:"Un'opera francese più intima, tutta centrata sulla storia d'amore e sulla melodia. Il titolo più famoso è il Faust di Gounod.",
+ debussy:"Con Pelléas et Mélisande (1902) Debussy scrive un'opera senza arie, in cui le voci quasi parlano e l'orchestra crea un'atmosfera di sogno.",
+ novfr:"Poulenc e Messiaen scrivono nel Novecento opere molto diverse, ma entrambe chiare e legate alla fede. La più nota è Dialogues des Carmélites.",
+ opcomique:"Opera francese in cui si canta e si parla. Nasce nei teatri delle fiere, è spesso allegra ma non sempre: anche Carmen è un opéra-comique.",
+ operetta:"Offenbach inventa a Parigi uno spettacolo leggero e satirico, pieno di danze e di prese in giro dei potenti. Il suo can-can è famoso in tutto il mondo.",
+ gluck:"Gluck dice basta ai virtuosismi inutili dell'opera seria: la musica deve servire la storia e le parole. Il primo esempio è Orfeo ed Euridice (1762).",
+ romantica:"Foreste, leggende, spiriti e patti col diavolo: con Il franco cacciatore di Weber (1821) nasce l'opera romantica tedesca, da cui partirà Wagner.",
+ wagner:"Wagner vuole un'opera in cui poesia, musica e scena siano una cosa sola. Elimina le arie, affida il racconto all'orchestra e costruisce un teatro apposta, a Bayreuth.",
+ strauss:"Richard Strauss sconvolge il pubblico con Salome ed Elektra, poi torna a uno stile più dolce e nostalgico con Il cavaliere della rosa.",
+ espressionismo:"Schönberg e Berg abbandonano le regole dell'armonia tradizionale per esprimere angoscia e follia. Il capolavoro è Wozzeck (1925).",
+ dopoguerra:"Dopo il 1945 i compositori reinventano il teatro musicale: scene simultanee, film, nastri registrati, grottesco. L'opera simbolo è Die Soldaten di Zimmermann.",
+ singspiel:"Opera in tedesco con parti parlate, di tono popolare. Mozart la porta al capolavoro con Il flauto magico.",
+ opviennese:"A Vienna l'operetta si riempie di valzer, feste e malinconia. I titoli più amati sono Il pipistrello di Johann Strauss e La vedova allegra di Lehár.",
+ zeitoper:"Nella Germania degli anni Venti l'opera parla del presente: jazz, telefoni, treni, satira. Weill e Brecht scrivono canzoni che tutti possono cantare.",
+ russa:"Da Glinka in poi la Russia ha una sua opera, fatta di storia nazionale, fiabe e canti popolari. Musorgskij e Čajkovskij ne sono i due volti, epico e intimo.",
+ ceca:"Smetana dà alla Boemia un'opera nella sua lingua; Janáček ricava le melodie dal modo in cui la gente parla.",
+ novrusso:"Stravinskij, Prokof'ev e Šostakovič portano nell'opera russa ironia, ritmo e grottesco. In Unione Sovietica questo costa caro: Lady Macbeth viene condannata dal regime.",
+ purcell:"Nell'Inghilterra del Seicento la musica entra in teatro accanto alla recitazione. Purcell scrive una sola vera opera, breve e perfetta: Dido and Aeneas.",
+ ballad:"Uno spettacolo comico inglese fatto di dialoghi e canzoni popolari già note, nato per prendere in giro l'opera italiana e i politici.",
+ britten:"Con Peter Grimes (1945) Britten riporta l'opera inglese nel mondo. I suoi protagonisti sono persone sole, respinte dalla comunità.",
+ minimalismo:"Poche note ripetute a lungo, con piccoli cambiamenti: è la musica di Philip Glass e John Adams, che porta in scena Einstein, Gandhi e il presidente Nixon."
+};
+// ---- Percorsi guidati: tappe [id corrente, indice dell'ascolto nella scheda, testo]
+var PATHS=[
+ {t:"Come cambia l'aria",d:"Da una voce che declama a una canzone che tutti ricordano: sei tappe per sentire come si trasforma il momento in cui il personaggio canta da solo.",s:[
+  ["favola",3,"All'inizio non ci sono arie come le intendiamo noi: la voce declama il testo seguendo le parole. Nel Lamento d'Arianna il dolore cresce senza una vera melodia da ricordare."],
+  ["veneziana",0,"A Venezia il pubblico paga e vuole belle melodie. Dal recitativo si staccano brani brevi e cantabili: qui un duetto su un basso che si ripete."],
+  ["seria",0,"L'aria diventa il centro di tutto. Ha tre parti: ascolta come, dopo la sezione centrale, torna la prima, e nota se il cantante la varia."],
+  ["belcanto",3,"Ora l'aria ha due tempi. «Casta diva» è il tempo lento, cantabile; subito dopo arriva la cabaletta veloce, «Ah! bello a me ritorna»."],
+  ["wagner",0,"Wagner abolisce le arie: la musica scorre senza fermarsi e non c'è un punto in cui applaudire. Prova a cercare dove finisce una frase."],
+  ["verismo",1,"L'aria torna, ma nasce dalla scena e dura pochi minuti: Canio si trucca da pagliaccio mentre sta per piangere. Il canto è quasi un grido."]]},
+ {t:"L'opera che fa ridere",d:"La linea comica del teatro musicale, da Napoli a Berlino, fra servi furbi, dèi ridicoli e gangster.",s:[
+  ["buffa",0,"Due soli personaggi che cantano e un servo muto: una serva vuole farsi sposare dal padrone. Ascolta come la musica imita il battibecco."],
+  ["opcomique",4,"In Francia la commedia alterna canto e dialoghi parlati. Qui Zerlina racconta, a strofe, le imprese di un brigante."],
+  ["singspiel",2,"Anche in tedesco si canta e si parla. Papageno si presenta con una canzone semplice, da fischiettare, e con il suo flauto di Pan."],
+  ["operetta",0,"Offenbach mette in ridicolo gli dèi dell'Olimpo: invece di un coro solenne, un galop scatenato."],
+  ["opviennese",2,"A Vienna si ride a tempo di valzer: una cameriera travestita da gran dama prende in giro chi l'ha riconosciuta."],
+  ["zeitoper",1,"Negli anni Venti il comico diventa amaro. Un cantastorie elenca i delitti di un bandito su una melodia da organetto."]]},
+ {t:"Chi ha detto basta",d:"Ogni tanto qualcuno decide che l'opera va rifatta da capo. Sei rotture, e ciò contro cui si ribellano.",s:[
+  ["seria",4,"Il punto di partenza: un'aria scritta per far brillare un cantante. Salti, trilli, note tenute a lungo. È contro questo che partiranno le riforme."],
+  ["gluck",0,"Gluck toglie gli ornamenti: Orfeo ha perso Euridice e canta una melodia semplice, in maggiore. La commozione viene dalla sobrietà."],
+  ["wagner",0,"Wagner rifiuta l'opera a numeri e la sua armonia non trova mai riposo: il primo accordo del preludio resta sospeso."],
+  ["debussy",0,"Debussy rifiuta l'enfasi di Wagner: voci che quasi parlano, orchestra leggera, niente climax."],
+  ["espressionismo",2,"Berg rinuncia alla tonalità, tranne che in questo interludio in re minore, dove l'orchestra piange il protagonista."],
+  ["minimalismo",0,"Glass rifiuta la complessità dell'avanguardia: pochi accordi ripetuti e voci che contano «one, two, three, four»."]]},
+ {t:"Un'opera per ogni nazione",d:"Per due secoli opera vuol dire opera italiana. Poi ogni paese cerca la propria, nella propria lingua.",s:[
+  ["tragedie",1,"La Francia è la prima a volere un'opera sua. Armide ha in pugno il nemico addormentato e non riesce a colpirlo: senti come il canto segue la recitazione."],
+  ["romantica",2,"La Germania trova la sua voce nella foresta: a mezzanotte, nella Gola del lupo, si fondono pallottole magiche fra voci parlate e orchestra."],
+  ["russa",1,"In Russia il protagonista è il popolo. Campane e coro acclamano il nuovo zar, che però ha paura."],
+  ["ceca",0,"La Boemia si riconosce in una commedia di villaggio: l'ouverture parte di corsa, come una festa."],
+  ["britten",0,"L'Inghilterra aspetta fino al 1945. Il mare del Suffolk è un personaggio: lo si sente in questi interludi per orchestra."]]}
+];
+var GLMAP={},GLRE=null;
+(function(){var forms=[];GL.forEach(function(e){e.f.forEach(function(f){GLMAP[f]=e;forms.push(f);});});
+  forms.sort(function(a,b){return b.length-a.length;});
+  try{GLRE=new RegExp("(?<![\\p{L}])("+forms.join("|")+")(?![\\p{L}])","giu");}catch(e){GLRE=null;}})();
+var LEVEL="full",PATH=null;
+try{if(localStorage.getItem("mappa-opera-livello")==="short")LEVEL="short";}catch(e){}
+function toggleDef(p,e){
+  var nx=p.nextSibling,same=nx&&nx.className==="gldef"&&nx.getAttribute("data-t")===e.t;
+  if(nx&&nx.className==="gldef")nx.remove();
+  if(same)return;
+  var d=h("div","gldef");d.setAttribute("data-t",e.t);d.appendChild(h("b","",e.t));d.appendChild(document.createTextNode(" · "+e.d));
+  p.parentNode.insertBefore(d,p.nextSibling);
+}
+function rich(p,text,used){
+  if(!GLRE){p.textContent=text;return;}
+  GLRE.lastIndex=0;var last=0,m;
+  while((m=GLRE.exec(text))){
+    var e=GLMAP[m[0].toLowerCase()];if(!e||used[e.t])continue;used[e.t]=1;
+    p.appendChild(document.createTextNode(text.slice(last,m.index)));
+    var b=h("button","gl",m[0]);b.type="button";b.title="Glossario: "+e.t;
+    b.addEventListener("click",(function(e){return function(){toggleDef(p,e);};})(e));
+    p.appendChild(b);last=m.index+m[0].length;
+  }
+  p.appendChild(document.createTextNode(text.slice(last)));
+}
+function descInto(n){
+  var used={},texts=LEVEL==="short"?[SH[n.id]]:n.d;
+  texts.forEach(function(t){var p=h("p","desc");rich(p,t,used);panel.appendChild(p);});
+  if(LEVEL==="short"){var b=h("button","more","Leggi la scheda completa");b.type="button";b.addEventListener("click",function(){setLevel("full");});panel.appendChild(b);}
+}
+function setLevel(l){
+  LEVEL=l;try{localStorage.setItem("mappa-opera-livello",l);}catch(e){}
+  document.getElementById("lvS").setAttribute("aria-pressed",l==="short");
+  document.getElementById("lvF").setAttribute("aria-pressed",l==="full");
+  if(CUR)select(CUR,false);
+}
+function showGloss(){
+  CUR=null;N.forEach(function(m){m.el.classList.remove("sel","near");});L.forEach(function(l){l.el.classList.remove("on");});
+  panel.style.setProperty("--pc","var(--accent)");panel.textContent="";
+  panel.appendChild(h("p","eyebrow","Strumenti"));panel.appendChild(h("h2","","Glossario"));
+  panel.appendChild(h("p","when",GL.length+" termini. Nelle schede sono sottolineati: toccali per leggerne la spiegazione."));
+  var dl=h("dl","gloss");
+  GL.slice().sort(function(a,b){return a.t.localeCompare(b.t,"it");}).forEach(function(e){dl.appendChild(h("dt","",e.t));dl.appendChild(h("dd","",e.d));});
+  panel.appendChild(dl);panel.scrollTop=0;
+  try{history.replaceState(null,"","#glossario");}catch(e){}
+}
+function showHome(setHash){
+  CUR=null;N.forEach(function(m){m.el.classList.remove("sel","near");});L.forEach(function(l){l.el.classList.remove("on");});
+  panel.style.setProperty("--pc","var(--accent)");panel.textContent="";
+  panel.appendChild(h("p","eyebrow","Benvenuto"));panel.appendChild(h("h2","","Come si legge la mappa"));
+  panel.appendChild(h("p","desc","Ogni riquadro è una corrente o un genere dell'opera, messo all'altezza dell'anno in cui comincia, di solito la prima rappresentazione dell'opera che lo inaugura. Il tempo scorre dall'alto in basso; ogni colonna è una tradizione nazionale."));
+  panel.appendChild(h("p","desc","Le linee mostrano come le correnti nascono l'una dall'altra: continue per una derivazione diretta, tratteggiate per un'influenza, punteggiate per una reazione polemica. Tocca un riquadro per aprire la scheda, con la storia, i compositori, le opere da ascoltare e le fonti."));
+  panel.appendChild(h("h3","","Le tradizioni"));
+  var ul=h("ul","famlist");
+  COLS.forEach(function(c,ci){var ns=N.filter(function(n){return n.c===ci;}).sort(function(a,b){return a.y-b.y;});if(!ns.length)return;
+    var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.style.setProperty("--bc","var(--c"+ci+")");
+    b.appendChild(h("span","",c));b.appendChild(h("span","c",ns.length+(ns.length===1?" corrente":" correnti")));
+    b.addEventListener("click",function(){ns[0].el.scrollIntoView({block:"center",inline:"center",behavior:"smooth"});});li.appendChild(b);ul.appendChild(li);});
+  panel.appendChild(ul);
+  panel.appendChild(h("h3","","Percorsi guidati"));
+  var pl=h("ul","plist");
+  PATHS.forEach(function(P,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    b.appendChild(h("b","",P.t));b.appendChild(h("span","",P.s.length+" tappe"));
+    b.addEventListener("click",function(){document.getElementById("path").value=String(i);startPath(String(i));});li.appendChild(b);pl.appendChild(li);});
+  panel.appendChild(pl);
+  panel.appendChild(h("h3","","Da dove cominciare"));
+  var st=h("div","starts");
+  ["favola","buffa","verdi","wagner","verismo","operetta","russa","minimalismo"].map(function(id){return byId[id];}).filter(Boolean).forEach(function(n){
+    var b=document.createElement("button");b.type="button";b.textContent=n.n;b.style.setProperty("--bc","var(--c"+n.c+")");b.addEventListener("click",function(){goTo(n.id);});st.appendChild(b);});
+  panel.appendChild(st);panel.scrollTop=0;
+  if(setHash){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+}
+var badges=null;
+function drawBadges(){
+  if(badges){badges.remove();badges=null;}
+  if(!PATH)return;
+  badges=el("g",{"aria-hidden":"true"});
+  PATHS[PATH.p].s.forEach(function(st,i){var n=byId[st[0]],x=cx(n)+NW/2-3,y=yy(n.y)+3;
+    badges.appendChild(el("circle",{cx:x,cy:y,r:10,"class":"pbc"+(i===PATH.i?" cur":"")}));
+    badges.appendChild(el("text",{x:x,y:y+4,"text-anchor":"middle","class":"pbt"},String(i+1)));});
+  svg.appendChild(badges);
+}
+function startPath(p){
+  if(p===""){PATH=null;drawBadges();if(CUR)select(CUR,false);return;}
+  PATH={p:+p,i:0};stepPath(0);
+}
+function stepPath(i){PATH.i=i;drawBadges();goTo(PATHS[PATH.p].s[i][0]);}
+function pathBox(id){
+  var P=PATHS[PATH.p],st=P.s[PATH.i],on=st[0]===id,box=h("div","pathbox");
+  box.appendChild(h("p","pt","Percorso · "+P.t));
+  if(on){
+    box.appendChild(h("p","pn","Tappa "+(PATH.i+1)+" di "+P.s.length));
+    if(PATH.i===0)box.appendChild(h("p","pd",P.d));
+    box.appendChild(h("p","px",st[2]));
+    var x=byId[id].l[st[1]],a=h("a","pl","Ascolta: "+x[0]+", "+x[1]+" · "+x[3]);
+    a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(x[0]+" "+x[1]+" "+x[3].replace(/[«»]/g,""));a.target="_blank";a.rel="noopener";
+    box.appendChild(a);
+  }else{
+    box.appendChild(h("p","px","Questa corrente non fa parte del percorso. Puoi tornare alla tappa "+(PATH.i+1)+"."));
+  }
+  var bar=h("div","pb");
+  function btn(t,fn,dis){var b=h("button","",t);b.type="button";if(dis)b.disabled=true;b.addEventListener("click",fn);bar.appendChild(b);}
+  if(on){btn("Indietro",function(){stepPath(PATH.i-1);},PATH.i===0);btn("Avanti",function(){stepPath(PATH.i+1);},PATH.i===P.s.length-1);}
+  else btn("Torna alla tappa "+(PATH.i+1),function(){stepPath(PATH.i);});
+  btn("Esci dal percorso",function(){document.getElementById("path").value="";startPath("");});
+  box.appendChild(bar);return box;
+}
+var CUR=null;
+var TYPE={parent:"Derivazione",influence:"Influenza",reaction:"Reazione"};
+function goTo(id){select(id,true);byId[id].el.scrollIntoView({block:"center",inline:"center",behavior:"auto"});}
+function relList(items,key){
+  if(!items.length)return h("p","none",key===0?"Nessun antecedente diretto in questa mappa.":"Nessuna discendenza segnata in questa mappa.");
+  var box=h("div","rel");
+  items.forEach(function(l){
+    var o=byId[l[key]],b=document.createElement("button");b.type="button";b.style.setProperty("--bc","var(--c"+o.c+")");
+    b.appendChild(h("span","n",o.n+" ("+o.y+")"));
+    var t=h("span","t"),tb=h("b",l[2]==="reaction"?"reaction":"",TYPE[l[2]]);t.appendChild(tb);t.appendChild(document.createTextNode(" · "+l[3]));
+    b.appendChild(t);b.addEventListener("click",function(){goTo(o.id);});
+    box.appendChild(b);
+  });
+  return box;
+}
+function select(id,setHash){
+  var n=byId[id];if(!n)return;
+  N.forEach(function(m){m.el.classList.remove("sel","near");});
+  n.el.classList.add("sel");
+  var from=[],to=[];
+  L.forEach(function(l){
+    var on=l[0]===id||l[1]===id;l.el.classList.toggle("on",on);
+    if(l[1]===id){from.push(l);byId[l[0]].el.classList.add("near");}
+    if(l[0]===id){to.push(l);byId[l[1]].el.classList.add("near");}
+  });
+  CUR=id;
+  panel.style.setProperty("--pc","var(--c"+n.c+")");
+  panel.textContent="";
+  if(PATH)panel.appendChild(pathBox(id));
+  panel.appendChild(h("p","eyebrow",COLS[n.c]));
+  panel.appendChild(h("h2","",n.n));
+  panel.appendChild(h("p","when","Dal "+n.y+" circa · "+n.pl));
+  descInto(n);
+  panel.appendChild(h("h3","","Compositori e opere"));
+  var dl=h("dl","comp");
+  n.k.forEach(function(k){var dt=document.createElement("dt"),a=h("a","",k[0]);a.href="https://it.wikipedia.org/w/index.php?search="+encodeURIComponent(k[3]||k[0]);a.target="_blank";a.rel="noopener";a.title="Cerca "+k[0]+" su Wikipedia";dt.appendChild(a);dt.appendChild(h("span",""," ("+k[1]+")"));dl.appendChild(dt);dl.appendChild(h("dd","",k[2]));});
+  panel.appendChild(dl);
+  panel.appendChild(h("h3","","Da ascoltare"));
+  var ul=h("ul","listen");
+  n.l.forEach(function(x){
+    var li=document.createElement("li");
+    li.appendChild(h("div","work",x[0]+", "+x[1]+" ("+x[2]+")"));
+    li.appendChild(h("div","piece",x[3]));
+    var a=h("a","","Cerca su YouTube");a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(x[0]+" "+x[1]+" "+x[3].replace(/[«»]/g,""));a.target="_blank";a.rel="noopener";
+    li.appendChild(a);ul.appendChild(li);
+  });
+  panel.appendChild(ul);
+  panel.appendChild(h("h3","","Da dove viene"));panel.appendChild(relList(from,0));
+  panel.appendChild(h("h3","","Dove porta"));panel.appendChild(relList(to,1));
+  panel.appendChild(h("h3","","Fonti consultate"));
+  var sl=h("ul","src");
+  n.f.forEach(function(x){var li=document.createElement("li"),a=h("a","",x[0]);a.href=x[1];a.target="_blank";a.rel="noopener";li.appendChild(a);sl.appendChild(li);});
+  panel.appendChild(sl);
+  panel.scrollTop=0;
+  if(setHash){try{history.replaceState(null,"","#"+id);}catch(e){try{location.hash=id;}catch(e2){}}}
+}
+
+// ricerca fra correnti, compositori e opere
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'");}
+var IDX=[];
+N.forEach(function(n){
+  IDX.push({t:n.n,s:"Corrente · "+COLS[n.c],id:n.id});
+  n.k.forEach(function(k){
+    IDX.push({t:k[0],s:"Compositore · "+n.n,id:n.id});
+    var re=/([^,(]+?)\s\((\d{4}[^)]*)\)/g,m;
+    while((m=re.exec(k[2])))IDX.push({t:m[1].trim(),s:k[0]+", "+m[2].slice(0,4)+" · "+n.n,id:n.id});
+  });
+});
+IDX.forEach(function(e){e.k=norm(e.t);});
+var q=document.getElementById("q"),res=document.getElementById("res");
+function closeRes(){res.classList.remove("open");res.textContent="";}
+function search(){
+  var v=norm(q.value.trim());res.textContent="";
+  if(v.length<2){closeRes();return;}
+  var hits=IDX.filter(function(e){return e.k.indexOf(v)>=0;}).sort(function(a,b){return a.k.indexOf(v)-b.k.indexOf(v)||a.k.length-b.k.length;}).slice(0,9);
+  if(!hits.length){res.appendChild(h("li","empty","Nessun risultato nella mappa."));}
+  hits.forEach(function(e){
+    var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    b.appendChild(document.createTextNode(e.t));b.appendChild(h("span","s",e.s));
+    b.addEventListener("click",function(){closeRes();q.value="";goTo(e.id);});
+    li.appendChild(b);res.appendChild(li);
+  });
+  res.classList.add("open");
+}
+q.addEventListener("input",search);
+q.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){var b=res.querySelector("button");if(b){e.preventDefault();b.click();}}
+  if(e.key==="Escape")closeRes();
+});
+document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".search"))closeRes();});
+
+var nk=0,nw=0;N.forEach(function(n){nk+=n.k.length;});IDX.forEach(function(e){if(e.s.indexOf("Corrente")&&e.s.indexOf("Compositore"))nw++;});
+document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" correnti, "+L.length+" collegamenti, "+nk+" compositori e "+nw+" opere. Le date indicano l'inizio convenzionale di ogni corrente, di solito la prima rappresentazione dell'opera che la inaugura, e vanno lette come orientative. I collegamenti seguono le ricostruzioni storiche più condivise; ogni scheda elenca le fonti consultate e i nomi dei compositori rimandano a Wikipedia. A cura del prof. Nicolò Ciuffi; testi e ricerche preparati con l'aiuto di strumenti di intelligenza artificiale.";
+
+function fromHash(){var id=(location.hash||"").slice(1);if(id==="glossario"){showGloss();return;}if(byId[id])select(id,false);else showHome(false);}
+var ps=document.getElementById("path");
+PATHS.forEach(function(P,i){var o=document.createElement("option");o.value=String(i);o.textContent=P.t;ps.appendChild(o);});
+ps.addEventListener("change",function(){startPath(ps.value);});
+document.getElementById("lvS").addEventListener("click",function(){setLevel("short");});
+document.getElementById("lvF").addEventListener("click",function(){setLevel("full");});
+document.getElementById("glb").addEventListener("click",showGloss);
+document.getElementById("homeb").addEventListener("click",function(){if(PATH){document.getElementById("path").value="";PATH=null;drawBadges();}showHome(true);document.querySelector(".mapbox").scrollTo({top:0,left:0,behavior:"smooth"});});
+document.getElementById("lvS").setAttribute("aria-pressed",LEVEL==="short");
+document.getElementById("lvF").setAttribute("aria-pressed",LEVEL==="full");
+window.addEventListener("hashchange",fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>
