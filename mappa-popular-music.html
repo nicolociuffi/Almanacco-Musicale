@@ -1778,7 +1778,7 @@ q.addEventListener("keydown",function(e){
 document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".search"))closeRes();});
 
 var nl=0;N.forEach(function(n){nl+=n.l.length;});
-document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" artisti, "+L.length+" legami e "+nl+" ascolti. L'anno indica il primo disco, oppure l'esordio indicato nella scheda. I legami sono segnati solo dove una fonte li documenta, e ogni scheda elenca le fonti consultate. A cura del prof. Nicolò Ciuffi.";
+document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" artisti, "+L.length+" legami e "+nl+" ascolti. L'anno indica il primo disco, oppure l'esordio indicato nella scheda. I legami sono segnati solo dove una fonte li documenta, e ogni scheda elenca le fonti consultate. A cura del prof. Nicolò Ciuffi; testi e ricerche preparati con l'aiuto di strumenti di intelligenza artificiale.";
 
 document.getElementById("lvS").addEventListener("click",function(){setLevel("short");});
 document.getElementById("lvF").addEventListener("click",function(){setLevel("full");});

@@ -904,7 +904,7 @@ q.addEventListener("keydown",function(e){
 document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".search"))closeRes();});
 
 var nk=0,nw=0;N.forEach(function(n){nk+=n.k.length;});IDX.forEach(function(e){if(e.s.indexOf("Corrente")&&e.s.indexOf("Compositore"))nw++;});
-document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" correnti, "+L.length+" collegamenti, "+nk+" compositori e "+nw+" opere. Le date indicano l'inizio convenzionale di ogni corrente, di solito la prima rappresentazione dell'opera che la inaugura, e vanno lette come orientative. I collegamenti seguono le ricostruzioni storiche più condivise; ogni scheda elenca le fonti consultate e i nomi dei compositori rimandano a Wikipedia. A cura del prof. Nicolò Ciuffi.";
+document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" correnti, "+L.length+" collegamenti, "+nk+" compositori e "+nw+" opere. Le date indicano l'inizio convenzionale di ogni corrente, di solito la prima rappresentazione dell'opera che la inaugura, e vanno lette come orientative. I collegamenti seguono le ricostruzioni storiche più condivise; ogni scheda elenca le fonti consultate e i nomi dei compositori rimandano a Wikipedia. A cura del prof. Nicolò Ciuffi; testi e ricerche preparati con l'aiuto di strumenti di intelligenza artificiale.";
 
 function fromHash(){var id=(location.hash||"").slice(1);if(id==="glossario"){showGloss();return;}if(byId[id])select(id,false);else showHome(false);}
 var ps=document.getElementById("path");
