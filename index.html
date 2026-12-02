@@ -110,12 +110,13 @@ textarea.exp{width:100%;min-height:9rem;border:1px solid var(--line);background:
 footer{border-top:1px solid var(--line);padding:2.5rem 0;font-size:.72rem;color:var(--mute);letter-spacing:.08em}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
 .draft{background:var(--ink);color:var(--paper);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:.4rem}
+.mcards{display:grid;grid-template-columns:1fr;gap:1.4rem;margin:2.5rem 0 4rem}@media(min-width:800px){.mcards{grid-template-columns:1fr 1fr}}.mcard{display:block;border:1px solid var(--line);background:var(--white);padding:2rem 1.8rem;text-decoration:none;color:inherit}.mcard:hover{border-color:var(--wine)}.mcard h3{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:2rem;margin:.5rem 0 .8rem}.mcard p{margin:0 0 1rem;color:var(--mute);line-height:1.6}.mcard .go{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--wine)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="logo" href="#oggi">Almanacco <span>Musicale</span></a>
-<nav><a href="#oggi" data-n="oggi">Oggi</a><a href="#calendario" data-n="calendario">Calendario</a><a href="#playlist" data-n="playlist">Playlist</a><a href="#viaggio" data-n="viaggio">Il mio viaggio</a><a href="#chi" data-n="chi">Il progetto</a></nav>
+<nav><a href="#oggi" data-n="oggi">Oggi</a><a href="#calendario" data-n="calendario">Calendario</a><a href="#playlist" data-n="playlist">Playlist</a><a href="#viaggio" data-n="viaggio">Il mio viaggio</a><a href="#mappe" data-n="mappe">Mappe</a><a href="#chi" data-n="chi">Il progetto</a></nav>
 </div></header>
 <main id="app"></main>
 <footer><div class="wrap"><span>Almanacco Musicale · un’idea di Nicolò Ciuffi</span><span>Due ascolti al giorno, tutti i generi, tutte le voci</span></div></footer>
@@ -224,12 +225,16 @@ function chi(){return `<section class="page-head chi"><div class="wrap"><div cla
 <p><strong>Un criterio di scelta.</strong> Nessun brano compare due volte nell’anno e nessun autore due volte nello stesso mese; i generi cambiano di giorno in giorno.</p>
 <p><strong>Un’avvertenza.</strong> Date, titoli e circostanze sono stati controllati con fonti pubbliche (IMSLP, Wikipedia, archivi degli artisti), ma il lavoro di verifica è ancora in corso: se trovi un errore, usa il pulsante «Segnala» in fondo a ogni giornata.</p>
 <p><strong>Crediti.</strong> Ideazione e cura: prof. Nicolò Ciuffi.</p></div></div></section>`}
+function mappe(){return `<section class="page-head"><div class="wrap"><p class="eyebrow">Mappe</p><h1>Orientarsi nella musica, <em>un genere alla volta.</em></h1><p class="lead">Due mappe interattive per vedere come le correnti musicali nascono, si influenzano e si rispondono. Clicca un nodo per leggere la scheda, ascoltare e seguire i collegamenti.</p>
+<div class="mcards"><a class="mcard" href="mappa-opera.html"><p class="eyebrow">Mondo classico</p><h3>Mappa dell’opera</h3><p>Dalla favola in musica del 1600 al minimalismo: correnti, compositori, ascolti guidati e glossario.</p><span class="go">Apri la mappa →</span></a>
+<a class="mcard" href="mappa-popular-music.html"><p class="eyebrow">Altre risonanze</p><h3>Mappa della popular music</h3><p>Blues, rock, pop, rap, musica italiana e contemporanea: artisti, generi e legami fra loro.</p><span class="go">Apri la mappa →</span></a></div></div></section>`}
 function route(){
   closeSheet();const h=location.hash.slice(1)||'oggi';const app=$('#app');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===h));
   if(h==='calendario'){app.innerHTML=calendario();drawList();$('#q').addEventListener('input',e=>{q=e.target.value;drawList()})}
   else if(h==='playlist'){app.innerHTML=playlist();const b=$('#exp');if(b)b.onclick=()=>{$('#expt').hidden=false;$('#expt').select()}}
   else if(h==='viaggio')app.innerHTML=viaggio();
+  else if(h==='mappe')app.innerHTML=mappe();
   else if(h==='chi')app.innerHTML=chi();
   else if(h.startsWith('g-'))app.innerHTML=giornata(h.slice(2));
   else if(/^\d\d-\d\d$/.test(h))app.innerHTML=giornata(h);

@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Un secolo di popular music in una mappa interattiva: artisti, generi, legami, ascolti e percorsi tematici.">
+<title>Mappa della popular music · Almanacco Musicale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: mappa verticale (tempo dall'alto in basso, una colonna per famiglia di generi,
+   corsie create automaticamente quando gli artisti si accavallano) a sinistra; scheda a destra. */
+:root{
+  --bg:#f2f1ee; --surface:#ffffff; --ink:#1b1a19; --muted:#69655f; --line:#dbd7d0;
+  --accent:#c2410c;
+  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
+    --accent:#ff8a4c;
+    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
+  --accent:#ff8a4c;
+  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+header{padding:28px 20px 14px;max-width:1640px;margin:0 auto}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{max-width:70ch;margin:0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:16px}
+.search{position:relative;flex:0 1 320px;min-width:220px}
+.search label{position:absolute;left:-9999px}
+#q{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+#q::placeholder{color:var(--muted)}
+#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#res{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;display:none;max-height:320px;overflow:auto}
+#res.open{display:block}
+#res button{all:unset;display:block;width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;cursor:pointer}
+#res button:hover,#res button:focus-visible{background:var(--bg)}
+#res .s{display:block;font-size:12px;color:var(--muted)}
+#res .empty{padding:7px 9px;color:var(--muted);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:40px;height:10px;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;flex-basis:100%;font-size:14px}
+.tools .lbl{color:var(--muted);margin-right:6px}
+.seg{display:inline-flex;align-items:center}
+.seg button,.plain{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+.seg button:first-of-type{border-radius:8px 0 0 8px;border-right:0}
+.seg button:last-of-type{border-radius:0 8px 8px 0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plain{border-radius:8px}
+.tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;max-width:1640px;margin:0 auto;padding:0 20px 40px;align-items:start}
+.mapwrap{position:relative}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:auto;height:calc(100vh - 32px);min-height:420px;cursor:grab;touch-action:none;overscroll-behavior:contain}
+.mapbox.drag{cursor:grabbing}
+.mapbox.drag .node{cursor:grabbing}
+#map{display:block}
+.zoombar{position:absolute;z-index:3;bottom:10px;right:10px;display:flex;align-items:center;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden}
+.zoombar button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-left:1px solid var(--line);padding:6px 11px;cursor:pointer;min-width:36px}
+.zoombar button:first-child{border-left:0}
+.zoombar button:hover{background:var(--bg)}
+.zoombar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.zoombar .pct{font-size:12px;color:var(--muted);padding:0 8px;min-width:46px;text-align:center;font-variant-numeric:tabular-nums;border-left:1px solid var(--line)}
+.zhint{position:absolute;z-index:3;left:12px;bottom:10px;max-width:calc(100% - 290px);font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 8px;pointer-events:none}
+#panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 20px 22px;border-top:5px solid var(--pc,var(--accent))}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pc,var(--accent));margin:0 0 6px}
+#panel h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.when{color:var(--muted);margin:0 0 4px;font-variant-numeric:tabular-nums}
+.wiki{display:inline-block;margin:0 0 12px;font-size:14px;color:var(--accent);text-underline-offset:2px}
+#panel h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;font-weight:700}
+#panel p.desc{margin:0}
+#panel p.desc+p.desc{margin-top:10px}
+ul.albums{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+ul.albums li span{color:var(--muted);font-variant-numeric:tabular-nums}
+ul.listen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.listen li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px dotted var(--line);padding-bottom:4px}
+ul.listen .yr{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;margin-left:6px}
+ul.listen a{color:var(--accent);font-size:13px;white-space:nowrap;text-underline-offset:2px}
+.rel{display:flex;flex-direction:column;gap:6px}
+.rel button{all:unset;cursor:pointer;display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;border-left:4px solid var(--bc,var(--line))}
+.rel button:hover{background:var(--bg)}
+.rel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rel .n{font-weight:600}
+.rel .t{font-size:12px;color:var(--muted);display:block}
+.rel .t b{font-weight:700}
+.rel .t b.collab{color:var(--accent)}
+.none{color:var(--muted);margin:0;font-size:14px}
+ul.src{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+ul.src a{color:var(--accent);text-underline-offset:2px}
+button.gl{all:unset;cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px}
+button.gl:hover{color:var(--accent)}
+button.gl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gldef{margin:8px 0 2px;padding:8px 10px;background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:14px}
+button.more{all:unset;cursor:pointer;display:inline-block;margin-top:10px;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:2px}
+.famlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.famlist button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-left:5px solid var(--bc);border-radius:8px}
+.famlist button:hover{background:var(--bg)}
+.famlist button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.famlist .c{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.pathbox{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:0 0 14px;background:var(--bg)}
+.pathbox .pt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.pathbox .ptx{margin:0 0 8px;font-size:15px;line-height:1.5}
+.pathbox .pl{font-size:14px;margin:0 0 8px}
+.pathbox .pnav{display:flex;gap:6px;flex-wrap:wrap}
+.pathbox .pnav button{font:inherit;font-size:14px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.pathbox .pnav button:disabled{opacity:.4;cursor:default}
+.plist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.plist button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px}
+.plist button:hover{background:var(--bg)}
+.plist button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.plist b{display:block;font-size:15px}.plist span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pbadge circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pbadge text{fill:#fff;font-size:12px;font-weight:700;font-family:inherit}
+.pathg{pointer-events:none}
+.pline{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round;opacity:.8}
+svg.far .pbadge text{display:none}
+.starts{display:flex;flex-wrap:wrap;gap:6px}
+.starts button{all:unset;cursor:pointer;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;border-left:4px solid var(--bc)}
+.starts button:hover{background:var(--bg)}
+.starts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dl.gloss{margin:0;display:flex;flex-direction:column;gap:2px}
+dl.gloss dt{font-weight:600;margin-top:10px}
+dl.gloss dd{margin:0;color:var(--muted);font-size:14px}
+footer{max-width:1640px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:13px}
+footer p{max-width:80ch;margin:0}
+
+/* SVG */
+.grid{stroke:var(--line);stroke-width:1}
+.yl{fill:var(--muted);font:500 11px var(--body);font-variant-numeric:tabular-nums}
+.colh{font:700 12px var(--body);letter-spacing:.07em;text-transform:uppercase}
+.colsep{stroke:var(--line);stroke-width:1;stroke-dasharray:1 5}
+.area{fill-opacity:.07;transition:fill-opacity .2s}
+svg.far .area{fill-opacity:.16}
+.ftit{font-family:var(--display);font-weight:800;letter-spacing:.03em;opacity:0;transition:opacity .2s;pointer-events:none}
+svg.far .ftit{opacity:1}
+svg.far .colh{opacity:0}
+.glab{font-family:var(--display);font-weight:800;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .2s;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+svg.far .glab{opacity:.95}
+svg.far .node rect.b{fill:var(--nc);fill-opacity:.5;stroke-opacity:.7}
+svg.far .node rect.s{opacity:0}
+svg.far .node text{opacity:0}
+svg.far .node.sel rect.b,svg.far .node.near rect.b{fill-opacity:.95;stroke:var(--ink)}
+svg.far .link{opacity:.07}
+svg.far .link.on{opacity:.9}
+svg.far .colh{font-family:var(--display);font-weight:800;letter-spacing:.03em}
+.node text{transition:opacity .2s}
+.link{fill:none;stroke:var(--ink);stroke-width:1.3;opacity:.2;transition:opacity .15s}
+.link.influence{stroke-dasharray:6 5}
+.link.collab{stroke:var(--accent);stroke-dasharray:1 4;stroke-linecap:round;stroke-width:2}
+.link.on{opacity:1;stroke-width:2.2}
+.link.collab.on{stroke-width:2.6}
+.mk{fill:var(--ink)} .mkc{fill:var(--accent)}
+.node{cursor:pointer}
+.node rect.b{fill:var(--surface);stroke:var(--nc);stroke-width:1.3}
+.node rect.s{fill:var(--nc)}
+.node text.nm{fill:var(--ink);font:600 12.5px var(--body)}
+.node text.yr{fill:var(--muted);font:500 10.5px var(--body);font-variant-numeric:tabular-nums}
+.node:hover rect.b{stroke-width:2.4}
+.node.near rect.b{stroke-width:2.2}
+.node.sel rect.b{stroke:var(--ink);stroke-width:2.6}
+.node:focus{outline:none}
+.node:focus-visible rect.b{stroke:var(--accent);stroke-width:3}
+@media (prefers-reduced-motion: reduce){.link{transition:none}}
+@media (max-width:1040px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 24px}
+  header{padding:22px 16px 12px}
+  .mapbox{height:68vh;min-height:300px}
+  .zhint{display:none}
+  #panel{position:static;max-height:none;margin-top:12px;border-radius:10px 10px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  #panel h2{font-size:23px}
+  footer{padding:0 16px 28px}
+}
+:root[data-theme="light"]{--bg:#FDFBF7;--surface:#FFFFFF;--ink:#1C1917;--muted:#78716C;--line:#EAE5D9;--accent:#7A1A2E;
+  --display:"Cormorant Garamond","Times New Roman",serif;--body:"Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34px,5vw,58px)!important}
+#panel h2{font-weight:600!important;letter-spacing:-.01em}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg)}
+.sitebar .in{max-width:1680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px 22px;flex-wrap:wrap;min-height:58px}
+.sitebar .logo{font-family:"Cormorant Garamond",serif;font-size:1.45rem;font-weight:600;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.sitebar .logo span{color:#7A1A2E}
+.sitebar nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+.sitebar nav a{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover,.sitebar nav a.on{color:var(--ink);border-bottom-color:#7A1A2E}
+</style>
+</head>
+<body>
+<div class="sitebar"><div class="in"><a class="logo" href="index.html#oggi">Almanacco <span>Musicale</span></a>
+<nav aria-label="Almanacco Musicale"><a href="index.html#oggi">Oggi</a><a href="index.html#calendario">Calendario</a><a href="index.html#mappe" class="on">Mappe</a><a href="index.html#chi">Il progetto</a></nav></div></div>
+
+<header>
+  <h1>Mappa della popular music</h1>
+  <p class="lede">Un secolo di musica, dal blues del Delta e dal jazz di New Orleans al K-pop e all'afrobeats, con il folk, la canzone francese e italiana, le musiche del Maghreb, della Romania e dell'Albania e la musica per il cinema. Il tempo scorre dall'alto in basso; ogni colonna è una famiglia di generi. Scegli un artista per leggerne la scheda, i dischi, gli ascolti e i legami con gli altri. Il testo ha due livelli, breve e completo, e i termini tecnici sottolineati si aprono con un tocco. I percorsi tematici attraversano la mappa da un genere all'altro, un ascolto alla volta.</p>
+  <div class="bar">
+    <div class="search">
+      <label for="q">Cerca un artista, un genere, una canzone o un disco</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Cerca: Beatles, reggae, Respect…">
+      <ul id="res"></ul>
+    </div>
+    <div class="legend" aria-label="Legenda dei collegamenti">
+      <span><svg viewBox="0 0 40 10" aria-hidden="true"><line x1="0" y1="5" x2="40" y2="5" stroke="currentColor" stroke-width="2"/></svg>Derivazione diretta</span>
+      <span><svg viewBox="0 0 40 10" aria-hidden="true"><line x1="0" y1="5" x2="40" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/></svg>Influenza</span>
+      <span><svg viewBox="0 0 40 10" aria-hidden="true"><line x1="1" y1="5" x2="40" y2="5" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="1 4" stroke-linecap="round"/></svg>Collaborazione</span>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Livello del testo"><span class="lbl">Testo</span><button type="button" id="lvS">Breve</button><button type="button" id="lvF">Completo</button></div>
+      <button type="button" id="homeb" class="plain">Inizio</button>
+      <button type="button" id="pathb" class="plain">Percorsi</button>
+      <button type="button" id="glb" class="plain">Glossario</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="mapwrap">
+    <div class="zoombar" role="group" aria-label="Zoom della mappa">
+      <button type="button" id="zout" aria-label="Riduci">−</button>
+      <span class="pct" id="zpct" aria-live="polite">100%</span>
+      <button type="button" id="zin" aria-label="Ingrandisci">+</button>
+      <button type="button" id="zfit">Vedi tutto</button>
+    </div>
+    <div class="mapbox" tabindex="-1"><svg id="map" role="group" aria-label="Mappa degli artisti della popular music dal 1920 a oggi"></svg></div>
+    <p class="zhint" id="zhint">Ingrandisci per vedere gli artisti · trascina per spostarti · Ctrl o ⌘ + rotella, oppure pizzica, per lo zoom</p>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+
+<footer><p id="foot"></p></footer>
+
+<script>
+(function(){
+"use strict";
+var FAM=["Jazz, blues e soul","Rock","Pop, disco ed elettronica","Rap e hip hop","Musiche dal mondo","Musica italiana"];
+var WS="https://it.wikipedia.org/w/index.php?search=";
+var WI="https://it.wikipedia.org/wiki/", WE="https://en.wikipedia.org/wiki/";
+// id, n nome, y anno d'esordio, f famiglia, g genere, pl luoghi, d descrizione, s testo breve,
+// a dischi [titolo, anno], l ascolti [brano, anno], src fonti [etichetta, url]
+var N=[
+{id:"armstrong",n:"Louis Armstrong",y:1923,f:0,g:"jazz",pl:"New Orleans, Chicago, New York",
+ s:"Il trombettista che ha inventato l'assolo jazz e ha portato lo swing nel canto. Da New Orleans al mondo intero.",
+ d:["Cresciuto a New Orleans, Armstrong si forma nella Creole Jazz Band di King Oliver, con cui incide i primi dischi nel 1923. Con i suoi gruppi Hot Five e Hot Seven, dal 1925, cambia il ruolo del solista: l'assolo improvvisato diventa il centro del brano e la tromba la voce principale del jazz.",
+    "È anche un cantante decisivo: porta nel canto il fraseggio degli strumenti e rende popolare lo scat, il canto su sillabe senza significato. Nel dopoguerra diventa una star mondiale con Hello, Dolly! e What a Wonderful World, mentre i giovani del bebop come Charlie Parker e Miles Davis segnano lo stacco generazionale."],
+ a:[["Hot Fives & Sevens (registrazioni 1925-1928)",""],["Ella and Louis",1956]],
+ l:[["Heebie Jeebies",1926],["West End Blues",1928],["Hello, Dolly!",1964],["What a Wonderful World",1967]],
+ src:[["Wikipedia (it), Louis Armstrong",WI+"Louis_Armstrong"],["Wikipedia (it), Jazz",WI+"Jazz"]]},
+{id:"davis",n:"Miles Davis",y:1945,f:0,g:"jazz",pl:"New York",
+ s:"Il trombettista che ha cambiato il jazz almeno quattro volte: dal bebop al cool, dal jazz modale alla fusion.",
+ d:["Arriva a New York a metà degli anni Quaranta e suona giovanissimo con Charlie Parker, al centro della rivoluzione bebop. Poi cambia strada più volte, e ogni volta trascina con sé il jazz: il suono morbido del cool jazz di Birth of the Cool, il jazz modale di Kind of Blue (1959), fino all'incontro con il rock e l'elettronica di Bitches Brew (1970), che apre la stagione della fusion.",
+    "Non è un virtuoso alla Dizzy Gillespie: il suo marchio è il suono, spesso con la sordina, e l'economia delle note. Nei suoi gruppi passano musicisti come John Coltrane, Herbie Hancock e Wayne Shorter. Kind of Blue è uno dei dischi di jazz più ascoltati di sempre."],
+ a:[["Birth of the Cool",1957],["Kind of Blue",1959],["Bitches Brew",1970]],
+ l:[["Boplicity",1949],["So What",1959],["Blue in Green",1959],["Bitches Brew",1970]],
+ src:[["Wikipedia (it), Miles Davis",WI+"Miles_Davis"],["Wikipedia (it), Charlie Parker",WI+"Charlie_Parker"]]},
+{id:"etta",n:"Etta James",y:1955,f:0,g:"rhythm and blues",pl:"Los Angeles, Chicago",
+ s:"Una voce enorme fra blues, rhythm and blues e soul: la sua At Last è ancora oggi una delle canzoni d'amore più amate.",
+ d:["Esordisce giovanissima, nel 1955, con The Wallflower, un rhythm and blues scatenato. Dal 1960 incide per la Chess di Chicago, l'etichetta del blues, dove la sua voce potente passa senza fatica dal blues al soul e alle ballate con archi.",
+    "At Last (1960), accompagnata dall'orchestra, diventa uno standard; I'd Rather Go Blind (1967) è uno dei vertici del soul. Tra le cantanti che si sono formate sulla sua voce ci sono Janis Joplin, Amy Winehouse e Adele."],
+ a:[["At Last!",1960],["Tell Mama",1968]],
+ l:[["The Wallflower (Roll with Me, Henry)",1955],["At Last",1960],["Something's Got a Hold on Me",1962],["Tell Mama",1967],["I'd Rather Go Blind",1967]],
+ src:[["Wikipedia (en), Etta James",WE+"Etta_James"],["Wikipedia (it)",WS+"Etta James"]]},
+{id:"aretha",n:"Aretha Franklin",y:1956,f:0,g:"soul",pl:"Detroit, New York",
+ s:"La Regina del soul: dal gospel della chiesa di suo padre a Respect, inno dei diritti civili.",
+ d:["Figlia di un predicatore di Detroit, cresce cantando gospel in chiesa e incide il suo primo disco da adolescente. Dopo anni alla Columbia senza grande successo, nel 1967 passa all'Atlantic: con il produttore Jerry Wexler e i musicisti di Muscle Shoals trova il suono giusto, e i successi arrivano uno dopo l'altro.",
+    "Respect, una canzone di Otis Redding che lei trasforma in una rivendicazione di dignità, diventa un inno del movimento per i diritti civili e del femminismo. È chiamata la Regina del soul; nel 1987 è la prima donna a entrare nella Rock and Roll Hall of Fame."],
+ a:[["I Never Loved a Man the Way I Love You",1967],["Amazing Grace",1972]],
+ l:[["Respect",1967],["(You Make Me Feel Like) A Natural Woman",1967],["Think",1968],["I Say a Little Prayer",1968],["Amazing Grace",1972]],
+ src:[["Wikipedia (en), Songs of Faith",WE+"Songs_of_Faith_(Aretha_Franklin_album)"],["Wikipedia (en), Respect",WE+"Respect_(Aretha_Franklin_recording)"]]},
+{id:"amy",n:"Amy Winehouse",y:2003,f:0,g:"soul e jazz",pl:"Londra",
+ s:"Una voce jazz e soul d'altri tempi: Back to Black riporta il soul degli anni Sessanta nel nuovo secolo.",
+ d:["Londinese, cresce ascoltando jazz e soul, da Frank Sinatra a Etta James. Il primo album, Frank (2003), è un disco jazz-pop con testi taglienti e autobiografici.",
+    "Back to Black (2006), prodotto da Mark Ronson e Salaam Remi, riprende il suono dei gruppi femminili degli anni Sessanta e della Motown, con fiati e una voce scura e potente. La sua fragilità la porta alla morte nel 2011, a 27 anni. Ha aperto la strada a una nuova generazione di cantanti soul britanniche, da Adele in poi."],
+ a:[["Frank",2003],["Back to Black",2006]],
+ l:[["Stronger Than Me",2003],["Rehab",2006],["You Know I'm No Good",2006],["Back to Black",2006],["Valerie",2007]],
+ src:[["Wikipedia (it), Amy Winehouse",WI+"Amy_Winehouse"],["Wikipedia (it), Amy's Jukebox",WI+"Amy's_Jukebox._The_Music_That_Inspired_Amy_Winehouse"]]},
+{id:"adele",n:"Adele",y:2008,f:0,g:"soul e pop",pl:"Londra",
+ s:"Ballate soul al pianoforte e una voce enorme: 21 è uno degli album più venduti del secolo.",
+ d:["Londinese, studia alla BRIT School e pubblica il primo album, 19, nel 2008. Ha raccontato che senza Amy Winehouse e il suo disco Frank non avrebbe mai preso in mano la chitarra né scritto le sue prime canzoni.",
+    "21 (2011), con Rolling in the Deep e Someone Like You, è uno degli album più venduti del secolo. Le sue ballate al pianoforte, cantate con una voce potente e piena di soul, raccontano la fine degli amori. Skyfall (2012), per il film di James Bond, vince l'Oscar."],
+ a:[["19",2008],["21",2011],["25",2015]],
+ l:[["Chasing Pavements",2008],["Rolling in the Deep",2010],["Someone Like You",2011],["Skyfall",2012],["Hello",2015]],
+ src:[["Wikipedia (en), Adele",WE+"Adele_(singer)"]]},
+
+{id:"elvis",n:"Elvis Presley",y:1954,f:1,g:"rock and roll",pl:"Memphis",
+ s:"Il Re del rock and roll: nel 1954 unisce blues nero e country bianco e cambia per sempre la musica giovanile.",
+ d:["Nel 1954, negli studi Sun di Memphis, un camionista di 19 anni incide That's All Right, un blues nero cantato con l'energia del country. È la formula del rock and roll: Elvis fonde blues, gospel e country e, con il suo modo di muoversi sul palco, scandalizza e conquista l'America.",
+    "Dal 1956, con Heartbreak Hotel, diventa un fenomeno mondiale. Dopo il servizio militare punta su film e ballate, poi torna al rock con lo speciale televisivo del 1968. Per moltissimi musicisti, dai Beatles a Bob Dylan, sentirlo per la prima volta fu una scossa."],
+ a:[["Elvis Presley",1956],["From Elvis in Memphis",1969]],
+ l:[["That's All Right",1954],["Heartbreak Hotel",1956],["Hound Dog",1956],["Jailhouse Rock",1957],["Suspicious Minds",1969]],
+ src:[["Wikipedia (en), Elvis Presley",WE+"Elvis_Presley"],["Wikipedia (en), Cultural impact of Elvis Presley",WE+"Cultural_impact_of_Elvis_Presley"]]},
+{id:"berry",n:"Chuck Berry",y:1955,f:1,g:"rock and roll",pl:"St. Louis, Chicago",
+ s:"Il chitarrista e autore che ha dato al rock and roll i suoi riff e le sue storie di adolescenti.",
+ d:["Nel 1955 Chuck Berry incide alla Chess di Chicago Maybellene, e il rock and roll trova il suo chitarrista. I suoi riff, come quello che apre Johnny B. Goode, e i suoi testi su scuola, automobili e ragazze definiscono il linguaggio del genere.",
+    "Pochi musicisti sono stati ripresi tanto: i Beatles e i Rolling Stones lo hanno in repertorio, e i Beach Boys costruiscono Surfin' U.S.A. sulla musica della sua Sweet Little Sixteen. Una registrazione di Johnny B. Goode viaggia nello spazio sul disco d'oro delle sonde Voyager."],
+ a:[["After School Session",1957],["Chuck Berry Is on Top",1959]],
+ l:[["Maybellene",1955],["Roll Over Beethoven",1956],["Sweet Little Sixteen",1958],["Johnny B. Goode",1958]],
+ src:[["Wikipedia (it), Chuck Berry",WI+"Chuck_Berry"]]},
+{id:"beachboys",n:"The Beach Boys",y:1961,f:1,g:"surf e pop rock",pl:"Hawthorne, California",
+ s:"Le armonie vocali della California e Pet Sounds, il disco che sfidò i Beatles.",
+ d:["I fratelli Brian, Dennis e Carl Wilson, il cugino Mike Love e l'amico Al Jardine esordiscono nel 1961 con Surfin'. Cantano la California del surf e delle automobili con armonie a più voci su una base di rock and roll alla Chuck Berry.",
+    "Brian Wilson smette di andare in tournée e si chiude in studio. Ispirato da Rubber Soul dei Beatles, realizza Pet Sounds (1966), un disco orchestrato come una piccola sinfonia pop; McCartney ha raccontato che proprio da lì è venuta la spinta per Sgt. Pepper."],
+ a:[["Surfin' U.S.A.",1963],["Pet Sounds",1966]],
+ l:[["Surfin' U.S.A.",1963],["I Get Around",1964],["Wouldn't It Be Nice",1966],["God Only Knows",1966],["Good Vibrations",1966]],
+ src:[["Wikipedia (it), The Beach Boys",WI+"The_Beach_Boys"],["Wikipedia (it), Pet Sounds",WI+"Pet_Sounds"],["Wikipedia (it), Surfin' USA (singolo)",WI+"Surfin'_USA_(singolo)"]]},
+{id:"beatles",n:"The Beatles",y:1962,f:1,g:"beat e rock",pl:"Liverpool, Londra",
+ s:"Il gruppo più influente della popular music: dal beat di Liverpool alle sperimentazioni di Sgt. Pepper.",
+ d:["John Lennon, Paul McCartney, George Harrison e Ringo Starr vengono da Liverpool e si formano sul rock and roll di Elvis, Chuck Berry e Buddy Holly. Dopo l'esordio con Love Me Do (1962) scatenano la «Beatlemania» e nel 1964 conquistano l'America: è l'inizio dell'invasione britannica.",
+    "Dal 1965 smettono di essere solo un gruppo da ballo. Con Rubber Soul, Revolver e Sgt. Pepper's Lonely Hearts Club Band (1967) lo studio di registrazione diventa uno strumento: archi, sitar, nastri al contrario. Lennon e McCartney formano la coppia di autori più fortunata della storia. Il gruppo si scioglie nel 1970."],
+ a:[["Revolver",1966],["Sgt. Pepper's Lonely Hearts Club Band",1967],["Abbey Road",1969]],
+ l:[["Please Please Me",1963],["Yesterday",1965],["Eleanor Rigby",1966],["A Day in the Life",1967],["Let It Be",1970]],
+ src:[["Wikipedia (en), The Beatles",WE+"The_Beatles"],["E. Assante e G. Castaldo, Beatles, Laterza 2014 (dalle Lezioni di rock)","https://www.lavocedinewyork.com/arts/libri/2014/09/21/beatles-la-storia"],["Wikipedia (it)",WS+"The Beatles"]]},
+{id:"bowie",n:"David Bowie",y:1964,f:1,g:"glam e art rock",pl:"Londra, Berlino, New York",
+ s:"Il camaleonte del rock: Ziggy Stardust, Berlino, la dance. Ha fatto dell'immagine e della trasformazione un'arte.",
+ d:["David Bowie incide il primo singolo nel 1964 e arriva al successo con Space Oddity (1969). Il suo tratto distintivo è la trasformazione: nel 1972 diventa Ziggy Stardust, rockstar venuta dallo spazio, e con lui esplode il glam rock; poi passa al soul di Young Americans e all'elettronica della trilogia berlinese con Brian Eno.",
+    "Gioca con l'ambiguità tra maschile e femminile, con il teatro e con l'immagine. Nel 1981 registra Under Pressure con i Queen; nel 1983 Let's Dance, coprodotto da Nile Rodgers degli Chic, è il suo disco più venduto. L'ultimo album, Blackstar, esce due giorni prima della sua morte, nel gennaio 2016."],
+ a:[["The Rise and Fall of Ziggy Stardust",1972],["\"Heroes\"",1977],["Blackstar",2016]],
+ l:[["Space Oddity",1969],["Starman",1972],["Heroes",1977],["Let's Dance",1983],["Lazarus",2015]],
+ src:[["Wikipedia (en), David Bowie discography",WE+"David_Bowie_discography"],["Wikipedia (it), Let's Dance (singolo)",WI+"Let%27s_Dance_(singolo_David_Bowie)"]]},
+{id:"pinkfloyd",n:"Pink Floyd",y:1967,f:1,g:"psichedelia e progressive",pl:"Londra",
+ s:"Il rock che diventa viaggio: lunghe suite, effetti sonori e concept album come The Dark Side of the Moon.",
+ d:["Esordiscono nel 1967 guidati da Syd Barrett, con un rock psichedelico fatto di lunghe improvvisazioni e spettacoli di luci. Quando Barrett lascia il gruppo, Roger Waters, David Gilmour, Richard Wright e Nick Mason costruiscono un suono più lento e ampio.",
+    "The Dark Side of the Moon (1973) è uno dei dischi più venduti di sempre: un concept album sul tempo, il denaro e la follia, con effetti sonori, sintetizzatori e voci registrate. The Wall (1979) racconta l'isolamento di una rockstar e diventa anche un film."],
+ a:[["The Dark Side of the Moon",1973],["Wish You Were Here",1975],["The Wall",1979]],
+ l:[["See Emily Play",1967],["Time",1973],["Money",1973],["Wish You Were Here",1975],["Another Brick in the Wall (Part 2)",1979]],
+ src:[["Wikipedia (it)",WS+"Pink Floyd"]]},
+{id:"ledzep",n:"Led Zeppelin",y:1969,f:1,g:"hard rock",pl:"Londra",
+ s:"Il blues elettrico diventa potente e pesante: una delle radici dell'hard rock e del metal.",
+ d:["Jimmy Page, Robert Plant, John Paul Jones e John Bonham esordiscono nel 1969: il blues elettrico diventa più pesante e potente, con i riff di Page, la voce acuta di Plant e la batteria di Bonham. È una delle radici dell'hard rock e dell'heavy metal.",
+    "Alternano brani durissimi a pezzi acustici ispirati al folk britannico e alla musica orientale. Stairway to Heaven (1971) parte con una chitarra acustica e cresce fino all'assolo. Il gruppo si scioglie nel 1980, dopo la morte di Bonham."],
+ a:[["Led Zeppelin II",1969],["Led Zeppelin IV",1971],["Physical Graffiti",1975]],
+ l:[["Whole Lotta Love",1969],["Immigrant Song",1970],["Stairway to Heaven",1971],["Kashmir",1975]],
+ src:[["Wikipedia (it)",WS+"Led Zeppelin"]]},
+{id:"queen",n:"Queen",y:1973,f:1,g:"rock",pl:"Londra",
+ s:"Rock, opera e teatro insieme: Bohemian Rhapsody e gli inni da stadio di Freddie Mercury.",
+ d:["Freddie Mercury, Brian May, Roger Taylor e John Deacon esordiscono nel 1973. Il loro rock unisce chitarre pesanti, cori sovrapposti in studio e gusto per il teatro e per l'opera: Bohemian Rhapsody (1975) passa dalla ballata all'opera all'hard rock in sei minuti.",
+    "Ogni membro scrive successi, in stili diversissimi: rockabilly, funk, inni da stadio come We Will Rock You. Nel 1981, ai Mountain Studios di Montreux, da una jam session con David Bowie nasce Under Pressure. La loro esibizione al Live Aid del 1985 è ricordata come una delle più grandi di sempre. Mercury muore nel 1991."],
+ a:[["A Night at the Opera",1975],["News of the World",1977]],
+ l:[["Bohemian Rhapsody",1975],["Somebody to Love",1976],["We Will Rock You",1977],["Another One Bites the Dust",1980],["Under Pressure",1981]],
+ src:[["Wikipedia (it), Queen",WI+"Queen"],["Wikipedia (it), Under Pressure",WI+"Under_Pressure"]]},
+{id:"kiss",n:"Kiss",y:1974,f:1,g:"hard rock",pl:"New York",
+ s:"Trucco, costumi e fuochi d'artificio: l'hard rock diventa spettacolo a fumetti.",
+ d:["Fondati a New York nel 1973 da Paul Stanley e Gene Simmons, con Ace Frehley e Peter Criss, esordiscono su disco nel 1974. Ognuno interpreta un personaggio da fumetto, con trucco bianco e nero: il Demone, il Ragazzo delle stelle, l'Uomo dello spazio, il Gatto.",
+    "I concerti sono spettacoli con fuoco, fumo, sangue finto e chitarre che sparano razzi; la musica è un hard rock diretto, con ritornelli da cantare tutti insieme. Gene Simmons ha raccontato di aver deciso di fare musica vedendo i Beatles in televisione. Il gruppo ha suonato fino al 2023."],
+ a:[["Alive!",1975],["Destroyer",1976]],
+ l:[["Strutter",1974],["Rock and Roll All Nite",1975],["Detroit Rock City",1976],["Beth",1976],["I Was Made for Lovin' You",1979]],
+ src:[["Wikipedia (en), Kiss",WE+"Kiss_(band)"],["Wikipedia (en), Gene Simmons",WE+"Gene_Simmons"]]},
+{id:"ramones",n:"Ramones",y:1976,f:1,g:"punk",pl:"New York",
+ s:"Tre accordi, due minuti, nessun assolo: nel 1976 a New York nasce il punk.",
+ d:["Quattro ragazzi del Queens, tutti con il cognome d'arte Ramone, suonano al CBGB di New York dal 1974. Il loro primo album, uscito nell'aprile 1976, dura meno di mezz'ora: canzoni brevissime, pochi accordi, velocità, nessun assolo. Anticipa di un anno i gruppi punk inglesi.",
+    "Sotto la furia c'è l'amore per il pop degli anni Sessanta, dai Beach Boys ai gruppi vocali femminili: per questo sono considerati anche i padri del pop punk."],
+ a:[["Ramones",1976],["Rocket to Russia",1977]],
+ l:[["Blitzkrieg Bop",1976],["Judy Is a Punk",1976],["Sheena Is a Punk Rocker",1977],["Rockaway Beach",1977],["I Wanna Be Sedated",1978]],
+ src:[["Wikipedia (it), Ramones",WI+"The_Ramones"],["Wikipedia (it), Ramones (album)",WI+"Ramones_(album)"],["Wikipedia (it), Rock",WI+"Rock"]]},
+{id:"clash",n:"The Clash",y:1977,f:1,g:"punk",pl:"Londra",
+ s:"Il punk più politico, aperto al reggae e a molti altri generi: London Calling ne è il capolavoro.",
+ d:["Joe Strummer, Mick Jones, Paul Simonon e il batterista Topper Headon sono il gruppo punk più politico di Londra. Il primo album (1977) parla di disoccupazione, razzismo e noia, e contiene già una cover reggae, Police and Thieves di Junior Murvin.",
+    "Bob Marley apprezza e risponde con Punky Reggae Party, in cui li nomina. London Calling (1979) allarga il punk al reggae, al rockabilly, al jazz e allo ska; Sandinista! (1980) arriva fino al dub e al rap. Si sciolgono nel 1986."],
+ a:[["The Clash",1977],["London Calling",1979]],
+ l:[["White Riot",1977],["Police and Thieves",1977],["London Calling",1979],["Train in Vain",1979],["Should I Stay or Should I Go",1982]],
+ src:[["Wikipedia (it), The Clash",WI+"The_Clash"],["Wikipedia (it), Punky Reggae Party",WI+"Punky_Reggae_Party"]]},
+{id:"sting",n:"Sting e The Police",y:1977,f:1,g:"new wave e pop rock",pl:"Londra",
+ s:"Dal punk al reggae bianco dei Police, poi una carriera solista tra pop, jazz e world music.",
+ d:["Gordon Sumner, detto Sting, canta e suona il basso nei Police, trio formato a Londra nel 1977 con Stewart Copeland e Andy Summers. Nati nella scena punk, si distinguono per un suono più raffinato che mescola rock, reggae e jazz: Sting ha raccontato di aver costruito So Lonely su No Woman, No Cry di Bob Marley.",
+    "Dopo i successi da Roxanne a Every Breath You Take (1983), dal 1985 Sting prosegue da solo, con musicisti jazz e incursioni nella musica classica, nella world music e perfino nel liuto rinascimentale."],
+ a:[["Outlandos d'Amour",1978],["Synchronicity",1983],["...Nothing Like the Sun",1987]],
+ l:[["Roxanne",1978],["So Lonely",1978],["Message in a Bottle",1979],["Every Breath You Take",1983],["Englishman in New York",1987],["Fields of Gold",1993]],
+ src:[["Wikipedia (it), The Police",WI+"The_Police"],["Wikipedia (it), So Lonely",WI+"So_Lonely"],["Treccani, Police, The","https://www.treccani.it/enciclopedia/the-police/"]]},
+{id:"u2",n:"U2",y:1980,f:1,g:"rock",pl:"Dublino",
+ s:"Il rock da stadio di Dublino, tra impegno civile e la chitarra piena d'eco di The Edge.",
+ d:["Bono, The Edge, Adam Clayton e Larry Mullen Jr. si formano a Dublino nel 1976, ancora studenti, nell'onda del punk. Il primo album, Boy, esce nel 1980. Il suono della chitarra di The Edge, pieno di eco e di note ripetute, diventa il loro marchio.",
+    "Le canzoni parlano spesso di politica e di fede: Sunday Bloody Sunday ricorda la violenza in Irlanda del Nord. The Joshua Tree (1987) li porta negli stadi di tutto il mondo; negli anni Novanta Achtung Baby cambia suono e immagine con l'elettronica."],
+ a:[["War",1983],["The Joshua Tree",1987],["Achtung Baby",1991]],
+ l:[["I Will Follow",1980],["Sunday Bloody Sunday",1983],["Pride (In the Name of Love)",1984],["With or Without You",1987],["One",1991]],
+ src:[["Wikipedia (it)",WS+"U2"]]},
+{id:"metallica",n:"Metallica",y:1983,f:1,g:"thrash metal",pl:"Los Angeles, San Francisco",
+ s:"Velocità e potenza: il thrash metal che dagli anni Ottanta riempie gli stadi.",
+ d:["Fondati a Los Angeles nel 1981 da James Hetfield e Lars Ulrich, esordiscono nel 1983 con Kill 'Em All. Il loro thrash metal è velocissimo e aggressivo, nato dall'incontro tra il nuovo heavy metal britannico e l'energia del punk.",
+    "Con Master of Puppets (1986) costruiscono brani lunghi e complessi; nello stesso anno muore in un incidente il bassista Cliff Burton. L'album omonimo del 1991, detto «album nero», li porta al grande pubblico. La loro versione di Stone Cold Crazy dei Queen vince un Grammy."],
+ a:[["Master of Puppets",1986],["Metallica",1991]],
+ l:[["Seek & Destroy",1983],["Master of Puppets",1986],["One",1988],["Enter Sandman",1991],["Nothing Else Matters",1991]],
+ src:[["Wikipedia (en), List of songs recorded by Metallica",WE+"List_of_songs_recorded_by_Metallica"],["Wikipedia (it), Garage Inc.",WI+"Garage_Inc."]]},
+{id:"nirvana",n:"Nirvana",y:1989,f:1,g:"grunge",pl:"Aberdeen, Seattle",
+ s:"Il grunge di Seattle: con Nevermind il rock alternativo arriva in cima alle classifiche.",
+ d:["Kurt Cobain, Krist Novoselic e, dal settembre 1990, il batterista Dave Grohl vengono dalla scena di Seattle, dove il punk incontra l'hard rock: il grunge. Dopo l'esordio indipendente con Bleach (1989), Nevermind (1991) e il singolo Smells Like Teen Spirit portano il rock alternativo in cima alle classifiche.",
+    "Le canzoni alternano strofe quiete e ritornelli esplosivi, e i testi parlano di disagio e alienazione: Cobain diventa la voce di una generazione che non si riconosce nel pop patinato degli anni Ottanta. Il gruppo finisce con la morte di Cobain, nel 1994."],
+ a:[["Nevermind",1991],["In Utero",1993],["MTV Unplugged in New York",1994]],
+ l:[["About a Girl",1989],["Smells Like Teen Spirit",1991],["Come as You Are",1991],["Lithium",1991],["Heart-Shaped Box",1993]],
+ src:[["Wikipedia (en), Nirvana",WE+"Nirvana_(band)"],["Wikipedia (en), Nevermind",WE+"Nevermind"]]},
+{id:"radiohead",n:"Radiohead",y:1992,f:1,g:"rock alternativo",pl:"Oxford",
+ s:"Il rock che si reinventa a ogni disco: da Creep a OK Computer all'elettronica di Kid A.",
+ d:["Thom Yorke, Jonny e Colin Greenwood, Ed O'Brien e Phil Selway si conoscono a scuola, a Oxford. Il primo singolo, Creep (1992), li fa conoscere in tutto il mondo; con OK Computer (1997) diventano uno dei gruppi rock più ammirati dalla critica, con canzoni sull'alienazione nella società tecnologica.",
+    "Poi spiazzano tutti: Kid A (2000) mette da parte le chitarre per l'elettronica e il jazz. Nel 2007 pubblicano In Rainbows online, lasciando che ciascuno decida quanto pagarlo."],
+ a:[["OK Computer",1997],["Kid A",2000],["In Rainbows",2007]],
+ l:[["Creep",1992],["Paranoid Android",1997],["Karma Police",1997],["Everything in Its Right Place",2000],["Reckoner",2007]],
+ src:[["Wikipedia (en), Radiohead",WE+"Radiohead"],["Wikipedia (en), Creep",WE+"Creep_(Radiohead_song)"]]},
+
+{id:"mj",n:"Michael Jackson",y:1969,f:2,g:"pop",pl:"Gary, Los Angeles",
+ s:"Il Re del pop: dai Jackson 5 a Thriller, l'album più venduto di sempre, e i videoclip che sono film.",
+ d:["A undici anni è la voce solista dei Jackson 5, i fratelli che nel 1969 esordiscono alla Motown con I Want You Back. Da adulto, con il produttore Quincy Jones, unisce soul, funk, disco e rock in Off the Wall (1979).",
+    "Thriller (1982), dove canta anche The Girl Is Mine con Paul McCartney, è considerato l'album più venduto della storia; i suoi videoclip, da Billie Jean a Thriller, trasformano il video musicale in un piccolo film. Ballerino straordinario, rende celebre il moonwalk. Muore nel 2009."],
+ a:[["Off the Wall",1979],["Thriller",1982],["Bad",1987]],
+ l:[["I Want You Back",1969],["Don't Stop 'Til You Get Enough",1979],["Billie Jean",1982],["Thriller",1982],["Smooth Criminal",1987]],
+ src:[["Wikipedia (it)",WS+"Michael Jackson"]]},
+{id:"donna",n:"Donna Summer",y:1975,f:2,g:"disco",pl:"Boston, Monaco di Baviera",
+ s:"La Regina della disco: con Giorgio Moroder inventa il suono elettronico della pista da ballo.",
+ d:["Americana di Boston, Donna Summer lavora a lungo in Germania, dove a Monaco incontra i produttori Giorgio Moroder e Pete Bellotte. Love to Love You Baby (1975) è il primo grande successo e lancia il «Munich sound».",
+    "I Feel Love (1977) è costruita quasi solo con il sintetizzatore Moog: è considerata un modello per tutta la musica elettronica da ballo. Seguono Last Dance, Hot Stuff e Bad Girls: è chiamata la Regina della disco."],
+ a:[["I Remember Yesterday",1977],["Bad Girls",1979]],
+ l:[["Love to Love You Baby",1975],["I Feel Love",1977],["Last Dance",1978],["Hot Stuff",1979],["Bad Girls",1979]],
+ src:[["Wikipedia (it), Donna Summer",WI+"Donna_Summer"],["Wikipedia (it), I Feel Love",WI+"I_Feel_Love"],["Wikipedia (en), History of disco",WE+"History_of_disco"]]},
+{id:"chic",n:"Chic",y:1977,f:2,g:"disco e funk",pl:"New York",
+ s:"La disco più elegante, e un basso che ha dato vita al rap. Nile Rodgers poi produce Bowie e Madonna.",
+ d:["Il chitarrista Nile Rodgers e il bassista Bernard Edwards fondano gli Chic a New York e fanno ballare il mondo con Le Freak (1978) e Good Times (1979): una disco elegante, costruita su ritmi funk precisi e sulla chitarra ritmica di Rodgers.",
+    "La linea di basso di Good Times viene rifatta in Rapper's Delight della Sugarhill Gang, uno dei primi dischi rap. Negli anni Ottanta Rodgers diventa uno dei produttori più richiesti: coproduce Let's Dance di David Bowie e Like a Virgin di Madonna; nel 2013 suona in Get Lucky dei Daft Punk."],
+ a:[["C'est Chic",1978],["Risqué",1979]],
+ l:[["Dance, Dance, Dance (Yowsah, Yowsah, Yowsah)",1977],["Everybody Dance",1977],["Le Freak",1978],["I Want Your Love",1978],["Good Times",1979]],
+ src:[["Wikipedia (en), Chic",WE+"Chic_(band)"],["Wikipedia (it), Nile Rodgers",WI+"Nile_Rodgers"],["Wikipedia (it), Good Times (Chic)",WI+"Good_Times_(Chic)"]]},
+{id:"madonna",n:"Madonna",y:1982,f:2,g:"pop e dance",pl:"Bay City, New York",
+ s:"La Regina del pop: dance, videoclip e provocazione, reinventandosi a ogni disco.",
+ d:["Cresciuta nel Michigan, arriva a New York nel 1978 per fare la ballerina. Esordisce nel 1982 con Everybody, una dance nata nei club. Like a Virgin (1984), prodotto da Nile Rodgers degli Chic, ne fa una star mondiale.",
+    "Cambia immagine a ogni album e usa video e concerti per provocare e discutere di religione, sessualità, identità. Ha raccontato che il primo concerto della sua vita, David Bowie a Detroit, le cambiò la vita. È l'artista donna che ha venduto più dischi nella storia."],
+ a:[["Like a Virgin",1984],["Like a Prayer",1989],["Ray of Light",1998]],
+ l:[["Holiday",1983],["Like a Virgin",1984],["Material Girl",1985],["Like a Prayer",1989],["Vogue",1990],["Hung Up",2005]],
+ src:[["Wikipedia (it), Like a Virgin (album)",WI+"Like_a_Virgin_(album)"],["Rolling Stone, Madonna su David Bowie","https://www.rollingstone.com/music/news/madonna-david-bowie-changed-the-course-of-my-life-forever-20160111"],["Wikipedia (it)",WS+"Madonna cantante"]]},
+{id:"seotaiji",n:"Seo Taiji and Boys",y:1992,f:2,g:"K-pop",pl:"Seul",
+ s:"Il trio che nel 1992 porta il rap in Corea e fa nascere il K-pop moderno.",
+ d:["Il trio di Seo Taiji, Yang Hyun-suk e Lee Juno esordisce il 23 marzo 1992 con Nan Arayo («Io so»). In un talent show televisivo la giuria dà loro il punteggio più basso, ma la canzone diventa un successo enorme.",
+    "Portano in Corea del Sud il rap e l'hip hop americani, mescolati a techno e rock, con testi che criticano la società. Il loro «rap dance» è considerato l'origine del K-pop moderno e della cultura dei gruppi idol. Si sciolgono nel 1996; Yang Hyun-suk fonda poi l'agenzia YG Entertainment."],
+ a:[["Seo Taiji and Boys",1992],["Seo Taiji and Boys II",1993]],
+ l:[["Nan Arayo (I Know)",1992],["Hayeoga",1993],["Classroom Idea",1994],["Come Back Home",1995]],
+ src:[["Wikipedia (it), Seo Taiji and Boys",WI+"Seo_Taiji_and_Boys"],["Wikipedia (en), K-pop",WE+"K-pop"]]},
+{id:"beyonce",n:"Beyoncé",y:1997,f:2,g:"R&B e pop",pl:"Houston",
+ s:"Dalle Destiny's Child a Lemonade: l'artista con più Grammy della storia.",
+ d:["Cresce a Houston ed esordisce da adolescente con le Destiny's Child, uno dei gruppi femminili di maggior successo. Dal 2003, con Dangerously in Love e Crazy in Love, inizia una carriera solista che la rende l'artista più premiata nella storia dei Grammy.",
+    "Ogni album diventa un evento: Lemonade (2016) è un «album visivo», accompagnato da un film, che racconta l'esperienza delle donne nere negli Stati Uniti; in Freedom canta con Kendrick Lamar. Con Cowboy Carter (2024) rilegge la musica country a partire dalle sue radici nere."],
+ a:[["Dangerously in Love",2003],["Lemonade",2016],["Renaissance",2022]],
+ l:[["Say My Name (Destiny's Child)",1999],["Crazy in Love",2003],["Single Ladies (Put a Ring on It)",2008],["Formation",2016],["Freedom",2016]],
+ src:[["Wikipedia (it), Beyoncé",WI+"Beyonc%C3%A9"],["Wikipedia (en), Lemonade",WE+"Lemonade_(album)"]]},
+{id:"daftpunk",n:"Daft Punk",y:1997,f:2,g:"elettronica",pl:"Parigi",
+ s:"Due robot parigini: la house francese conquista il mondo, poi l'omaggio alla disco con Get Lucky.",
+ d:["Thomas Bangalter e Guy-Manuel de Homem-Christo fondano i Daft Punk a Parigi nel 1993. Il primo album, Homework (1997), porta la musica house francese nelle classifiche di tutto il mondo; con Discovery (2001) mescolano dance, disco e funk.",
+    "Si mostrano solo con caschi da robot. In Random Access Memories (2013) tornano agli strumenti suonati e rendono omaggio ai loro modelli: Get Lucky ha la chitarra di Nile Rodgers degli Chic, e in Giorgio by Moroder il produttore di Donna Summer racconta la sua vita. Si sciolgono nel 2021."],
+ a:[["Homework",1997],["Discovery",2001],["Random Access Memories",2013]],
+ l:[["Around the World",1997],["One More Time",2000],["Harder, Better, Faster, Stronger",2001],["Giorgio by Moroder",2013],["Get Lucky",2013]],
+ src:[["Wikipedia (it), Random Access Memories",WI+"Random_Access_Memories"],["Wikipedia (en), Giorgio by Moroder",WE+"Giorgio_by_Moroder"]]},
+{id:"taylor",n:"Taylor Swift",y:2006,f:2,g:"country e pop",pl:"Nashville",
+ s:"Dal country di Nashville al pop mondiale: canzoni-diario e il tour con il maggiore incasso della storia.",
+ d:["Esordisce a 16 anni, nel 2006, come cantautrice country a Nashville, raccontando nelle canzoni la sua vita di adolescente. Con 1989 (2014) passa al pop elettronico; Folklore (2020) è un disco intimo e acustico.",
+    "Per riavere il controllo sui suoi primi dischi li registra di nuovo, con il marchio «Taylor's Version». Il suo Eras Tour (2023-2024) è il tour con il maggiore incasso della storia. Nel 2015 Kendrick Lamar rappa nella versione singolo di Bad Blood."],
+ a:[["Fearless",2008],["1989",2014],["Folklore",2020]],
+ l:[["Tim McGraw",2006],["Love Story",2008],["Shake It Off",2014],["Bad Blood",2015],["Anti-Hero",2022]],
+ src:[["Wikipedia (it), Taylor Swift (album)",WI+"Taylor_Swift_(album)"],["Wikipedia (it), Bad Blood",WI+"Bad_Blood_(Taylor_Swift)"]]},
+{id:"bts",n:"BTS",y:2013,f:2,g:"K-pop",pl:"Seul",
+ s:"Il gruppo che ha portato il K-pop in cima alle classifiche mondiali, con testi su scuola, ansia e autostima.",
+ d:["Sette ragazzi, RM, Jin, Suga, j-hope, Jimin, V e Jungkook, esordiscono nel giugno 2013 con una piccola etichetta, la Big Hit. Partono dall'hip hop e scrivono molti dei propri testi, che parlano di scuola, pressione sociale, salute mentale e amore per sé stessi.",
+    "Grazie ai social e a una comunità di fan mondiale, l'ARMY, nel 2018 Love Yourself: Tear è il primo album K-pop al primo posto della classifica americana. Nello stesso anno parlano all'Assemblea generale delle Nazioni Unite."],
+ a:[["Love Yourself: Tear",2018],["Map of the Soul: 7",2020]],
+ l:[["No More Dream",2013],["Spring Day",2017],["DNA",2017],["Boy With Luv",2019],["Dynamite",2020]],
+ src:[["Wikipedia (en), BTS albums discography",WE+"BTS_albums_discography"],["Wikipedia (it)",WS+"BTS gruppo musicale"]]},
+{id:"billie",n:"Billie Eilish",y:2015,f:2,g:"pop",pl:"Los Angeles",
+ s:"Pop sussurrato nato in cameretta con il fratello: la voce della generazione Z.",
+ d:["A 13 anni pubblica su SoundCloud Ocean Eyes, scritta e prodotta dal fratello Finneas: la canzone diventa virale. I due lavorano in una cameretta di casa, a Los Angeles, e da lì nasce anche il primo album, When We All Fall Asleep, Where Do We Go? (2019).",
+    "Il suo pop è sussurrato, scuro, pieno di bassi profondi e piccoli rumori; i testi parlano di ansia, paure, solitudine. Il disco vince ai Grammy 2020 il premio come album dell'anno, e Bad Guy quelli per la registrazione e la canzone dell'anno. Con Finneas vince anche due Oscar per le canzoni di No Time to Die e di Barbie."],
+ a:[["When We All Fall Asleep, Where Do We Go?",2019],["Happier Than Ever",2021],["Hit Me Hard and Soft",2024]],
+ l:[["Ocean Eyes",2015],["When the Party's Over",2018],["Bad Guy",2019],["Happier Than Ever",2021],["What Was I Made For?",2023]],
+ src:[["Wikipedia (it), Billie Eilish",WI+"Billie_Eilish"],["Wikipedia (en), When We All Fall Asleep",WE+"When_We_All_Fall_Asleep,_Where_Do_We_Go"]]},
+{id:"blackpink",n:"Blackpink",y:2016,f:2,g:"K-pop",pl:"Seul",
+ s:"Il gruppo femminile del K-pop più seguito al mondo, tra hip hop ed elettronica.",
+ d:["Jisoo, Jennie, Rosé e Lisa esordiscono l'8 agosto 2016 con l'agenzia YG Entertainment, fondata da Yang Hyun-suk dei Seo Taiji and Boys. Vengono da Corea, Nuova Zelanda e Australia, e Thailandia, e cantano in coreano e inglese.",
+    "Il loro pop unisce hip hop, EDM e trap, con ritornelli costruiti per la danza. Sono considerate il gruppo femminile più seguito al mondo e un simbolo del concetto «girl crush», che parla di fiducia in sé stesse."],
+ a:[["The Album",2020],["Born Pink",2022]],
+ l:[["Whistle",2016],["DDU-DU DDU-DU",2018],["Kill This Love",2019],["How You Like That",2020],["Pink Venom",2022]],
+ src:[["Wikipedia (en), Blackpink",WE+"Blackpink"],["Wikipedia (en), Square One",WE+"Square_One_(single_album)"]]},
+
+{id:"sugarhill",n:"The Sugarhill Gang",y:1979,f:3,g:"hip hop",pl:"Englewood, New York",
+ s:"Nel 1979 Rapper's Delight porta il rap delle feste del Bronx su disco e in classifica.",
+ d:["Il rap nasce nelle feste di quartiere del Bronx, a metà degli anni Settanta, con DJ che isolano le parti ritmiche dei dischi funk e MC che ci parlano sopra. La Sugarhill Gang, trio messo insieme dalla produttrice Sylvia Robinson, porta questo stile su disco.",
+    "Rapper's Delight (1979), primo disco della nuova etichetta Sugar Hill, rifà la linea di basso di Good Times degli Chic. Dura quasi quindici minuti nella versione lunga ed è il primo rap a entrare nella top 40 americana: il mondo scopre l'hip hop."],
+ a:[["Sugarhill Gang",1980]],
+ l:[["Rapper's Delight",1979],["8th Wonder",1980],["Apache",1981]],
+ src:[["Wikipedia (it), Rapper's Delight",WI+"Rapper's_Delight"],["Wikipedia (en), Sugar Hill Records",WE+"Sugar_Hill_Records_(hip-hop_label)"]]},
+{id:"rundmc",n:"Run-DMC",y:1983,f:3,g:"hip hop",pl:"Hollis, New York",
+ s:"Il rap diventa duro e moderno, e con Walk This Way incontra il rock.",
+ d:["Joseph Simmons (Run), Darryl McDaniels (DMC) e il DJ Jason Mizell (Jam Master Jay) esordiscono nel 1983 con It's Like That / Sucker MC's: basi scarne di batteria elettronica, rime dure, temi sociali come la disoccupazione. È l'inizio della «new school» del rap.",
+    "Vestiti con tute e scarpe da ginnastica, cambiano anche lo stile dei ragazzi. Nel 1986, con il produttore Rick Rubin, rifanno Walk This Way insieme agli Aerosmith: rap e hard rock si incontrano e l'hip hop arriva nelle radio rock."],
+ a:[["Run-D.M.C.",1984],["Raising Hell",1986]],
+ l:[["It's Like That",1983],["Rock Box",1984],["My Adidas",1986],["Walk This Way",1986],["It's Tricky",1987]],
+ src:[["Wikipedia (it), Run DMC",WI+"Run_DMC"],["Wikipedia (en), Run-D.M.C. (album)",WE+"Run-DMC_(album)"]]},
+{id:"pe",n:"Public Enemy",y:1987,f:3,g:"hip hop",pl:"Roosevelt, New York",
+ s:"Il rap come protesta politica, su basi dense di campionamenti e rumori.",
+ d:["Fondati nel 1985 da Chuck D e Flavor Flav, uniscono la durezza dei Run-DMC a un messaggio politico su razzismo, media e potere. Il secondo album, It Takes a Nation of Millions to Hold Us Back (1988), è il primo disco hip hop a vincere il sondaggio dei critici del Village Voice.",
+    "Il gruppo di produttori The Bomb Squad costruisce basi dense, fatte di molti campionamenti sovrapposti, sirene e rumori. Fight the Power (1989) è la colonna sonora del film di Spike Lee Fa' la cosa giusta."],
+ a:[["It Takes a Nation of Millions to Hold Us Back",1988],["Fear of a Black Planet",1990]],
+ l:[["Rebel Without a Pause",1987],["Bring the Noise",1988],["Don't Believe the Hype",1988],["Fight the Power",1989],["911 Is a Joke",1990]],
+ src:[["Wikipedia (it), Public Enemy",WI+"Public_Enemy"],["Wikipedia (en), Public Enemy",WE+"Public_Enemy_(band)"]]},
+{id:"tupac",n:"Tupac Shakur",y:1991,f:3,g:"hip hop",pl:"New York, Oakland, Los Angeles",
+ s:"La voce più famosa del rap degli anni Novanta, tra rabbia sociale e tenerezza.",
+ d:["Figlio di un'attivista delle Pantere Nere, esordisce nel 1991 con 2Pacalypse Now, rap duro sulla violenza della polizia e la povertà nei quartieri neri. Alterna canzoni di rabbia a brani pieni di tenerezza, come Dear Mama, dedicata alla madre.",
+    "Diventa la voce più famosa del rap della West Coast, ed è anche attore. Muore a 25 anni, ucciso a Las Vegas nel 1996, nel pieno della rivalità tra rapper delle due coste. Ha ispirato rapper in tutto il mondo: Tamer Nafar dei DAM racconta di aver preso sul serio l'hip hop ascoltando lui."],
+ a:[["Me Against the World",1995],["All Eyez on Me",1996]],
+ l:[["Brenda's Got a Baby",1991],["Keep Ya Head Up",1993],["Dear Mama",1995],["California Love",1995],["Changes",1998]],
+ src:[["Wikipedia (it)",WS+"Tupac Shakur"],["Wikipedia (en), Palestinian hip-hop",WE+"Palestinian_hip-hop"]]},
+{id:"eminem",n:"Eminem",y:1996,f:3,g:"hip hop",pl:"Detroit",
+ s:"Tecnica velocissima e testi provocatori: da Detroit al vertice del rap mondiale.",
+ d:["Marshall Mathers cresce tra Missouri e Detroit e si fa notare nelle sfide di rap improvvisato. Dopo un primo album poco notato (1996), il produttore Dr. Dre lo porta al successo con The Slim Shady LP (1999): rime velocissime, giochi di parole e un personaggio provocatorio, Slim Shady.",
+    "The Marshall Mathers LP (2000) e The Eminem Show (2002) ne fanno uno dei rapper più venduti di sempre. Lose Yourself, dal film autobiografico 8 Mile, è il primo brano rap a vincere l'Oscar per la miglior canzone."],
+ a:[["The Slim Shady LP",1999],["The Marshall Mathers LP",2000],["The Eminem Show",2002]],
+ l:[["My Name Is",1999],["Stan",2000],["The Real Slim Shady",2000],["Lose Yourself",2002],["Love the Way You Lie",2010]],
+ src:[["Wikipedia (en), Eminem",WE+"Eminem"],["Wikipedia (en), Infinite",WE+"Infinite_(Eminem_album)"]]},
+{id:"kendrick",n:"Kendrick Lamar",y:2011,f:3,g:"hip hop",pl:"Compton",
+ s:"Il rapper che ha vinto il Pulitzer: rap, jazz e racconti di Compton.",
+ d:["Cresciuto a Compton, in California, si afferma con Section.80 (2011) e good kid, m.A.A.d city (2012), un album-racconto della sua adolescenza tra gang e famiglia. To Pimp a Butterfly (2015) unisce rap, jazz, funk e soul; Alright diventa un canto delle proteste contro la violenza della polizia.",
+    "Mortal Man, il brano che chiude To Pimp a Butterfly, finisce con un'intervista immaginaria a Tupac costruita su una vera intervista del 1994, e contiene una composizione di Fela Kuti. Nel 2018 DAMN. è il primo disco né classico né jazz a vincere il Premio Pulitzer per la musica. Ha collaborato con Beyoncé e Taylor Swift."],
+ a:[["good kid, m.A.A.d city",2012],["To Pimp a Butterfly",2015],["DAMN.",2017]],
+ l:[["Swimming Pools (Drank)",2012],["Alright",2015],["Mortal Man",2015],["HUMBLE.",2017],["Not Like Us",2024]],
+ src:[["Wikipedia (en), Mortal Man",WE+"Mortal_Man"],["Wikipedia (it), To Pimp a Butterfly",WI+"To_Pimp_a_Butterfly"]]},
+
+{id:"makeba",n:"Miriam Makeba",y:1953,f:4,g:"musica sudafricana",pl:"Johannesburg, New York, Conakry",
+ s:"Mama Africa: la voce del Sudafrica nel mondo e della lotta contro l'apartheid.",
+ d:["Nata a Johannesburg, inizia a cantare negli anni Cinquanta con i Manhattan Brothers, poi con il suo gruppo femminile, le Skylarks, unendo jazz e canto tradizionale sudafricano. Una parte nel film contro l'apartheid Come Back, Africa (1959) la porta in Europa e negli Stati Uniti.",
+    "Dopo il suo primo tour americano il governo sudafricano le impedisce di tornare: vive trent'anni in esilio, denunciando l'apartheid. Pata Pata (1967) è un successo mondiale. È chiamata Mama Africa; torna in Sudafrica nel 1990 e muore nel 2008 in Italia, a Castel Volturno, dopo un concerto."],
+ a:[["Miriam Makeba",1960],["Pata Pata",1967]],
+ l:[["The Click Song (Qongqothwane)",1960],["Malaika",1965],["Pata Pata",1967],["Soweto Blues",1977]],
+ src:[["Wikipedia (it), Miriam Makeba",WI+"Miriam_Makeba"],["Wikipedia (it), Pata Pata",WI+"Pata_Pata"]]},
+{id:"marley",n:"Bob Marley",y:1962,f:4,g:"reggae",pl:"Kingston, Londra",
+ s:"Il reggae diventa musica del mondo: fede, libertà e ritmo in levare dalla Giamaica.",
+ d:["Incide il primo singolo nel 1962 e l'anno dopo forma i Wailers con Peter Tosh e Bunny Wailer. Dallo ska al rocksteady, a fine anni Sessanta arriva al reggae: un ritmo rallentato, con l'accento in levare e il basso in primo piano. Catch a Fire (1973), registrato a Londra per la Island, porta il reggae sul mercato internazionale.",
+    "Le sue canzoni parlano di fede rastafariana, di povertà, di libertà e di unità dell'Africa. Nel 1977 dedica Punky Reggae Party ai giovani punk londinesi, Clash compresi. Influenza il rock inglese, dai Police in poi. Muore nel 1981, a 36 anni."],
+ a:[["Catch a Fire",1973],["Exodus",1977],["Uprising",1980]],
+ l:[["Get Up, Stand Up",1973],["No Woman, No Cry",1974],["Exodus",1977],["Jamming",1977],["Redemption Song",1980]],
+ src:[["Wikipedia (en), Judge Not",WE+"Judge_Not_(song)"],["Wikipedia (it), Reggae",WI+"Reggae"],["Wikipedia (it), Punky Reggae Party",WI+"Punky_Reggae_Party"],["Wikipedia (it)",WS+"Bob Marley"]]},
+{id:"fela",n:"Fela Kuti",y:1970,f:4,g:"afrobeat",pl:"Lagos",
+ s:"L'inventore dell'afrobeat: jazz, funk e ritmi yoruba contro la dittatura militare in Nigeria.",
+ d:["Nigeriano, studia musica a Londra e torna in patria con il jazz nella testa. Nel 1970, a Lagos, con il batterista Tony Allen e la band Africa 70 dà forma all'afrobeat: lunghissimi brani che uniscono i ritmi yoruba, l'highlife, il jazz e il funk americano, con fiati, chitarre e poliritmi.",
+    "Le sue canzoni, cantate in inglese pidgin, attaccano il governo militare. Zombie (1976) paragona i soldati a morti viventi che obbediscono agli ordini: l'anno dopo l'esercito assalta e distrugge la sua comunità, la Kalakuta Republic, e sua madre muore per le conseguenze dell'aggressione."],
+ a:[["Expensive Shit",1975],["Zombie",1976]],
+ l:[["Lady",1972],["Water No Get Enemy",1975],["Expensive Shit",1975],["Zombie",1976],["Sorrow Tears and Blood",1977]],
+ src:[["Wikipedia (it), Fela Kuti",WI+"Fela_Kuti"],["Wikipedia (en), Zombie",WE+"Zombie_(Fela_Kuti_song)"]]},
+{id:"dam",n:"DAM",y:1999,f:4,g:"hip hop palestinese",pl:"Lod (Lidda)",
+ s:"Il primo gruppo hip hop palestinese: rap in arabo da Lod sulla vita dei palestinesi in Israele.",
+ d:["I fratelli Tamer e Suhell Nafar e l'amico Mahmoud Jreri fondano il gruppo nel 1999 a Lod, città mista arabo-ebraica in Israele. Sono palestinesi con cittadinanza israeliana e sono considerati il primo e più noto gruppo hip hop palestinese. Il nome gioca su più lingue: in arabo «durare», in ebraico «sangue», e anche l'acronimo di Da Arabian MCs.",
+    "Rappano soprattutto in arabo, e a volte in ebraico e inglese, su basi che uniscono hip hop e melodie arabe. Parlano di discriminazione e del conflitto israelo-palestinese, ma anche dei problemi interni alla loro comunità, come la violenza e lo spaccio. Dal 2015 ne fa parte la cantante Maysa Daw. La loro storia è raccontata nel documentario Slingshot Hip Hop (2008)."],
+ a:[["Dedication",2006],["Dabke on the Moon",2012]],
+ l:[["Min Irhabi (Chi è il terrorista?)",2001],["If I Could Go Back in Time",2012]],
+ src:[["Wikipedia (it), DAM",WI+"DAM_(gruppo_musicale)"],["Wikipedia (en), DAM",WE+"DAM_(band)"],["Wikipedia (en), Israeli hip-hop",WE+"Israeli_hip_hop"]]},
+{id:"joubran",n:"Le Trio Joubran",y:2004,f:4,g:"musica araba",pl:"Nazareth, Ramallah, Parigi",
+ s:"Tre fratelli di Nazareth e tre oud: la musica palestinese tra tradizione e improvvisazione.",
+ d:["Samir, Wissam e Adnan Joubran sono tre fratelli di Nazareth, figli di un costruttore di oud, il liuto arabo, e suonano lo stesso strumento. Dopo un primo disco in duo, nel 2004 formano il trio: tre oud che dialogano tra melodie tradizionali palestinesi, improvvisazione e influenze jazz.",
+    "Wissam si è diplomato nella scuola di liuteria di Cremona. Vivono tra Nazareth, Ramallah e Parigi e hanno spesso suonato sulle poesie di Mahmoud Darwish, il poeta nazionale palestinese."],
+ a:[["Randana",2005],["Majâz",2007],["AsFâr",2011]],
+ l:[["Randana",2005],["Majâz",2007],["AsFâr",2011]],
+ src:[["Wikipedia (en), Le Trio Joubran",WE+"Le_Trio_Joubran"],["Wikipedia (it), Wissam Joubran",WI+"Wissam_Joubran"]]},
+{id:"burna",n:"Burna Boy",y:2012,f:4,g:"afrobeats",pl:"Port Harcourt, Lagos",
+ s:"L'erede di Fela nel mondo di oggi: afrobeats, reggae e hip hop dalla Nigeria agli stadi.",
+ d:["Nato a Port Harcourt nel 1991, cresce con la musica di Fela Kuti in casa: suo nonno Benson Idonije è stato il primo manager di Fela. Si afferma nel 2012 con Like to Party e fonde afrobeats, reggae, dancehall e hip hop, cantando in inglese, pidgin e yoruba.",
+    "Non ama l'etichetta di afrobeats e preferisce chiamare la sua musica «Afro-fusion». African Giant (2019), con una collana di Fela in copertina, lo rende una star internazionale; Twice as Tall (2020) vince il Grammy come miglior album di musica dal mondo."],
+ a:[["African Giant",2019],["Twice as Tall",2020],["Love, Damini",2022]],
+ l:[["Like to Party",2012],["Ye",2018],["On the Low",2018],["Anybody",2019],["Last Last",2022]],
+ src:[["Wikipedia (en), Burna Boy",WE+"Burna_Boy"],["Wikipedia (en), Benson Idonije",WE+"Benson_Idonije"],["Wikipedia (en), African Giant",WE+"African_Giant"]]},
+{id:"badbunny",n:"Bad Bunny",y:2016,f:4,g:"trap latina e reggaeton",pl:"Porto Rico",
+ s:"Il re della trap latina: lo spagnolo arriva in cima alle classifiche americane.",
+ d:["Benito Martínez, portoricano, carica le sue canzoni su SoundCloud. Il primo singolo, Soy Peor (2016), ne fa il pioniere della trap latina; poi si allarga al reggaeton, al pop, al rock.",
+    "El último tour del mundo (2020) è il primo album interamente in spagnolo a salire al primo posto della classifica americana; Un verano sin ti (2022) è il primo in spagnolo candidato al Grammy come album dell'anno. Canta l'orgoglio e i problemi di Porto Rico, come i blackout dell'isola in El Apagón."],
+ a:[["X 100pre",2018],["El último tour del mundo",2020],["Un verano sin ti",2022]],
+ l:[["Soy Peor",2016],["Mía",2018],["Dákiti",2020],["La noche de anoche",2020],["Tití me preguntó",2022]],
+ src:[["Wikipedia (it), Bad Bunny",WI+"Bad_Bunny"],["Wikipedia (en), Soy Peor",WE+"Soy_Peor"]]},
+{id:"rosalia",n:"Rosalía",y:2017,f:4,g:"flamenco e pop latino",pl:"Barcellona",
+ s:"Il flamenco incontra l'elettronica e il pop: la voce più originale della Spagna di oggi.",
+ d:["Catalana, studia flamenco alla Scuola superiore di musica di Barcellona ed esordisce nel 2017 con Los ángeles, flamenco essenziale con la chitarra di Raül Refree. Il secondo album, El mal querer (2018), nato come suo progetto di laurea, unisce flamenco, R&B ed elettronica e racconta una relazione tossica ispirata a un romanzo occitano del Duecento.",
+    "Con Motomami (2022) arriva al reggaeton e alla sperimentazione. Collabora con Bad Bunny, The Weeknd e Travis Scott e ha vinto numerosi Latin Grammy."],
+ a:[["El mal querer",2018],["Motomami",2022],["Lux",2025]],
+ l:[["Malamente",2018],["Pienso en tu mirá",2018],["Con altura",2019],["La noche de anoche",2020],["Despechá",2022]],
+ src:[["Wikipedia (it), Rosalía",WI+"Rosal%C3%ADa_(cantante)"],["Wikipedia (en), A ningún hombre",WE+"A_ning%C3%BAn_hombre"]]},
+
+{id:"mina",n:"Mina",y:1958,f:5,g:"interprete",pl:"Cremona, Milano, Lugano",
+ s:"La voce più grande della canzone italiana: dall'«urlatrice» del rock and roll alla regina della tv.",
+ d:["Il 14 settembre 1958 sale per la prima volta su un palco con un gruppo; nello stesso anno incide cover di rock and roll americano come Be-Bop-A-Lula. La chiamano «urlatrice», e successi come Nessuno e Tintarella di luna (1959) ne fanno la ragazza simbolo del nuovo pop italiano.",
+    "La sua voce, potentissima ed estesa, si apre presto a tutto: canzone d'autore, jazz, swing, ballate come Il cielo in una stanza di Gino Paoli. Nel 1967 incide La canzone di Marinella e lancia Fabrizio De André. Nel 1978 lascia le scene, ma continua a pubblicare dischi: è l'artista italiana che ha venduto di più."],
+ a:[["Tintarella di luna",1960],["Studio Uno 66",1966],["Frutta e verdura",1973]],
+ l:[["Nessuno",1959],["Tintarella di luna",1959],["Il cielo in una stanza",1960],["Se telefonando",1966],["Grande grande grande",1972]],
+ src:[["Wikipedia (it), Mina",WI+"Mina_(cantante)"],["Wikipedia (it), Mina Gold",WI+"Mina_Gold"]]},
+{id:"gaber",n:"Giorgio Gaber",y:1958,f:5,g:"cantautore",pl:"Milano",
+ s:"Dal rock and roll milanese al «teatro canzone»: il Signor G racconta l'Italia con ironia.",
+ d:["Milanese, esordisce come chitarrista nel rock and roll di fine anni Cinquanta, accanto ad Adriano Celentano, Enzo Jannacci e Luigi Tenco; il primo disco, Ciao ti dirò, è del 1958. Con Jannacci forma il duo dei Due Corsari e negli anni Sessanta diventa un volto popolare della televisione.",
+    "Nel 1970 lascia il successo televisivo per il teatro e inventa con Sandro Luporini il «teatro canzone»: spettacoli in cui canzoni e monologhi si alternano per raccontare con ironia la politica, la società e la vita di coppia. È il Signor G."],
+ a:[["Il signor G",1970],["Far finta di essere sani",1973]],
+ l:[["Ciao ti dirò",1958],["Non arrossire",1960],["Torpedo blu",1968],["La libertà",1972],["Lo shampoo",1973]],
+ src:[["Wikipedia (it), Giorgio Gaber",WI+"Giorgio_Gaber"],["Treccani, Gaber (Dizionario Biografico)","https://www.treccani.it/enciclopedia/giorgio-gaber_(Dizionario-Biografico)/"]]},
+{id:"deandre",n:"Fabrizio De André",y:1961,f:5,g:"cantautore",pl:"Genova, Sardegna",
+ s:"Il poeta degli ultimi: canzoni sugli emarginati e, con Crêuza de mä, un ponte verso il Mediterraneo.",
+ d:["Genovese, scopre la canzone ascoltando il francese Georges Brassens, di cui tradurrà diverse canzoni. Il primo 45 giri, Nuvole barocche, esce nel 1961; il successo arriva quando Mina incide La canzone di Marinella (1967).",
+    "Racconta gli emarginati: prostitute, ladri, ribelli, sconfitti. Scrive album a tema come La buona novella (1970), sui Vangeli apocrifi, e Storia di un impiegato (1973). Con Crêuza de mä (1984), cantato in genovese e costruito su strumenti del Mediterraneo, anticipa la world music. Muore nel 1999."],
+ a:[["Volume 1",1967],["La buona novella",1970],["Crêuza de mä",1984]],
+ l:[["La canzone di Marinella",1964],["Via del Campo",1967],["Bocca di rosa",1967],["Il pescatore",1970],["Crêuza de mä",1984]],
+ src:[["Wikipedia (it), Fabrizio De André",WI+"Fabrizio_De_Andr%C3%A9"],["Treccani, De André (Dizionario Biografico)","https://www.treccani.it/enciclopedia/de-andre-fabrizio-cristiano_(Dizionario-Biografico)/"]]},
+{id:"miamartini",n:"Mia Martini",y:1963,f:5,g:"interprete",pl:"Bagnara Calabra, Roma, Milano",
+ s:"Una delle voci più intense della canzone italiana: Minuetto, Almeno tu nell'universo.",
+ d:["Nata in Calabria, nel 1963, a sedici anni, incide i primi 45 giri con il suo vero nome, Mimì Bertè. Il successo arriva come Mia Martini con Padre davvero (1971), censurata dalla Rai, e l'album Oltre la collina, uno dei primi concept album italiani.",
+    "Negli anni Settanta Piccolo uomo e Minuetto ne fanno una delle voci più intense del pop italiano. Voci maligne e infondate la tengono a lungo lontana dalle scene; torna al Festival di Sanremo nel 1989 con Almeno tu nell'universo. È sorella di Loredana Bertè. Muore nel 1995."],
+ a:[["Oltre la collina",1971],["Nel mondo, una cosa",1972],["Martini Mia",1989]],
+ l:[["Padre davvero",1971],["Piccolo uomo",1972],["Minuetto",1973],["Almeno tu nell'universo",1989],["Gli uomini non cambiano",1992]],
+ src:[["Wikipedia (it), Mia Martini",WI+"Mia_Martini"],["Treccani, Martini, Mia","https://www.treccani.it/enciclopedia/mia-martini/"]]},
+{id:"dalla",n:"Lucio Dalla",y:1964,f:5,g:"cantautore",pl:"Bologna",
+ s:"Dal clarinetto jazz alle canzoni d'autore: Piazza Grande, L'anno che verrà, Caruso.",
+ d:["Bolognese, giovanissimo suona il clarinetto nella Rheno Dixieland Band, dove mette in ombra il futuro regista Pupi Avati. Nei primi anni Sessanta passa alla canzone, con uno stile di canto pieno di improvvisazioni che deve molto al jazz.",
+    "Per anni canta testi di altri, tra cui il poeta Roberto Roversi; poi scrive da sé e trova il grande successo con Com'è profondo il mare (1977) e Lucio Dalla (1979). Caruso (1986), dedicata al tenore Enrico Caruso, è cantata in tutto il mondo. Muore nel 2012."],
+ a:[["Com'è profondo il mare",1977],["Lucio Dalla",1979],["Dalla",1980]],
+ l:[["4/3/1943",1971],["Piazza Grande",1972],["Anna e Marco",1979],["L'anno che verrà",1979],["Caruso",1986]],
+ src:[["Wikipedia (it), Lucio Dalla",WI+"Lucio_Dalla"],["Treccani, Dalla (Dizionario Biografico)","https://www.treccani.it/enciclopedia/lucio-dalla_(Dizionario-Biografico)/"],["Wikipedia (it), Lei (non è per me)",WI+"Lei_(non_%C3%A8_per_me)/Ma_questa_sera"]]},
+{id:"maneskin",n:"Måneskin",y:2017,f:5,g:"rock",pl:"Roma",
+ s:"Da X Factor all'Eurovision: il rock italiano torna a farsi ascoltare nel mondo.",
+ d:["Damiano David, Victoria De Angelis, Thomas Raggi ed Ethan Torchio si formano a Roma da adolescenti e suonano per strada. Nel 2017 arrivano secondi a X Factor e pubblicano il primo EP, Chosen.",
+    "Nel 2021 vincono con Zitti e buoni sia il Festival di Sanremo sia l'Eurovision, che l'Italia non vinceva dal 1990. Diventano il gruppo rock italiano più ascoltato all'estero, con un'immagine glam e un suono che guarda al rock degli anni Settanta."],
+ a:[["Il ballo della vita",2018],["Teatro d'ira – Vol. I",2021],["Rush!",2023]],
+ l:[["Chosen",2017],["Morirò da re",2018],["Zitti e buoni",2021],["I Wanna Be Your Slave",2021]],
+ src:[["Wikipedia (it), Måneskin",WI+"M%C3%A5neskin"],["Wikipedia (it), Eurovision Song Contest 2021",WI+"Eurovision_Song_Contest_2021"]]}
+];
+// [da, a, tipo, nota]  tipo: parent | influence | collab | reaction
+var L=[
+ ["armstrong","davis","influence","La tromba solista del jazz: da Armstrong a Davis"],
+ ["armstrong","dalla","influence","Dalla esordisce come clarinettista nella Rheno Dixieland Band, che nel 1962 suona con Armstrong in tv"],
+ ["davis","fela","influence","L'afrobeat nasce dall'incontro tra ritmi africani, jazz e funk americani"],
+ ["etta","amy","influence","Etta James è tra le voci su cui si forma Amy Winehouse"],
+ ["amy","adele","influence","«Senza Amy e Frank non avrei preso in mano la chitarra» (Adele)"],
+ ["elvis","beatles","influence","«Se non ci fosse stato Elvis non ci sarebbero stati i Beatles» (Lennon)"],
+ ["berry","beatles","influence","I Beatles hanno in repertorio Roll Over Beethoven e altri suoi brani"],
+ ["berry","beachboys","parent","Surfin' U.S.A. è costruita sulla musica di Sweet Little Sixteen"],
+ ["elvis","gaber","influence","Gaber esordisce nel rock and roll milanese di fine anni Cinquanta"],
+ ["elvis","mina","influence","Mina esordisce con cover del rock and roll americano"],
+ ["beachboys","beatles","influence","Pet Sounds, nato dall'ascolto di Rubber Soul, spinge McCartney verso Sgt. Pepper"],
+ ["beachboys","ramones","influence","L'amore dei Ramones per i Beach Boys è alla base del pop punk"],
+ ["beatles","kiss","influence","Gene Simmons decide di fare musica vedendo i Beatles in tv"],
+ ["beatles","mj","collab","Paul McCartney e Michael Jackson cantano The Girl Is Mine (1982)"],
+ ["bowie","queen","collab","Under Pressure (1981)"],
+ ["bowie","madonna","influence","Il primo concerto di Madonna, Bowie a Detroit: «mi ha cambiato la vita»"],
+ ["chic","bowie","collab","Nile Rodgers coproduce Let's Dance (1983)"],
+ ["chic","madonna","collab","Nile Rodgers produce Like a Virgin (1984)"],
+ ["chic","sugarhill","parent","Rapper's Delight rifà la linea di basso di Good Times"],
+ ["chic","daftpunk","collab","Nile Rodgers suona in Get Lucky (2013)"],
+  ["queen","metallica","influence","La cover di Stone Cold Crazy vince un Grammy"],
+ ["marley","sting","influence","Sting costruisce So Lonely su No Woman, No Cry"],
+ ["marley","clash","influence","I Clash rifanno un reggae e Marley risponde con Punky Reggae Party (1977)"],
+ ["rundmc","pe","influence","Public Enemy nascono per unire la durezza dei Run-DMC a un messaggio politico"],
+ ["rundmc","seotaiji","influence","Seo Taiji porta in Corea il rap e l'hip hop americani"],
+ ["seotaiji","bts","parent","Il «rap dance» dei Seo Taiji and Boys apre la strada ai gruppi idol"],
+ ["seotaiji","blackpink","parent","Blackpink nasce alla YG, fondata da Yang Hyun-suk dei Seo Taiji and Boys"],
+ ["tupac","dam","influence","Tamer Nafar prende sul serio l'hip hop ascoltando Tupac"],
+ ["tupac","kendrick","influence","Mortal Man si chiude con un'intervista immaginaria a Tupac"],
+ ["fela","kendrick","influence","Mortal Man contiene una composizione di Fela Kuti"],
+ ["fela","burna","parent","Il nonno di Burna Boy fu il primo manager di Fela"],
+ ["beyonce","kendrick","collab","Freedom (2016)"],
+ ["taylor","kendrick","collab","Bad Blood (2015)"],
+ ["rosalia","badbunny","collab","La noche de anoche (2020)"],
+ ["deandre","mina","collab","Mina incide La canzone di Marinella (1967) e lancia De André"]
+];
+var GL=[
+ {t:"Swing",f:["swing"],d:"Modo di suonare il jazz con un ritmo ondeggiante, che invita a ballare. Indica anche il jazz delle grandi orchestre degli anni Trenta."},
+ {t:"Assolo",f:["assolo"],d:"Parte in cui un musicista suona da solo, spesso improvvisando, mentre gli altri lo accompagnano."},
+ {t:"Scat",f:["scat"],d:"Canto improvvisato su sillabe senza significato, che imita uno strumento."},
+ {t:"Bebop",f:["bebop"],d:"Jazz nato a New York negli anni Quaranta: tempi velocissimi, armonie complesse, piccoli gruppi. È musica da ascoltare più che da ballare."},
+ {t:"Cool jazz",f:["cool jazz"],d:"Jazz degli anni Cinquanta dal suono morbido e rilassato, in risposta all'energia del bebop."},
+ {t:"Jazz modale",f:["jazz modale"],d:"Jazz che improvvisa su poche scale (modi) invece che su molti accordi veloci, lasciando più spazio alla melodia."},
+ {t:"Fusion",f:["fusion"],d:"Unione di jazz e rock, con strumenti elettrici, nata intorno al 1970."},
+ {t:"Gospel",f:["gospel"],d:"Canto religioso delle chiese afroamericane, con cori, battito di mani e grande intensità."},
+ {t:"Soul",f:["soul"],d:"Musica afroamericana degli anni Sessanta che porta la passione del gospel nelle canzoni d'amore e di vita quotidiana."},
+ {t:"Rhythm and blues",f:["rhythm and blues","r&b"],d:"Musica afroamericana da ballo degli anni Quaranta e Cinquanta, da cui nasce il rock and roll. Oggi R&B indica un pop di origine soul."},
+ {t:"Motown",f:["motown"],d:"Casa discografica di Detroit fondata nel 1959, simbolo del soul e del pop afroamericano degli anni Sessanta."},
+ {t:"Rock and roll",f:["rock and roll"],d:"Musica giovanile nata negli Stati Uniti a metà degli anni Cinquanta dall'incontro tra rhythm and blues, country e gospel."},
+ {t:"Riff",f:["riff"],d:"Breve frase musicale, spesso di chitarra, ripetuta per tutto il brano e facile da riconoscere."},
+ {t:"Jam session",f:["jam session"],d:"Incontro in cui i musicisti suonano insieme improvvisando, senza un programma preciso."},
+ {t:"Psichedelia",f:["psichedelico","psichedelia"],d:"Rock della seconda metà degli anni Sessanta che cerca di evocare stati di coscienza alterati, con suoni dilatati ed effetti."},
+ {t:"Concept album",f:["concept album"],d:"Album in cui tutte le canzoni sviluppano un unico tema o una storia."},
+ {t:"Hard rock",f:["hard rock"],d:"Rock con chitarre distorte, ritmi potenti e voce spinta, nato a fine anni Sessanta dal blues elettrico."},
+ {t:"Heavy metal",f:["heavy metal"],d:"Evoluzione più pesante dell'hard rock: chitarre molto distorte, velocità e potenza."},
+ {t:"Thrash metal",f:["thrash metal"],d:"Metal velocissimo e aggressivo, nato negli anni Ottanta mescolando heavy metal e punk."},
+ {t:"Glam rock",f:["glam rock"],d:"Rock dei primi anni Settanta con costumi vistosi, trucco e grande teatralità."},
+ {t:"Punk",f:["punk"],d:"Rock nato a metà anni Settanta a New York e Londra: canzoni brevi, veloci, pochi accordi, spirito ribelle e fai-da-te."},
+ {t:"Grunge",f:["grunge"],d:"Rock nato a Seattle a fine anni Ottanta, tra punk e hard rock, con testi cupi e suono sporco."},
+ {t:"Reggae",f:["reggae"],d:"Musica giamaicana nata a fine anni Sessanta: ritmo lento, accento sul tempo debole, basso in primo piano."},
+ {t:"Ska",f:["ska"],d:"Musica giamaicana dei primi anni Sessanta, veloce e ballabile, antenata del reggae."},
+ {t:"Rocksteady",f:["rocksteady"],d:"Stile giamaicano della seconda metà degli anni Sessanta, più lento dello ska: il passaggio verso il reggae."},
+ {t:"Dub",f:["dub"],d:"Tecnica nata in Giamaica: si rielabora un brano reggae togliendo la voce e aggiungendo eco e riverbero."},
+ {t:"In levare",f:["in levare"],d:"Accento sul tempo debole della battuta invece che su quello forte: tipico di ska e reggae."},
+ {t:"Rastafarianesimo",f:["rastafariana"],d:"Movimento religioso nato in Giamaica negli anni Trenta, legato all'idea del ritorno in Africa."},
+ {t:"Sintetizzatore",f:["sintetizzatore","sintetizzatori"],d:"Strumento elettronico che crea suoni modificando segnali elettrici."},
+ {t:"House",f:["house"],d:"Musica elettronica da ballo nata a Chicago negli anni Ottanta, con una cassa in quattro e ritmi ripetuti."},
+ {t:"Hip hop",f:["hip hop"],d:"Cultura nata nel Bronx negli anni Settanta: rap, DJ, breakdance e graffiti."},
+ {t:"MC",f:["mc"],d:"Il rapper: chi parla in rima sopra la base musicale."},
+ {t:"DJ",f:["dj"],d:"Chi mette e manipola i dischi; nell'hip hop crea le basi su cui rappano gli MC."},
+ {t:"Campionamento",f:["campionamenti","campiona"],d:"Uso di un frammento registrato di un altro brano per costruire una base nuova."},
+ {t:"Trap",f:["trap"],d:"Sottogenere del rap nato nel sud degli Stati Uniti: bassi profondissimi, charleston velocissimi, voce spesso modificata."},
+ {t:"Reggaeton",f:["reggaeton"],d:"Musica da ballo nata a Porto Rico negli anni Novanta, che unisce rap in spagnolo e ritmi giamaicani."},
+ {t:"EDM",f:["edm"],d:"Electronic dance music: la musica elettronica da ballo da grandi festival."},
+ {t:"Idol",f:["idol"],d:"Nel K-pop, artisti selezionati e preparati dalle agenzie per anni in canto, danza e immagine."},
+ {t:"K-pop",f:["k-pop"],d:"Pop sudcoreano nato negli anni Novanta: unisce pop, hip hop ed elettronica a coreografie molto curate."},
+ {t:"Afrobeat",f:["afrobeat"],d:"Musica creata da Fela Kuti in Nigeria intorno al 1970: ritmi yoruba, jazz e funk, brani lunghissimi e testi politici."},
+ {t:"Afrobeats",f:["afrobeats"],d:"Pop nato in Nigeria e Ghana negli anni Duemila, che unisce ritmi africani, dancehall e hip hop."},
+ {t:"Highlife",f:["highlife"],d:"Musica da ballo dell'Africa occidentale nata in Ghana, con chitarre e fiati."},
+ {t:"Poliritmia",f:["poliritmi"],d:"Più ritmi diversi suonati contemporaneamente."},
+ {t:"Pidgin",f:["pidgin"],d:"Lingua semplificata nata dal contatto tra lingue diverse; in Nigeria è un inglese mescolato alle lingue locali."},
+ {t:"Oud",f:["oud"],d:"Liuto arabo a manico corto e senza tasti, strumento centrale della musica mediorientale."},
+ {t:"Flamenco",f:["flamenco"],d:"Musica e danza dell'Andalusia, con canto intenso, chitarra e battito di mani."},
+ {t:"Urlatori",f:["urlatrice"],d:"Nome dato in Italia, a fine anni Cinquanta, ai giovani cantanti che si ispiravano al rock and roll, con un canto più energico della tradizione melodica."},
+ {t:"Teatro canzone",f:["teatro canzone"],d:"Forma inventata da Gaber e Luporini: spettacolo in cui canzoni e monologhi si alternano."},
+ {t:"Videoclip",f:["videoclip"],d:"Breve filmato che accompagna una canzone."},
+ {t:"Moonwalk",f:["moonwalk"],d:"Passo di danza in cui si sembra camminare in avanti mentre si scivola all'indietro."}
+];
+
+N=N.concat([
+{id:"ellington",n:"Duke Ellington",y:1924,f:0,g:"jazz e swing",pl:"Washington, New York",
+ s:"Il grande compositore del jazz: la sua orchestra nasce negli anni Venti e conquista l'America dal Cotton Club di Harlem.",
+ d:["Pianista di Washington, nel 1924 diventa il capo dell'orchestra con cui suona a New York, i Washingtonians. Nel 1927 ottiene l'ingaggio al Cotton Club, il locale più in vista di Harlem: le trasmissioni radio in diretta dal club lo rendono famoso in tutto il paese.",
+    "Più che un bandleader è un compositore: scrive pensando al suono dei singoli musicisti della sua orchestra, che resta con lui per decenni. Con Billy Strayhorn firma brani come Take the A Train, che diventa la sigla dell'orchestra; Ella Fitzgerald lo usava spesso per aprire i suoi concerti."],
+ a:[["Ellington at Newport",1956]],
+ l:[["East St. Louis Toodle-Oo",1926],["Mood Indigo",1930],["Caravan",1936],["Take the A Train",1941],["Satin Doll",1953]],
+ src:[["Wikipedia (it), Duke Ellington",WI+"Duke_Ellington"],["Wikipedia (it), Cotton Club",WI+"Cotton_Club"],["Wikipedia (it), Take the A Train",WI+"Take_the_A_Train"]]},
+{id:"holiday",n:"Billie Holiday",y:1933,f:0,g:"jazz",pl:"Baltimora, New York",
+ s:"Lady Day: una voce fragile e intensissima. Con Strange Fruit il jazz diventa denuncia del razzismo.",
+ d:["Scoperta dal produttore John Hammond in un locale di Harlem, incide i primi dischi a 18 anni, nel novembre 1933, con l'orchestra di Benny Goodman. Dal 1935 registra con il pianista Teddy Wilson: canta allungando e ritardando le frasi come farebbe uno strumentista, con una voce piccola ma piena di espressione.",
+    "Nel 1939 incide Strange Fruit, una canzone sui linciaggi degli afroamericani nel Sud degli Stati Uniti. La sua casa discografica, la Columbia, si rifiuta di pubblicarla; esce per la piccola Commodore e diventa il disco più venduto della sua carriera."],
+ a:[["Lady in Satin",1958]],
+ l:[["Your Mother's Son-in-Law",1933],["What a Little Moonlight Can Do",1935],["Strange Fruit",1939],["God Bless the Child",1941]],
+ src:[["Wikipedia (it), Billie Holiday",WI+"Billie_Holiday"],["Wikipedia (en), The Complete Commodore & Decca Masters",WE+"The_Complete_Commodore_%26_Decca_Masters"]]},
+{id:"ella",n:"Ella Fitzgerald",y:1935,f:0,g:"jazz e swing",pl:"New York",
+ s:"La First Lady of Song: intonazione perfetta e uno scat che imita gli strumenti.",
+ d:["Nel 1934 vince una serata per dilettanti all'Apollo Theater di Harlem. Il batterista Chick Webb la prende nella sua orchestra, con cui incide il primo disco nel 1935; A-Tisket, A-Tasket (1938), filastrocca trasformata in jazz, la rende famosa in tutti gli Stati Uniti.",
+    "È considerata la più grande interprete dello scat: improvvisa con la voce come un trombettista. Negli anni Cinquanta incide i Songbook, grandi raccolte dedicate ai compositori americani come Cole Porter, George Gershwin e Duke Ellington, e celebri duetti con Louis Armstrong."],
+ a:[["Ella and Louis",1956],["Ella in Berlin",1960]],
+ l:[["A-Tisket, A-Tasket",1938],["Summertime (con Louis Armstrong)",1957],["Mack the Knife (dal vivo a Berlino)",1960]],
+ src:[["Wikipedia (it), Ella Fitzgerald",WI+"Ella_Fitzgerald"],["Wikipedia (en), Ella Fitzgerald singles discography",WE+"Ella_Fitzgerald_singles_discography"]]},
+{id:"rjohnson",n:"Robert Johnson",y:1936,f:0,g:"blues del Delta",pl:"Mississippi",
+ s:"Ventinove canzoni incise in sette mesi: la leggenda del blues del Delta, alla base del rock.",
+ d:["Suonatore girovago del Mississippi, registra in tutto ventinove canzoni, in due sessioni tra il novembre 1936 a San Antonio e il giugno 1937 a Dallas, accompagnandosi da solo con la chitarra. In vita ha poco successo; muore nel 1938, a 27 anni.",
+    "La leggenda vuole che abbia venduto l'anima al diavolo a un incrocio in cambio del suo talento: la sua Cross Road Blues è legata a questa storia. Le sue registrazioni, ripubblicate negli anni Sessanta, diventano un modello per Muddy Waters, i Rolling Stones, Eric Clapton, Jimi Hendrix e i Led Zeppelin."],
+ a:[["King of the Delta Blues Singers (raccolta)",1961]],
+ l:[["Sweet Home Chicago",1936],["Cross Road Blues",1936],["Love in Vain",1937],["Hellhound on My Trail",1937]],
+ src:[["Wikipedia (it), Robert Johnson",WI+"Robert_Johnson"],["Wikipedia (en), Cross Road Blues",WE+"Cross_Road_Blues"]]},
+{id:"parker",n:"Charlie Parker",y:1945,f:0,g:"bebop",pl:"Kansas City, New York",
+ s:"Bird, il sassofonista che con Dizzy Gillespie inventa il bebop: velocità, virtuosismo, armonie nuove.",
+ d:["Sassofonista di Kansas City, a New York si unisce ai giovani musicisti che cercano di andare oltre lo swing, tra cui il trombettista Dizzy Gillespie. Il 26 novembre 1945 incide per la Savoy le prime registrazioni a suo nome, con Miles Davis e Gillespie: Ko-Ko, Now's the Time, Billie's Bounce.",
+    "È il bebop: tempi velocissimi, assoli virtuosistici, accordi complessi. Il jazz smette di essere musica da ballo e diventa musica da ascoltare. Parker muore nel 1955, a 34 anni, ma la sua influenza sui solisti di ogni strumento è enorme."],
+ a:[["The Charlie Parker Story (sessione del 1945)",1956]],
+ l:[["Billie's Bounce",1945],["Ko-Ko",1945],["Now's the Time",1945],["Ornithology",1946]],
+ src:[["Wikipedia (it), Charlie Parker",WI+"Charlie_Parker"],["Wikipedia (it), Sessioni alla Savoy e alla Dial",WI+"Sessioni_di_registrazione_di_Charlie_Parker_alla_Savoy_e_alla_Dial"]]},
+{id:"muddy",n:"Muddy Waters",y:1947,f:0,g:"blues elettrico",pl:"Mississippi, Chicago",
+ s:"Il padre del blues di Chicago: il blues del Delta diventa elettrico. I Rolling Stones prendono il nome da una sua canzone.",
+ d:["Cresciuto nel Mississippi, si trasferisce a Chicago nel 1943 e passa alla chitarra elettrica: nei locali rumorosi della città, ha raccontato, senza amplificatore non lo sentiva nessuno. Il primo disco a Chicago esce nel 1947 per la Aristocrat, l'etichetta dei fratelli Chess che dal 1950 diventa Chess Records.",
+    "Con la sua band crea il blues di Chicago, elettrico e potente. Rollin' Stone (1950) dà il nome alla rivista Rolling Stone e ai Rolling Stones, che si formano proprio sulla sua musica."],
+ a:[["At Newport 1960",1960],["Fathers and Sons",1969]],
+ l:[["I Can't Be Satisfied",1948],["Rollin' Stone",1950],["Hoochie Coochie Man",1954],["Mannish Boy",1955],["Got My Mojo Working",1957]],
+ src:[["Wikipedia (it), Muddy Waters",WI+"Muddy_Waters"],["Wikipedia (en), Muddy Waters discography",WE+"Muddy_Waters_discography"]]},
+{id:"raycharles",n:"Ray Charles",y:1954,yl:"1954 · I Got a Woman",yw:"Svolta: 1954, I Got a Woman",f:0,g:"soul",pl:"Georgia, Seattle, Los Angeles",
+ s:"Il Genio: unisce il gospel delle chiese al rhythm and blues e fa nascere il soul.",
+ d:["Pianista e cantante cieco dall'infanzia, incide i primi dischi alla fine degli anni Quaranta. La svolta arriva nel novembre 1954 con I Got a Woman: prende il ritmo e l'intensità di un canto gospel e ci mette sopra un testo profano e una base rhythm and blues. È considerato l'atto di nascita del soul.",
+    "What'd I Say (1959) lo porta nelle classifiche pop. In seguito interpreta anche country, jazz e canzoni italiane: tra le versioni più note di Nel blu dipinto di blu c'è anche la sua."],
+ a:[["Ray Charles (raccolta Atlantic)",1957],["Modern Sounds in Country and Western Music",1962]],
+ l:[["I Got a Woman",1954],["What'd I Say",1959],["Georgia on My Mind",1960],["Hit the Road Jack",1961]],
+ src:[["Wikipedia (it), I Got a Woman",WI+"I_Got_a_Woman"],["Wikipedia (en), Soul music",WE+"Soul_music"],["Wikipedia (it), What'd I Say",WI+"What'd_I_Say"]]},
+{id:"coltrane",n:"John Coltrane",y:1955,yl:"1955 · con Miles Davis",yw:"Esordio di rilievo: 1955, nel quintetto di Miles Davis",f:0,g:"jazz",pl:"Philadelphia, New York",
+ s:"Il sassofonista della ricerca: da Giant Steps a A Love Supreme, il jazz diventa preghiera.",
+ d:["Nel 1955 entra nel quintetto di Miles Davis, il cosiddetto «primo grande quintetto»: ha detto lui stesso che è stato suonando con Davis che ha capito di poter fare qualcosa di più. Suona anche in Kind of Blue.",
+    "Giant Steps (1960) è un esercizio di virtuosismo su accordi che cambiano velocissimi. Con il suo quartetto arriva poi a A Love Supreme (1965), una suite spirituale in quattro parti, e alle improvvisazioni sempre più libere degli ultimi anni. Muore nel 1967."],
+ a:[["Giant Steps",1960],["A Love Supreme",1965]],
+ l:[["Giant Steps",1959],["Naima",1959],["My Favorite Things",1961],["A Love Supreme, Part I: Acknowledgement",1964]],
+ src:[["Wikipedia (it), John Coltrane",WI+"John_Coltrane"],["Wikipedia (en), Miles Davis Quintet",WE+"Miles_Davis_Quintet"]]},
+{id:"jbrown",n:"James Brown",y:1956,f:0,g:"soul e funk",pl:"Georgia, Cincinnati",
+ s:"Il padrino del soul e il padre del funk: ritmo prima di tutto. Le sue basi sono tra le più campionate del rap.",
+ d:["Dopo gli inizi nel gospel, entra nel gruppo vocale di Bobby Byrd, i Famous Flames, e ne diventa il leader. Il primo disco, Please, Please, Please (1956), è un successo; i suoi concerti, pieni di energia e di danza, lo rendono una star.",
+    "Dalla metà degli anni Sessanta mette il ritmo al centro di tutto: in Cold Sweat (1967), considerato da molti il primo vero brano funk, ogni strumento diventa parte della sezione ritmica. Il suo stile ha influenzato soul, disco, reggae, afrobeat e hip hop."],
+ a:[["Live at the Apollo",1963]],
+ l:[["Please, Please, Please",1956],["Papa's Got a Brand New Bag",1965],["I Got You (I Feel Good)",1965],["Cold Sweat",1967],["Say It Loud – I'm Black and I'm Proud",1968]],
+ src:[["Wikipedia (it), James Brown",WI+"James_Brown"],["Wikipedia (en), James Brown",WE+"James_Brown"]]},
+{id:"nina",n:"Nina Simone",y:1958,f:0,g:"jazz e soul",pl:"North Carolina, New York, Francia",
+ s:"Pianista di formazione classica, cantante e attivista: Mississippi Goddam diventa un inno dei diritti civili.",
+ d:["Studia pianoforte classico; per mantenersi suona nei locali, dove le chiedono di cantare. Esordisce su disco nel 1958 con Little Girl Blue, che contiene I Loves You, Porgy.",
+    "Nel 1963 l'attentato a una chiesa di Birmingham, in cui muoiono quattro bambine, e l'omicidio dell'attivista Medgar Evers la spingono a scrivere Mississippi Goddam, che ha definito la sua prima canzone per i diritti civili. Amica di Malcolm X e di Martin Luther King, dopo l'assassinio di King lascia gli Stati Uniti e si stabilisce in Francia."],
+ a:[["Little Girl Blue",1958],["Nina Simone in Concert",1964]],
+ l:[["I Loves You, Porgy",1958],["Mississippi Goddam",1964],["Feeling Good",1965],["To Be Young, Gifted and Black",1969]],
+ src:[["Wikipedia (it), Nina Simone",WI+"Nina_Simone"],["Wikipedia (it), Mississippi Goddam",WI+"Mississippi_Goddam"]]},
+{id:"gaye",n:"Marvin Gaye",y:1961,f:0,g:"soul",pl:"Washington, Detroit",
+ s:"La voce della Motown che con What's Going On porta nel soul la guerra, l'ecologia e la povertà.",
+ d:["Nel 1961 firma con la Tamla, l'etichetta della Motown di Detroit. All'inizio fa un po' di tutto: suona la batteria in dischi di altri artisti, come Fingertips Pt. 2 del piccolo Stevie Wonder, e canta duetti di successo.",
+    "What's Going On (21 maggio 1971), che produce da solo contro il parere della casa discografica, è un album-racconto sulla guerra del Vietnam, l'inquinamento e la vita nei quartieri poveri: uno dei capolavori del soul."],
+ a:[["What's Going On",1971],["Let's Get It On",1973]],
+ l:[["Pride and Joy",1963],["Ain't No Mountain High Enough (con Tammi Terrell)",1967],["I Heard It Through the Grapevine",1968],["What's Going On",1971],["Mercy Mercy Me (The Ecology)",1971]],
+ src:[["Wikipedia (it), Marvin Gaye",WI+"Marvin_Gaye"],["Wikipedia (en), What's Going On",WE+"What%27s_Going_On_(Marvin_Gaye_album)"]]},
+{id:"stevie",n:"Stevie Wonder",y:1962,f:0,g:"soul",pl:"Detroit",
+ s:"Bambino prodigio della Motown, poi autore di capolavori come Songs in the Key of Life.",
+ d:["Cieco dalla nascita, a 12 anni pubblica il primo album con il nome di Little Stevie Wonder. Fingertips (1963), registrato dal vivo, arriva al primo posto della classifica americana.",
+    "Negli anni Settanta conquista la libertà artistica e scrive, suona e produce da solo dischi come Talking Book (con Superstition) e Songs in the Key of Life (1976). Con tre album consecutivi vince il Grammy come album dell'anno: il primo musicista nero a riuscirci."],
+ a:[["Talking Book",1972],["Innervisions",1973],["Songs in the Key of Life",1976]],
+ l:[["Fingertips",1963],["Superstition",1972],["You Are the Sunshine of My Life",1973],["Sir Duke",1976],["I Wish",1976]],
+ src:[["Wikipedia (en), Stevie Wonder discography",WE+"Stevie_Wonder_discography"],["Wikipedia (en), Stevie Wonder",WE+"Stevie_Wonder"]]},
+
+{id:"stones",n:"The Rolling Stones",y:1963,f:1,g:"rock e blues",pl:"Londra",
+ s:"Il gruppo nato dall'amore per il blues di Chicago: da Satisfaction a oggi, oltre sessant'anni di rock.",
+ d:["Mick Jagger, Keith Richards, Brian Jones e i loro compagni si formano a Londra sul blues di Muddy Waters, alla cui Rollin' Stone devono il nome, e sul rock and roll di Chuck Berry: il loro primo singolo, nel giugno 1963, è una cover della sua Come On.",
+    "Rispetto ai Beatles si presentano come i ribelli. (I Can't Get No) Satisfaction (1965) è il loro primo successo mondiale. Dagli anni Settanta diventano il simbolo del rock da stadio e suonano ancora oggi."],
+ a:[["Aftermath",1966],["Beggars Banquet",1968],["Let It Bleed",1969],["Exile on Main St.",1972]],
+ l:[["Come On",1963],["(I Can't Get No) Satisfaction",1965],["Paint It Black",1966],["Sympathy for the Devil",1968],["Gimme Shelter",1969]],
+ src:[["Wikipedia (en), The Rolling Stones",WE+"The_Rolling_Stones"],["Wikipedia (it), Come On (Chuck Berry)",WI+"Come_On_(Chuck_Berry)"]]},
+
+{id:"modugno",n:"Domenico Modugno",y:1953,f:5,g:"cantautore",pl:"Puglia, Roma",
+ s:"Il primo cantautore a vincere Sanremo: Nel blu dipinto di blu, la canzone italiana più famosa nel mondo.",
+ d:["Pugliese, comincia come attore. Il primo disco, La cicoria/Ninna nanna, esce nel 1953; nei primi anni canta soprattutto in dialetto salentino e siciliano, ispirandosi al folklore del Sud, come in Lu pisci spada.",
+    "Nel 1958 vince il Festival di Sanremo con Nel blu dipinto di blu, scritta con Franco Migliacci: è il primo cantautore in gara a vincere. La canzone, nota nel mondo come Volare, arriva in vetta alla classifica americana, vince due Grammy e viene incisa da Louis Armstrong, Ray Charles, Frank Sinatra e molti altri."],
+ a:[["I successi di Domenico Modugno",1955]],
+ l:[["Lu pisci spada",1954],["Nel blu dipinto di blu",1958],["Piove (Ciao ciao bambina)",1959],["Vecchio frack",1955],["La lontananza",1970]],
+ src:[["Wikipedia (it), Domenico Modugno",WI+"Domenico_Modugno"],["Wikipedia (it), Nel blu, dipinto di blu",WI+"Nel_blu,_dipinto_di_blu"]]},
+{id:"celentano",n:"Adriano Celentano",y:1958,f:5,g:"rock and roll",pl:"Milano",
+ s:"Il molleggiato porta il rock and roll in Italia; nel 1972 inventa una canzone in finto inglese che anticipa il rap.",
+ d:["Milanese, scopre il rock and roll con Rock Around the Clock e si ispira a Elvis Presley. Nel 1957 partecipa con i Rock Boys al primo Festival italiano del rock and roll a Milano; suona con Giorgio Gaber ed Enzo Jannacci. Il primo 45 giri, Rip It Up/Jailhouse Rock, esce nel 1958.",
+    "Nel 1961 fonda una sua casa discografica, il Clan. Tra i suoi successi Il ragazzo della via Gluck, una delle prime canzoni italiane sull'ambiente, e Azzurro di Paolo Conte. Prisencolinensinainciusol (1972), cantata in una lingua inventata che suona come l'inglese, è considerata un antenato del rap."],
+ a:[["Il ragazzo della via Gluck",1966],["Nostalrock",1973]],
+ l:[["Il tuo bacio è come un rock",1959],["24.000 baci",1961],["Il ragazzo della via Gluck",1966],["Azzurro",1968],["Prisencolinensinainciusol",1972]],
+ src:[["Wikipedia (it), Adriano Celentano",WI+"Adriano_Celentano"],["Wikipedia (it), Rip It Up/Jailhouse Rock",WI+"Rip_It_Up/Jailhouse_Rock"],["Wikipedia (en), Prisencolinensinainciusol",WE+"Prisencolinensinainciusol"]]},
+{id:"battisti",n:"Lucio Battisti",y:1966,f:5,g:"cantautore",pl:"Poggio Bustone, Milano",
+ s:"Con i testi di Mogol rinnova la canzone italiana: melodie nuove, ritmi soul e rock, Emozioni, Il mio canto libero.",
+ d:["Prima di cantare scrive per altri: nel 1966 Per una lira è incisa dai Ribelli, il gruppo di Demetrio Stratos. Mogol lo convince a interpretare le sue canzoni e nello stesso anno esce il primo 45 giri, Dolce di giorno/Per una lira.",
+    "Il successo arriva con Un'avventura a Sanremo 1969. Con i testi di Mogol scrive una lunga serie di canzoni diventate patrimonio di tutti, da Emozioni a Il mio canto libero, con arrangiamenti che portano nella canzone italiana il soul, il rock e, con Anima latina (1974), la musica sudamericana. Si ritira dalle scene pubbliche e muore nel 1998."],
+ a:[["Emozioni",1970],["Il mio canto libero",1972],["Anima latina",1974]],
+ l:[["Per una lira",1966],["Un'avventura",1969],["Emozioni",1970],["Il mio canto libero",1972],["Sì, viaggiare",1977]],
+ src:[["Wikipedia (it), Lucio Battisti",WI+"Lucio_Battisti"],["Wikipedia (it), Per una lira",WI+"Per_una_lira"],["Wikipedia (it), Mogol",WI+"Giulio_Rapetti_Mogol"]]},
+{id:"moroder",n:"Giorgio Moroder",y:1968,f:5,g:"disco ed elettronica",pl:"Ortisei, Berlino, Monaco di Baviera",
+ s:"Il gardenese che ha inventato il suono elettronico della disco con Donna Summer. Tre premi Oscar.",
+ d:["Nato a Ortisei, in Val Gardena, dal 1968 incide 45 giri come cantante pop in Germania; Looky Looky (1969) è il primo successo. A Monaco di Baviera apre i Musicland Studios e con l'album Son of My Father (1972) comincia a usare il sintetizzatore Moog.",
+    "Con il paroliere Pete Bellotte produce Donna Summer: Love to Love You Baby (1975) e I Feel Love (1977) definiscono la disco elettronica. Vince l'Oscar per la colonna sonora di Fuga di mezzanotte (1979) e altri due per le canzoni di Flashdance e Top Gun. Nel 2013 i Daft Punk gli dedicano Giorgio by Moroder."],
+ a:[["From Here to Eternity",1977],["Midnight Express (colonna sonora)",1978]],
+ l:[["Looky Looky",1969],["I Feel Love (con Donna Summer)",1977],["Chase",1978],["Giorgio by Moroder (con i Daft Punk)",2013]],
+ src:[["Wikipedia (it), Giorgio Moroder",WI+"Giorgio_Moroder"],["Wikipedia (en), Giorgio Moroder",WE+"Giorgio_Moroder"],["Wikipedia (it), Love to Love You Baby",WI+"Love_to_Love_You_Baby_(singolo)"]]},
+{id:"carra",n:"Raffaella Carrà",y:1970,f:5,g:"pop e italo disco",pl:"Bologna, Roma, Madrid",
+ s:"Showgirl, cantante e icona: la sua disco all'italiana ha fatto ballare l'Europa e l'America Latina.",
+ d:["Già attrice, esordisce come cantante nel 1970 con Ma che musica maestro, sigla di Canzonissima, dove fa scandalo ballando con l'ombelico scoperto. Il Tuca tuca diventa un ballo popolarissimo.",
+    "A far l'amore comincia tu (1976) anticipa i suoni della disco europea ed è il suo successo più venduto nel mondo. Canta anche in spagnolo e diventa una star in Spagna e in America Latina, dove è ancora oggi un'icona."],
+ a:[["Forte forte forte",1976],["Fiesta",1977]],
+ l:[["Ma che musica maestro",1970],["Tuca tuca",1971],["Rumore",1974],["A far l'amore comincia tu",1976],["Tanti auguri",1978]],
+ src:[["Wikipedia (it), Ma che musica maestro",WI+"Ma_che_musica_maestro/Non_ti_mettere_con_Bill"],["Wikipedia (it), Forte forte forte/A far l'amore comincia tu",WI+"Forte_forte_forte/A_far_l'amore_comincia_tu"]]},
+{id:"pfm",n:"Premiata Forneria Marconi",y:1971,f:5,g:"rock progressivo",pl:"Milano",
+ s:"La PFM porta il rock progressivo italiano nel mondo; poi accompagna De André in una tournée storica.",
+ d:["Nasce a Milano nel 1971 da musicisti che avevano già suonato con De André nel disco La buona novella, dove incontrano il violinista e flautista Mauro Pagani. Il primo singolo, Impressioni di settembre (testo di Mogol), esce nel 1971; il primo album, Storia di un minuto, nel febbraio 1972.",
+    "Il loro rock progressivo unisce rock, musica classica e melodia italiana, e li porta in tour in Inghilterra e negli Stati Uniti. Tra il 1978 e il 1979 accompagnano Fabrizio De André in una tournée che diventa due dischi dal vivo, con nuovi arrangiamenti rock delle sue canzoni."],
+ a:[["Storia di un minuto",1972],["Per un amico",1972],["L'isola di niente",1974]],
+ l:[["Impressioni di settembre",1971],["La carrozza di Hans",1971],["Celebration",1973],["Il pescatore (con De André, dal vivo)",1979]],
+ src:[["Wikipedia (it), Premiata Forneria Marconi",WI+"Premiata_Forneria_Marconi"],["Wikipedia (it), Impressioni di settembre",WI+"Impressioni_di_settembre"],["Wikipedia (it), Tour di Fabrizio De André",WI+"Tour_di_Fabrizio_De_Andr%C3%A9"]]},
+{id:"banco",n:"Banco del Mutuo Soccorso",y:1972,f:5,g:"rock progressivo",pl:"Roma",
+ s:"Il prog romano dei fratelli Nocenzi e della voce di Francesco Di Giacomo, tra rock e musica classica.",
+ d:["I fratelli Vittorio e Gianni Nocenzi, di formazione classica, e il cantante Francesco Di Giacomo pubblicano nel maggio 1972 il primo album, con la copertina a forma di salvadanaio. Brani lunghi come Il giardino del mago uniscono rock progressivo, musica classica e melodia italiana quasi operistica.",
+    "Nello stesso anno esce Darwin!, un concept album sull'evoluzione; nel 1973 Io sono nato libero. Insieme alla PFM sono il nome più importante del rock progressivo italiano."],
+ a:[["Banco del Mutuo Soccorso",1972],["Darwin!",1972],["Io sono nato libero",1973]],
+ l:[["Il giardino del mago",1972],["R.I.P. (Requiescant in pace)",1972],["L'evoluzione",1972],["Non mi rompete",1973]],
+ src:[["Wikipedia (it), Banco del Mutuo Soccorso",WI+"Banco_del_Mutuo_Soccorso"],["Wikipedia (it), Darwin!",WI+"Darwin!"]]},
+{id:"battiato",n:"Franco Battiato",y:1972,yl:"1972 · primo album",yw:"Primo album: 1972",f:5,g:"cantautore",pl:"Sicilia, Milano",
+ s:"Dalla musica elettronica sperimentale a La voce del padrone, il primo LP italiano a superare il milione di copie.",
+ d:["Siciliano, dopo i primi 45 giri degli anni Sessanta pubblica nel gennaio 1972 l'album Fetus, musica elettronica e sperimentale con sintetizzatori. Per tutti gli anni Settanta esplora l'avanguardia.",
+    "Con Giusto Pio torna alla canzone: La voce del padrone (1981), con Centro di gravità permanente e Cuccurucucù, è il primo album italiano a superare il milione di copie vendute. Le sue canzoni mescolano pop, citazioni colte, filosofia e spiritualità."],
+ a:[["Fetus",1972],["La voce del padrone",1981],["L'arca di Noè",1982]],
+ l:[["Centro di gravità permanente",1981],["Cuccurucucù",1981],["Bandiera bianca",1981],["La cura",1996]],
+ src:[["Wikipedia (it), Franco Battiato",WI+"Franco_Battiato"],["Wikipedia (it), La voce del padrone",WI+"La_voce_del_padrone_(album)"]]},
+{id:"area",n:"Area",y:1973,f:5,g:"rock progressivo e jazz",pl:"Milano",
+ s:"Rock, jazz e musiche del Mediterraneo con la voce straordinaria di Demetrio Stratos e un forte impegno politico.",
+ d:["Il gruppo nasce nel 1972 attorno al cantante Demetrio Stratos, nato ad Alessandria d'Egitto, che prima aveva cantato nei Ribelli. Il primo album, Arbeit macht frei (1973), unisce rock progressivo, free jazz e musica sperimentale.",
+    "Gli Area mescolano jazz, rock, musiche del Mediterraneo ed elettronica, con testi politici: la radio non li trasmette. Stratos, che studia le possibilità della voce umana, muore nel 1979."],
+ a:[["Arbeit macht frei",1973],["Crac!",1975]],
+ l:[["Luglio, agosto, settembre (nero)",1973],["L'abbattimento dello Zeppelin",1973],["Gioia e rivoluzione",1975]],
+ src:[["Wikipedia (it), Area",WI+"Area_(gruppo_musicale)"],["Wikipedia (it), Arbeit macht frei (album)",WI+"Arbeit_macht_frei_(album)"],["Wikipedia (it), Demetrio Stratos",WI+"Demetrio_Stratos"]]},
+{id:"vasco",n:"Vasco Rossi",y:1977,f:5,g:"rock",pl:"Zocca, Bologna",
+ s:"Il rock italiano dei grandi raduni: Vita spericolata, Albachiara e i concerti negli stadi.",
+ d:["Emiliano di Zocca, pubblica il primo singolo nel 1977 e il primo album, ...Ma cosa vuoi che sia una canzone..., nel maggio 1978. Si definisce un «provocautore».",
+    "Al Festival di Sanremo 1983 arriva penultimo con Vita spericolata, e lascia il palco mentre la canzone è ancora in onda, svelando che i cantanti si esibiscono in playback. Bollicine (1983), l'album che la contiene, è stato messo al primo posto da Rolling Stone Italia tra i cento migliori dischi italiani. Il concerto di Modena Park (2017) è uno dei più grandi raduni rock della storia."],
+ a:[["Bollicine",1983],["Siamo solo noi",1981]],
+ l:[["Albachiara",1979],["Siamo solo noi",1981],["Vita spericolata",1983],["Sally",1996]],
+ src:[["Wikipedia (it), Vasco Rossi",WI+"Vasco_Rossi"],["Wikipedia (it), Festival di Sanremo 1983",WI+"Festival_di_Sanremo_1983"],["Wikipedia (it), Bollicine",WI+"Bollicine_(album)"]]},
+{id:"gazebo",n:"Gazebo",y:1982,f:5,g:"italo disco",pl:"Roma",
+ s:"I Like Chopin, otto milioni di copie: l'italo disco degli anni Ottanta conquista l'Europa.",
+ d:["Paul Mazzolini, in arte Gazebo, esordisce nel 1982 con Masterpiece, considerato il disco che apre il filone dell'italo disco: musica da ballo prodotta in Italia, con sintetizzatori, batterie elettroniche e testi in inglese.",
+    "I Like Chopin (1983), con la musica di Pierluigi Giombini, arriva al primo posto in Italia e in più di quindici paesi e vende milioni di copie."],
+ a:[["Gazebo",1983]],
+ l:[["Masterpiece",1982],["I Like Chopin",1983],["Lunatic",1983]],
+ src:[["Wikipedia (it), Gazebo",WI+"Gazebo_(cantante)"],["Wikipedia (it), Baby Records",WI+"Baby_Records"],["Wikipedia (en), Gazebo",WE+"Gazebo_(musician)"]]},
+{id:"righeira",n:"Righeira",y:1983,f:5,g:"italo disco",pl:"Torino",
+ s:"Il tormentone Vamos a la playa: l'italo disco ironica dei due Righeira.",
+ d:["Il duo torinese di Johnson e Michael Righeira pubblica nel 1983 il primo album, prodotto dai fratelli La Bionda. Vamos a la playa, cantata in spagnolo, diventa un successo in tutta Europa: sotto il ritmo allegro, il testo parla di una spiaggia dopo un'esplosione atomica.",
+    "Nel 1985 vincono il Festivalbar con L'estate sta finendo."],
+ a:[["Righeira",1983]],
+ l:[["Vamos a la playa",1983],["No tengo dinero",1983],["L'estate sta finendo",1985]],
+ src:[["Wikipedia (it), Righeira (album)",WI+"Righeira_(album)"],["Wikipedia (it), Festivalbar 1985",WI+"Festivalbar_1985"]]},
+{id:"baltimora",n:"Baltimora",y:1985,f:5,g:"italo disco",pl:"Milano",
+ s:"Tarzan Boy: l'italo disco arriva nelle classifiche americane.",
+ d:["Progetto milanese del produttore Maurizio Bassi con il cantante nordirlandese Jimmy McShane. Il primo singolo, Tarzan Boy (aprile 1985), è un grande successo in Europa.",
+    "L'album Living in the Background resta per circa sei mesi nella classifica americana: un raro caso di italo disco di successo negli Stati Uniti."],
+ a:[["Living in the Background",1985]],
+ l:[["Tarzan Boy",1985],["Woody Boogie",1985]],
+ src:[["Wikipedia (it), Baltimora",WI+"Baltimora_(gruppo_musicale)"],["Wikipedia (en), Baltimora",WE+"Baltimora"]]},
+{id:"ligabue",n:"Ligabue",y:1990,f:5,g:"rock",pl:"Correggio",
+ s:"Il rock di provincia di Correggio: Certe notti, Balliamo sul mondo e i grandi concerti di Campovolo.",
+ d:["Luciano Ligabue, di Correggio, esordisce nel maggio 1990 con l'album Ligabue, registrato con la sua band, i Clan Destino; il primo singolo è Balliamo sul mondo. Una sua canzone, Figlio d'un cane, era già stata incisa da Pierangelo Bertoli.",
+    "Racconta la provincia emiliana con un rock diretto, che deve molto al rock americano: un suo album del 1995 si intitola Buon compleanno Elvis. È anche regista: il suo film Radiofreccia esce nel 1998."],
+ a:[["Ligabue",1990],["Buon compleanno Elvis",1995]],
+ l:[["Balliamo sul mondo",1990],["Urlando contro il cielo",1991],["Certe notti",1995],["Piccola stella senza cielo",1990]],
+ src:[["Wikipedia (it), Ligabue (album)",WI+"Ligabue_(album)"],["Wikipedia (it), Luciano Ligabue",WI+"Luciano_Ligabue"]]}
+]);
+L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
+ ["ellington","ella","influence","Ella apriva spesso i concerti con Take the A Train, la sigla di Ellington"],
+ ["parker","davis","parent","Davis debutta nel quintetto bebop di Parker"],
+ ["davis","coltrane","collab","Coltrane entra nel quintetto di Davis nel 1955"],
+ ["rjohnson","muddy","influence","Le registrazioni di Johnson sono una base per Muddy Waters"],
+ ["rjohnson","stones","influence","Johnson è tra i modelli dei Rolling Stones"],
+ ["rjohnson","ledzep","influence","Johnson è tra i modelli dei Led Zeppelin"],
+ ["muddy","stones","parent","Il nome viene da Rollin' Stone (1950)"],
+ ["berry","stones","influence","Il primo singolo è una cover di Come On di Chuck Berry"],
+ ["gaye","stevie","collab","Gaye suona la batteria in Fingertips Pt. 2"],
+ ["elvis","celentano","influence","Celentano si ispira a Elvis Presley"],
+ ["celentano","gaber","collab","Suonano insieme nel rock and roll milanese"],
+ ["battisti","area","collab","Per una lira è incisa prima dai Ribelli, il gruppo di Demetrio Stratos"],
+ ["battisti","pfm","influence","Impressioni di settembre ha il testo di Mogol, il paroliere di Battisti"],
+ ["deandre","pfm","collab","La tournée insieme del 1978-79"],
+ ["pfm","battiato","influence","Battiato incide Impressioni di settembre"],
+ ["pfm","vasco","influence","Vasco incide Impressioni di settembre"],
+ ["elvis","ligabue","influence","Un album del 1995 si intitola Buon compleanno Elvis"],
+ ["moroder","donna","parent","Moroder produce Love to Love You Baby e I Feel Love"],
+ ["moroder","daftpunk","collab","Giorgio by Moroder (2013)"]
+]);
+
+FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese");
+N=N.concat([
+{id:"seeger",n:"Pete Seeger",y:1940,yw:"Esordio: 1940, con gli Almanac Singers",f:6,g:"folk",pl:"New York",
+ s:"Il padre del folk revival: canzoni da cantare tutti insieme per i diritti, la pace e il lavoro.",
+ d:["Nel 1940 entra negli Almanac Singers e negli anni Quaranta gira gli Stati Uniti alla ricerca delle canzoni popolari del paese. Con i Weavers, il gruppo che fonda nel 1948, porta il folk in classifica, finché negli anni del maccartismo il gruppo finisce nelle liste nere e le radio smettono di trasmetterlo.",
+    "Scrive classici come Where Have All the Flowers Gone? e If I Had a Hammer (in Italia diventata Datemi un martello con Rita Pavone) e contribuisce a rendere popolare We Shall Overcome, che diventa l'inno del movimento per i diritti civili. Nel suo concerto alla Carnegie Hall del 1963 canta anche A Hard Rain's a-Gonna Fall del giovane Bob Dylan."],
+ a:[["We Shall Overcome (dal vivo alla Carnegie Hall)",1963]],
+ l:[["Goodnight, Irene (con i Weavers)",1950],["If I Had a Hammer",1949],["Where Have All the Flowers Gone?",1955],["Turn! Turn! Turn!",1962],["We Shall Overcome",1963]],
+ src:[["Wikipedia (it), Pete Seeger",WI+"Pete_Seeger"],["Wikipedia (en), Pete Seeger discography",WE+"Pete_Seeger_discography"],["Wikipedia (it), We Shall Overcome",WI+"We_Shall_Overcome"]]},
+{id:"baez",n:"Joan Baez",y:1960,f:6,g:"folk",pl:"New York, California",
+ s:"Una voce limpidissima al servizio dei diritti civili e della pace. Con Morricone canta Here's to You.",
+ d:["La sua carriera comincia al Newport Folk Festival del 1959; nel 1960 esce il primo album, di canzoni tradizionali, che resta per oltre due anni nelle classifiche americane. Nel 1963 canta We Shall Overcome alla Marcia su Washington di Martin Luther King.",
+    "Sostiene il giovane Bob Dylan, lo invita sul palco e incide le sue canzoni, contribuendo al suo successo. Nel 1971 scrive il testo e canta Here's to You su musica di Ennio Morricone, per il film Sacco e Vanzetti: la canzone diventa un inno per i diritti."],
+ a:[["Joan Baez",1960],["Diamonds & Rust",1975]],
+ l:[["Silver Dagger",1960],["We Shall Overcome",1963],["Farewell, Angelina",1965],["Here's to You (con Ennio Morricone)",1971],["Diamonds & Rust",1975]],
+ src:[["Wikipedia (it), Joan Baez",WI+"Joan_Baez"],["Wikipedia (en), American folk music revival",WE+"American_folk_music_revival"],["Wikipedia (en), Here's to You",WE+"Here%27s_to_You_(song)"]]},
+{id:"dylan",n:"Bob Dylan",y:1962,f:6,g:"folk e folk rock",pl:"Minnesota, New York",
+ s:"Il cantautore che ha cambiato la canzone: dagli inni di protesta al folk elettrico, fino al Nobel per la letteratura.",
+ d:["Arriva a New York nel 1961 e nel marzo 1962 pubblica il primo album, di folk e blues tradizionali. Blowin' in the Wind (1963) e The Times They Are a-Changin' (1964) diventano inni del movimento per i diritti civili e contro la guerra; nel 1963 canta con Joan Baez alla Marcia su Washington.",
+    "Nel 1965 scandalizza i puristi del folk passando agli strumenti elettrici: Like a Rolling Stone dura più di sei minuti ed è comunque un successo. Le sue canzoni sono riprese da tutti, da Jimi Hendrix (All Along the Watchtower) a De André e De Gregori (Via della povertà, da Desolation Row). Nel 2016 riceve il Premio Nobel per la letteratura."],
+ a:[["The Freewheelin' Bob Dylan",1963],["Highway 61 Revisited",1965],["Blonde on Blonde",1966],["Blood on the Tracks",1975]],
+ l:[["Blowin' in the Wind",1963],["A Hard Rain's a-Gonna Fall",1963],["The Times They Are a-Changin'",1964],["Like a Rolling Stone",1965],["Knockin' on Heaven's Door",1973]],
+ src:[["Wikipedia (it), Bob Dylan",WI+"Bob_Dylan"],["Wikipedia (en), Electric Dylan controversy",WE+"Electric_Dylan_controversy"],["Wikipedia (it), Desolation Row",WI+"Desolation_Row"]]},
+
+{id:"hendrix",n:"Jimi Hendrix",y:1966,yw:"Esordio da solista: 1966, con la Jimi Hendrix Experience",f:1,g:"rock e blues",pl:"Seattle, Londra",
+ s:"Il chitarrista che ha reinventato la chitarra elettrica in soli quattro anni di carriera.",
+ d:["Prima del successo suona come chitarrista accompagnatore per artisti rhythm and blues come gli Isley Brothers e Little Richard. Nel 1966 si trasferisce a Londra, forma la Jimi Hendrix Experience e pubblica Hey Joe; il primo album, Are You Experienced (1967), è una pietra miliare del rock.",
+    "Usa il feedback, la distorsione e gli effetti come nessuno prima, partendo dal blues. La sua versione di All Along the Watchtower di Bob Dylan è più famosa dell'originale; a Woodstock, nel 1969, suona l'inno americano trasformandolo in un suono di guerra. Muore nel 1970, a 27 anni."],
+ a:[["Are You Experienced",1967],["Axis: Bold as Love",1967],["Electric Ladyland",1968]],
+ l:[["Hey Joe",1966],["Purple Haze",1967],["The Wind Cries Mary",1967],["Little Wing",1967],["All Along the Watchtower",1968],["The Star-Spangled Banner (Woodstock)",1969]],
+ src:[["Wikipedia (it), The Jimi Hendrix Experience",WI+"The_Jimi_Hendrix_Experience"],["Wikipedia (en), Jimi Hendrix discography",WE+"Jimi_Hendrix_discography"],["Wikipedia (en), List of songs recorded by Jimi Hendrix",WE+"List_of_songs_recorded_by_Jimi_Hendrix"]]},
+{id:"waters",n:"Roger Waters",y:1984,yw:"Primo album solista: 1984",f:1,g:"rock",pl:"Londra",
+ s:"La mente di The Wall: dopo i Pink Floyd, concept album solisti e il grande concerto di Berlino del 1990.",
+ d:["Bassista e autore dei Pink Floyd, è lui a ideare i temi di The Dark Side of the Moon, Animals e The Wall. Lascia il gruppo nel 1985; il primo album solista, The Pros and Cons of Hitch Hiking (1984), con Eric Clapton alla chitarra, è un'idea che aveva presentato al gruppo insieme a The Wall.",
+    "Il 21 luglio 1990 mette in scena The Wall – Live in Berlin, a scopo benefico, nell'area dove sorgeva il Muro: uno dei più grandi concerti rock della storia, con circa 200 000 persone. Amused to Death (1992) è il suo disco solista più apprezzato dalla critica."],
+ a:[["The Pros and Cons of Hitch Hiking",1984],["Amused to Death",1992],["Is This the Life We Really Want?",2017]],
+ l:[["5:01 AM (The Pros and Cons of Hitch Hiking)",1984],["Radio Waves",1987],["What God Wants, Part I",1992],["Another Brick in the Wall (Berlino)",1990]],
+ src:[["Wikipedia (it), Roger Waters",WI+"Roger_Waters"],["Wikipedia (en), Roger Waters discography",WE+"Roger_Waters_discography"],["Wikipedia (en), The Wall",WE+"The_Wall"]]},
+
+{id:"rota",n:"Nino Rota",y:1933,yw:"Prima colonna sonora: 1933",f:7,g:"musica per film",pl:"Milano, Roma, Bari",
+ s:"Il compositore di Fellini e del Padrino: melodie malinconiche e circensi entrate nella memoria di tutti.",
+ d:["Compositore di formazione classica, scrive la sua prima musica per il cinema nel 1933, per Treno popolare di Raffaello Matarazzo. Lavora con Visconti, Monicelli, Zeffirelli, Eduardo De Filippo e soprattutto con Federico Fellini, per cui firma quasi tutte le colonne sonore, da La strada (1954) a 8½ e Amarcord.",
+    "Per Francis Ford Coppola scrive le musiche de Il padrino (1972) e del suo seguito: per Il padrino – Parte II vince l'Oscar nel 1975, insieme a Carmine Coppola."],
+ a:[["La strada",1954],["La dolce vita",1960],["Il padrino",1972],["Amarcord",1973]],
+ l:[["La strada (tema di Gelsomina)",1954],["La dolce vita",1960],["8½",1963],["Il padrino (Love Theme)",1972],["Amarcord",1973]],
+ src:[["Wikipedia (it), Nino Rota",WI+"Nino_Rota"],["Wikipedia (it), Il padrino – Parte II",WI+"Il_padrino_-_Parte_II"]]},
+{id:"williams",n:"John Williams",y:1958,yw:"Prima colonna sonora: 1958",f:7,g:"musica per film",pl:"New York, Los Angeles",
+ s:"Lo squalo, Guerre stellari, E.T., Harry Potter: l'orchestra sinfonica al servizio del cinema di Hollywood.",
+ d:["La sua prima colonna sonora per un lungometraggio è del 1958. Dal 1975 la collaborazione con Steven Spielberg, la più lunga della storia del cinema, comincia con Lo squalo, il cui tema di due note annuncia l'arrivo del pericolo.",
+    "Per Guerre stellari (1977) Spielberg convince George Lucas a scegliere lui: Williams scrive una grande partitura sinfonica con un tema per ogni personaggio, come nell'opera. Ha vinto cinque Oscar ed è, dopo Walt Disney, la persona con più candidature di sempre."],
+ a:[["Star Wars (colonna sonora)",1977],["E.T. l'extra-terrestre",1982],["Schindler's List",1993]],
+ l:[["Lo squalo (tema principale)",1975],["Guerre stellari (tema principale)",1977],["Marcia imperiale",1980],["I predatori dell'arca perduta (Raiders March)",1981],["Hedwig's Theme (Harry Potter)",2001]],
+ src:[["Wikipedia (it), John Williams",WI+"John_Williams"],["Wikipedia (en), John Williams",WE+"John_Williams"],["Wikipedia (it), Guerre stellari (film)",WI+"Guerre_stellari_(film)"]]},
+{id:"morricone",n:"Ennio Morricone",y:1961,yw:"Prima colonna sonora: 1961",f:7,g:"musica per film",pl:"Roma",
+ s:"Il maestro del western all'italiana e di oltre quattrocento colonne sonore; prima ancora, arrangiatore delle canzoni degli anni Sessanta.",
+ d:["Trombettista e compositore romano, all'inizio degli anni Sessanta lavora come arrangiatore alla RCA Italiana e contribuisce al suono della canzone italiana di quegli anni: suoi gli arrangiamenti di Sapore di sale, Il mondo e Se telefonando, che scrive per Mina. La prima colonna sonora è del 1961, per Il federale.",
+    "Dal 1964, con Per un pugno di dollari, inizia il sodalizio con Sergio Leone: fischi, chitarre, campane e voci rendono inconfondibili i suoi western. Dagli anni Settanta lavora anche a Hollywood (Mission, Gli intoccabili). Riceve l'Oscar alla carriera nel 2007 e quello per The Hateful Eight di Tarantino nel 2016. I Metallica aprono i loro concerti con la sua L'estasi dell'oro."],
+ a:[["Il buono, il brutto, il cattivo",1966],["C'era una volta il West",1968],["Mission",1986],["Nuovo Cinema Paradiso",1988]],
+ l:[["Per un pugno di dollari",1964],["Se telefonando (con Mina)",1966],["L'estasi dell'oro",1966],["C'era una volta il West",1968],["Gabriel's Oboe (Mission)",1986]],
+ src:[["Wikipedia (it), Ennio Morricone",WI+"Ennio_Morricone"],["Wikipedia (it), Colonne sonore di Ennio Morricone",WI+"Colonne_sonore_di_Ennio_Morricone"],["Wikipedia (it), L'estasi dell'oro",WI+"L'estasi_dell'oro"]]},
+{id:"zimmer",n:"Hans Zimmer",y:1988,yw:"Svolta: 1988, Rain Man",f:7,g:"musica per film",pl:"Francoforte, Londra, Los Angeles",
+ s:"Elettronica e orchestra insieme: da Il re leone a Inception e Dune.",
+ d:["Tedesco, comincia suonando tastiere e sintetizzatori in gruppi pop: compare per un attimo nel video di Video Killed the Radio Star dei Buggles, il primo trasmesso da MTV negli Stati Uniti. La svolta arriva nel 1988 con la colonna sonora di Rain Man, che ottiene una candidatura all'Oscar.",
+    "Il suo stile unisce suoni elettronici e grande orchestra. Vince l'Oscar per Il re leone (1994) e per Dune (2021); tra i suoi lavori più noti Il gladiatore e i film di Christopher Nolan come Inception e Interstellar. Tra gli artisti influenzati da Morricone viene citato anche lui."],
+ a:[["Il re leone",1994],["Il gladiatore",2000],["Inception",2010],["Dune",2021]],
+ l:[["Circle of Life / This Land (Il re leone)",1994],["Now We Are Free (Il gladiatore)",2000],["Time (Inception)",2010],["Cornfield Chase (Interstellar)",2014]],
+ src:[["Wikipedia (it), Hans Zimmer",WI+"Hans_Zimmer"],["Wikipedia (en), Hans Zimmer awards",WE+"List_of_awards_and_nominations_received_by_Hans_Zimmer"]]},
+
+{id:"piaf",n:"Édith Piaf",y:1935,yw:"Esordio: 1935",f:8,g:"chanson",pl:"Parigi",
+ s:"Il passerotto di Parigi: La vie en rose e Non, je ne regrette rien, canzoni d'amore e di dolore.",
+ d:["Cresciuta in povertà, canta per strada a Parigi e debutta a metà degli anni Trenta. La sua fama cresce durante l'occupazione tedesca; nel 1945 scrive il testo di La vie en rose, che dopo la guerra diventa la sua canzone simbolo e un successo mondiale.",
+    "È la grande voce della chanson réaliste: canzoni spesso autobiografiche di amore, perdita e dolore. Canta Hymne à l'amour dopo la morte del pugile Marcel Cerdan, il suo amore; Non, je ne regrette rien (1960) è uno degli ultimi successi. Muore nel 1963, a 47 anni."],
+ a:[["Chansons parisiennes",1950]],
+ l:[["L'Accordéoniste",1940],["La vie en rose",1946],["Hymne à l'amour",1950],["Milord",1959],["Non, je ne regrette rien",1960]],
+ src:[["Wikipedia (it), Édith Piaf",WI+"%C3%89dith_Piaf"],["Wikipedia (en), La Vie en rose",WE+"La_Vie_en_rose"]]},
+{id:"trenet",n:"Charles Trenet",y:1937,yw:"Esordio da solista: 1937",f:8,g:"chanson",pl:"Narbonne, Parigi",
+ s:"Il «Fou chantant»: lo swing entra nella canzone francese. La mer è cantata in tutto il mondo.",
+ d:["Dopo un duo con Johnny Hess, nel 1937 comincia la carriera solista con il disco Je chante/Fleur bleue: la sua allegria e il ritmo swing gli valgono il soprannome di «Fou chantant», il pazzo che canta. Scrive successi come Y'a d'la joie e Boum!",
+    "La mer, incisa nel 1946, diventa un classico della chanson e uno standard jazz; in inglese, come Beyond the Sea, è il cavallo di battaglia di Bobby Darin."],
+ a:[["La mer (78 giri)",1946]],
+ l:[["Je chante",1937],["Y'a d'la joie",1938],["Boum !",1938],["La mer",1946],["Douce France",1947]],
+ src:[["Wikipedia (it), Charles Trenet",WI+"Charles_Trenet"],["Wikipedia (en), Charles Trenet",WE+"Charles_Trenet"],["Wikipedia (en), La Mer",WE+"La_Mer_(song)"]]},
+{id:"brassens",n:"Georges Brassens",y:1952,f:8,g:"cantautore",pl:"Sète, Parigi",
+ s:"Chitarra, baffi e pipa: canzoni ironiche e anarchiche. Il «maestro» di Fabrizio De André.",
+ d:["Nato a Sète, si fa conoscere nei cabaret parigini grazie alla cantante Patachou, che lo presenta a Jacques Canetti della Polydor. Il primo disco, La mauvaise réputation (1952), ha un grande successo.",
+    "Accompagnandosi solo con la chitarra, canta testi ironici, poetici e irriverenti, con simpatia per gli emarginati e diffidenza verso ogni autorità. Il giovane Fabrizio De André, che ascolta i dischi portati dalla Francia dal padre, ne resta folgorato: tradurrà molte sue canzoni, da Il gorilla a Morire per delle idee, e lo chiamerà «il mio Maestro»."],
+ a:[["La mauvaise réputation",1952],["Les amoureux des bancs publics",1954]],
+ l:[["La mauvaise réputation",1952],["Le gorille",1952],["Les amoureux des bancs publics",1954],["Chanson pour l'Auvergnat",1955],["Mourir pour des idées",1972]],
+ src:[["Wikipedia (it), Georges Brassens",WI+"Georges_Brassens"],["Wikipedia (it), La Mauvaise Réputation",WI+"La_Mauvaise_R%C3%A9putation"],["Wikipedia (it), Fabrizio De André",WI+"Fabrizio_De_Andr%C3%A9"]]},
+{id:"brel",n:"Jacques Brel",y:1954,f:8,g:"cantautore",pl:"Bruxelles, Parigi",
+ s:"Il belga che cantava con tutto il corpo: Ne me quitte pas, Amsterdam, Le plat pays.",
+ d:["Belga, all'inizio degli anni Cinquanta si trasferisce a Parigi e canta nei cabaret. Il primo disco, Le Diable (1954), contiene Ça va, che gli vale un disco d'oro.",
+    "Le sue interpretazioni sono teatrali e intensissime. Ne me quitte pas, in inglese If You Go Away, è stata cantata da moltissimi artisti; David Bowie interpretava Amsterdam dal vivo dal 1968 e la incise nel 1973. Muore nel 1978."],
+ a:[["La valse à mille temps",1959],["Les Marquises",1977]],
+ l:[["Quand on n'a que l'amour",1956],["Ne me quitte pas",1959],["Le plat pays",1962],["Amsterdam",1964],["Les bourgeois",1962]],
+ src:[["Wikipedia (it), Jacques Brel",WI+"Jacques_Brel"],["Wikipedia (en), Amsterdam (Jacques Brel song)",WE+"Amsterdam_(Jacques_Brel_song)"]]},
+{id:"gainsbourg",n:"Serge Gainsbourg",y:1958,f:8,g:"cantautore",pl:"Parigi",
+ s:"Provocatore geniale: dal jazz alla chanson pop, fino al concept album Histoire de Melody Nelson.",
+ d:["Pianista nei locali parigini, pubblica il primo album, Du chant à la une!, nel 1958: è un insuccesso di vendite, ma lo scrittore Boris Vian lo paragona a Cole Porter. Negli anni Sessanta scrive successi pop per altre cantanti, come France Gall, e partecipa all'onda yé-yé.",
+    "Je t'aime... moi non plus, incisa con Jane Birkin nel 1969 dopo una prima versione con Brigitte Bardot, fa scandalo e diventa un successo internazionale. Histoire de Melody Nelson (1971) è un concept album con orchestra e chitarre rock, oggi considerato un capolavoro."],
+ a:[["Du chant à la une!",1958],["Histoire de Melody Nelson",1971]],
+ l:[["Le poinçonneur des Lilas",1958],["La Javanaise",1963],["Bonnie and Clyde (con Brigitte Bardot)",1968],["Je t'aime... moi non plus (con Jane Birkin)",1969],["Ballade de Melody Nelson",1971]],
+ src:[["Wikipedia (it), Serge Gainsbourg",WI+"Serge_Gainsbourg"],["Wikipedia (en), Serge Gainsbourg",WE+"Serge_Gainsbourg"]]},
+{id:"aznavour",n:"Charles Aznavour",y:1960,yw:"Primo numero uno in Francia: 1960",f:8,g:"cantautore",pl:"Parigi",
+ s:"Il cantore di Parigi e dell'amore: La bohème, La mamma, Hier encore, cantate in molte lingue.",
+ d:["Figlio di immigrati armeni, scrive canzoni per molti interpreti prima di affermarsi come cantante. Negli anni Sessanta arrivano i grandi successi: Tu t'laisses aller (1960) è prima in classifica in Francia, seguita da Il faut savoir, La mamma (1963) e La bohème (1965).",
+    "Canta in francese, inglese, italiano e altre lingue. La mamma viene incisa in italiano anche da Domenico Modugno e in inglese da Ray Charles; Hier encore diventa Yesterday, When I Was Young."],
+ a:[["La mamma",1963],["La bohème",1966]],
+ l:[["Tu t'laisses aller",1960],["La mamma",1963],["Hier encore",1964],["La bohème",1965],["Com'è triste Venezia",1964]],
+ src:[["Wikipedia (it), Charles Aznavour",WI+"Charles_Aznavour"],["Wikipedia (en), La mamma",WE+"La_mamma"],["Wikipedia (en), Charles Aznavour discography",WE+"Charles_Aznavour_discography"]]},
+{id:"hardy",n:"Françoise Hardy",y:1962,f:8,g:"yé-yé",pl:"Parigi",
+ s:"A 18 anni Tous les garçons et les filles: la voce malinconica dell'era yé-yé, icona di stile.",
+ d:["Esordisce nel 1962, a 18 anni, con Tous les garçons et les filles, che scrive lei stessa: la canzone di un'adolescente che guarda con malinconia le coppie innamorate della sua età. Il successo è immediato, anche grazie alla televisione.",
+    "Diventa la figura più nota dello yé-yé, il pop francese degli anni Sessanta ispirato al rock anglosassone, ma si distingue per le ballate malinconiche e per scrivere molte delle sue canzoni. È anche un'icona di moda: il marchio Comme des Garçons prende il nome da un verso della sua canzone."],
+ a:[["Tous les garçons et les filles",1962],["La question",1971]],
+ l:[["Tous les garçons et les filles",1962],["Le temps de l'amour",1962],["Mon amie la rose",1964],["Comment te dire adieu",1968]],
+ src:[["Wikipedia (it), Françoise Hardy",WI+"Fran%C3%A7oise_Hardy"],["Wikipedia (en), Yé-yé",WE+"Y%C3%A9-y%C3%A9"]]},
+{id:"stromae",n:"Stromae",y:2009,f:8,g:"elettronica e chanson",pl:"Bruxelles",
+ s:"Il belga che unisce house, rumba congolese e testi profondi: Alors on danse, Papaoutai.",
+ d:["Paul Van Haver, belga di padre ruandese, si fa conoscere nel 2009 con Alors on danse, che arriva al primo posto in molti paesi europei: una canzone da ballare che parla di stress, lavoro e debiti.",
+    "Racine carrée (2013) vende due milioni di copie solo in Francia; Papaoutai («papà, dove sei?») racconta di un bambino che cerca il padre: Stromae ha rivelato che il suo è stato ucciso durante il genocidio in Ruanda del 1994. Multitude (2022) mescola stili musicali di culture diverse."],
+ a:[["Cheese",2010],["Racine carrée",2013],["Multitude",2022]],
+ l:[["Alors on danse",2009],["Papaoutai",2013],["Formidable",2013],["Tous les mêmes",2013],["Santé",2021]],
+ src:[["Wikipedia (en), Stromae",WE+"Stromae"],["Wikipedia (en), Racine carrée",WE+"Racine_carr%C3%A9e"],["Wikipedia (it), Papaoutai",WI+"Papaoutai"]]}
+]);
+L=L.concat([
+ ["seeger","baez","influence","Baez canta We Shall Overcome, resa popolare da Seeger"],
+ ["seeger","dylan","influence","Nel 1963 Seeger canta A Hard Rain's a-Gonna Fall di Dylan"],
+ ["baez","dylan","collab","Lo invita sul palco, incide le sue canzoni, cantano insieme a Washington"],
+ ["dylan","hendrix","influence","All Along the Watchtower (1968)"],
+ ["dylan","deandre","influence","Via della povertà, traduzione di Desolation Row (1974)"],
+ ["rjohnson","hendrix","influence","Johnson è tra i modelli di Hendrix"],
+ ["pinkfloyd","waters","parent","Waters è l'autore di The Wall; lascia il gruppo nel 1985"],
+ ["baez","morricone","collab","Here's to You (1971)"],
+ ["morricone","mina","collab","Morricone scrive e arrangia Se telefonando (1966)"],
+ ["morricone","metallica","influence","L'estasi dell'oro apre i concerti dei Metallica dal 1983"],
+ ["morricone","zimmer","influence","Zimmer è tra gli artisti influenzati da Morricone"],
+ ["morricone","radiohead","influence","I Radiohead sono tra gli artisti influenzati da Morricone"],
+ ["brassens","deandre","influence","De André traduce Brassens e lo chiama «il mio Maestro»"],
+ ["brel","bowie","influence","Bowie canta Amsterdam dal 1968"],
+ ["aznavour","modugno","influence","Modugno incide La mamma in italiano"],
+ ["aznavour","raycharles","influence","Ray Charles incide La mamma in inglese"]
+]);
+GL=GL.concat([
+ {t:"Folk",f:["folk"],d:"Musica popolare tradizionale; negli Stati Uniti degli anni Cinquanta e Sessanta indica le canzoni acustiche, spesso di protesta, del «folk revival»."},
+ {t:"Folk rock",f:["folk elettrico"],d:"Unione di testi e melodie folk con chitarre elettriche e batteria rock, nata intorno al 1965."},
+ {t:"Chanson",f:["chanson"],d:"La canzone d'autore francese, in cui il testo ha un ruolo centrale."},
+ {t:"Yé-yé",f:["yé-yé"],d:"Il pop francese degli anni Sessanta ispirato al rock anglosassone; il nome viene dal «yeah yeah» delle canzoni."},
+ {t:"Colonna sonora",f:["colonna sonora","colonne sonore"],d:"La musica scritta per accompagnare un film."},
+ {t:"Feedback",f:["feedback"],d:"Il fischio o ronzio che nasce quando il suono dell'amplificatore rientra nel microfono della chitarra; Hendrix lo usava come effetto musicale."}
+]);
+
+N=N.concat([
+// ---- Folk ----
+{id:"guthrie",n:"Woody Guthrie",y:1940,f:6,g:"folk",pl:"Oklahoma, New York",
+ s:"Il cantore dell'America povera della Grande Depressione: This Land Is Your Land e una chitarra contro il fascismo.",
+ d:["Cresciuto in Oklahoma negli anni della Grande Depressione e delle tempeste di sabbia del Dust Bowl, racconta nelle sue canzoni i contadini costretti a emigrare, la povertà e il lavoro. Le sue prime registrazioni sono del marzo 1940, per l'archivio della Biblioteca del Congresso; nello stesso anno incide Dust Bowl Ballads.",
+    "Nel febbraio 1940 scrive This Land Is Your Land come risposta polemica a God Bless America, che sentiva continuamente alla radio. Sulla sua chitarra c'era la scritta «Questa macchina uccide i fascisti». Nel 1961 il giovane Bob Dylan arriva a New York anche per andare a trovarlo in ospedale, dove Guthrie era ricoverato per una grave malattia."],
+ a:[["Dust Bowl Ballads",1940]],
+ l:[["This Land Is Your Land",1944],["Do Re Mi",1940],["So Long, It's Been Good to Know Yuh",1940]],
+ src:[["Wikipedia (it), Woody Guthrie",WI+"Woody_Guthrie"],["Wikipedia (en), This Land Is Your Land",WE+"This_Land_Is_Your_Land"],["Wikipedia (en), Library of Congress Recordings",WE+"Library_of_Congress_Recordings"]]},
+{id:"sg",n:"Simon & Garfunkel",y:1964,f:6,g:"folk rock",pl:"New York",
+ s:"Due voci perfettamente intrecciate: The Sound of Silence, Mrs. Robinson, Bridge over Troubled Water.",
+ d:["Paul Simon e Art Garfunkel si conoscono da bambini nel Queens. Il primo album, Wednesday Morning, 3 A.M. (ottobre 1964), con The Sound of Silence in versione acustica, è un insuccesso e il duo si separa.",
+    "Il produttore Tom Wilson, senza avvisarli, aggiunge alla canzone chitarre elettriche e batteria: la nuova versione arriva al primo posto in America e li riunisce. Mrs. Robinson fa parte della colonna sonora del film Il laureato; Bridge over Troubled Water (1970), il loro ultimo album, è uno dei dischi più venduti al mondo."],
+ a:[["Bookends",1968],["Bridge over Troubled Water",1970]],
+ l:[["The Sound of Silence",1964],["Mrs. Robinson",1968],["The Boxer",""],["Bridge over Troubled Water",1970]],
+ src:[["Wikipedia (it), Simon & Garfunkel",WI+"Simon_%26_Garfunkel"],["Wikipedia (it), The Sound of Silence",WI+"The_Sound_of_Silence"],["Wikipedia (en), Simon & Garfunkel discography",WE+"Simon_%26_Garfunkel_discography"]]},
+{id:"cohen",n:"Leonard Cohen",y:1967,f:6,g:"folk",pl:"Montréal",
+ s:"Il poeta canadese della canzone: Suzanne, tradotta in italiano da De André.",
+ d:["Prima di cantare è poeta e scrittore. L'amica e cantante Judy Collins incide alcune sue canzoni e lo convince a esibirsi in pubblico; il primo album, Songs of Leonard Cohen, esce nel dicembre 1967.",
+    "Le sue canzoni, lente e malinconiche, parlano di amore, fede e solitudine. Suzanne, nata come poesia, è stata ripresa da molti artisti; nel 1972 Fabrizio De André pubblica in italiano Suzanne e Giovanna d'Arco, con l'arrangiamento di Nicola Piovani."],
+ a:[["Songs of Leonard Cohen",1967],["Songs of Love and Hate",1971]],
+ l:[["Suzanne",1967],["So Long, Marianne",1967],["Famous Blue Raincoat",1971]],
+ src:[["Wikipedia (it), Leonard Cohen",WI+"Leonard_Cohen"],["Wikipedia (it), Suzanne/Giovanna d'Arco",WI+"Suzanne/Giovanna_d'Arco"],["Wikipedia (it), Songs of Leonard Cohen",WI+"Songs_of_Leonard_Cohen"]]},
+{id:"mitchell",n:"Joni Mitchell",y:1968,f:6,g:"folk",pl:"Canada, California",
+ s:"La cantautrice canadese di Both Sides, Now e Blue, uno dei più grandi album di sempre.",
+ d:["Canadese, si fa conoscere grazie ad altri cantanti che incidono le sue canzoni, come Both Sides, Now nella versione di Judy Collins. Il primo album, Song to a Seagull, prodotto da David Crosby, esce nel marzo 1968.",
+    "In California scrive canzoni simbolo di una generazione come Big Yellow Taxi e Woodstock (1970). Blue (1971), intimo e autobiografico, è al terzo posto nella classifica dei migliori album di sempre di Rolling Stone (2020). In seguito si avvicina al jazz, lavorando con Herbie Hancock e Wayne Shorter."],
+ a:[["Song to a Seagull",1968],["Blue",1971],["Court and Spark",1974]],
+ l:[["Both Sides, Now",1969],["Big Yellow Taxi",1970],["Woodstock",1970],["River",1971]],
+ src:[["Wikipedia (en), Joni Mitchell",WE+"Joni_Mitchell"],["Wikipedia (en), Song to a Seagull",WE+"Song_to_a_Seagull"],["Wikipedia (it), Joni Mitchell",WI+"Joni_Mitchell"]]},
+{id:"chapman",n:"Tracy Chapman",y:1988,f:6,g:"folk",pl:"Cleveland, Boston",
+ s:"Chitarra e voce al concerto per Nelson Mandela: Fast Car e Talkin' 'bout a Revolution.",
+ d:["Scoperta mentre studia all'università, pubblica il primo album il 5 aprile 1988. L'11 giugno canta al concerto di Wembley per il settantesimo compleanno di Nelson Mandela, trasmesso in 67 paesi: quando Stevie Wonder non può esibirsi, lei torna sul palco una seconda volta con la sua chitarra.",
+    "Quelle due apparizioni la rendono famosa: Fast Car entra nella top ten americana e l'album arriva al primo posto. Talkin' 'bout a Revolution, scritta quando era ancora al liceo, parla di povertà e di riscatto. Vince tre Grammy, tra cui quello come miglior artista esordiente."],
+ a:[["Tracy Chapman",1988],["New Beginning",1995]],
+ l:[["Fast Car",1988],["Talkin' 'bout a Revolution",1988],["Baby Can I Hold You",1988],["Give Me One Reason",1995]],
+ src:[["Wikipedia (it), Tracy Chapman (album)",WI+"Tracy_Chapman_(album)"],["Wikipedia (en), Nelson Mandela 70th Birthday Tribute",WE+"Nelson_Mandela_70th_Birthday_Tribute"],["Wikipedia (it), Fast Car",WI+"Fast_Car"]]},
+
+// ---- Rap ----
+{id:"gflash",n:"Grandmaster Flash and the Furious Five",y:1979,f:3,g:"hip hop",pl:"Bronx, New York",
+ s:"Con The Message (1982) il rap smette di parlare solo di feste e racconta la vita nei ghetti.",
+ d:["Il DJ Grandmaster Flash e i rapper dei Furious Five si fanno conoscere alle feste del Bronx e incidono il primo disco, Superrappin', nel 1979; poi passano alla Sugar Hill Records, l'etichetta di Rapper's Delight.",
+    "The Message (1° luglio 1982) è una delle primissime canzoni hip hop con una critica sociale: racconta lo stress e la povertà dei quartieri poveri delle grandi città. Apre la strada al rap impegnato di Run-DMC e Public Enemy. Nel 2007 sono il primo gruppo hip hop nella Rock and Roll Hall of Fame."],
+ a:[["The Message",1982]],
+ l:[["Superrappin'",1979],["Freedom",1980],["The Message",1982]],
+ src:[["Wikipedia (it), The Message (singolo)",WI+"The_Message_(singolo_Grandmaster_Flash_and_The_Furious_Five)"],["Wikipedia (en), Grandmaster Flash and the Furious Five",WE+"Grandmaster_Flash_and_the_Furious_Five"],["Wikipedia (it), Old school hip hop",WI+"Old_school_hip_hop"]]},
+{id:"biggie",n:"The Notorious B.I.G.",y:1994,f:3,g:"hip hop",pl:"Brooklyn, New York",
+ s:"La voce di Brooklyn che riporta New York al centro del rap; la rivalità con Tupac finisce in tragedia.",
+ d:["Christopher Wallace, cresciuto a Brooklyn, nel 1993 è il primo artista della Bad Boy Records di Sean Combs. Il primo album, Ready to Die (13 settembre 1994), con Juicy e Big Poppa, riporta l'attenzione sul rap della East Coast in un periodo dominato dalla West Coast.",
+    "Viene coinvolto nella rivalità tra le due coste, che lo contrappone all'ex amico Tupac Shakur: i due si attaccano a colpi di canzoni. Dopo l'uccisione di Tupac (1996), anche Biggie viene ucciso a Los Angeles il 9 marzo 1997. La loro storia è un esempio di come la violenza abbia segnato una generazione del rap."],
+ a:[["Ready to Die",1994],["Life After Death",1997]],
+ l:[["Juicy",1994],["Big Poppa",1994]],
+ src:[["Wikipedia (it), The Notorious B.I.G.",WI+"The_Notorious_B.I.G."],["Wikipedia (en), Ready to Die",WE+"Ready_to_Die"],["Wikipedia (it), Omicidio di Notorious B.I.G.",WI+"Omicidio_di_Notorious_B.I.G."]]},
+{id:"lauryn",n:"Lauryn Hill e Fugees",y:1994,f:3,g:"hip hop e soul",pl:"New Jersey",
+ s:"Rap, soul e reggae: The Score dei Fugees e The Miseducation, primo album hip hop premiato come album dell'anno.",
+ d:["Con Wyclef Jean e Pras forma i Fugees, che esordiscono nel 1994. The Score (febbraio 1996) è un successo mondiale: Lauryn canta Killing Me Softly, e il disco contiene anche una versione di No Woman, No Cry di Bob Marley. Vince il Grammy come miglior album rap.",
+    "Il suo unico album solista, The Miseducation of Lauryn Hill (1998), che scrive e produce quasi da sola, unisce soul, R&B, reggae e hip hop. Ai Grammy vince cinque premi, tra cui quello come album dell'anno: è il primo disco hip hop a riceverlo."],
+ a:[["The Score (Fugees)",1996],["The Miseducation of Lauryn Hill",1998]],
+ l:[["Killing Me Softly (Fugees)",1996],["No Woman, No Cry (Fugees)",1996],["Doo Wop (That Thing)",1998],["Ex-Factor",1998]],
+ src:[["Wikipedia (en), Lauryn Hill",WE+"Lauryn_Hill"],["Wikipedia (it), The Miseducation of Lauryn Hill",WI+"The_Miseducation_of_Lauryn_Hill"],["Wikipedia (en), The Score",WE+"The_Score_(Fugees_album)"]]},
+{id:"jayz",n:"Jay-Z",y:1996,f:3,g:"hip hop",pl:"Brooklyn, New York",
+ s:"Dal Brooklyn degli anni Novanta a imprenditore della musica: Reasonable Doubt e la Roc-A-Fella.",
+ d:["Senza un contratto discografico, vende i suoi CD dal bagagliaio dell'auto e nel 1994 fonda con Damon Dash e Kareem Burke la sua etichetta, la Roc-A-Fella Records. Il primo album, Reasonable Doubt (25 giugno 1996), ha basi di DJ Premier e la partecipazione di The Notorious B.I.G.",
+    "Diventa uno dei rapper di maggior successo e un imprenditore della musica. Alla Roc-A-Fella lavora come produttore il giovane Kanye West. È sposato con Beyoncé."],
+ a:[["Reasonable Doubt",1996],["The Blueprint",2001]],
+ l:[["Dead Presidents",1996],["Can't Knock the Hustle",1996]],
+ src:[["Wikipedia (it), Jay-Z",WI+"Jay-Z"],["Wikipedia (en), Reasonable Doubt",WE+"Reasonable_Doubt_(album)"],["Wikipedia (en), Roc-A-Fella Records",WE+"Roc-A-Fella_Records"]]},
+{id:"kanye",n:"Kanye West",y:2004,f:3,g:"hip hop",pl:"Chicago",
+ s:"Il produttore delle basi «chipmunk soul» che diventa rapper: The College Dropout.",
+ d:["Lasciata l'università, lavora come produttore per la Roc-A-Fella di Jay-Z e si fa notare per il suo stile «chipmunk soul»: campiona vecchi brani soul accelerandoli, così che le voci diventano acute come quelle di uno scoiattolo dei cartoni.",
+    "Il primo album, The College Dropout (2004), e il secondo, Late Registration (2005), sono accolti molto bene dalla critica. In seguito sperimenta con elettronica e pop ed è spesso al centro di polemiche per le sue dichiarazioni."],
+ a:[["The College Dropout",2004],["Late Registration",2005]],
+ l:[["Through the Wire",""],["Jesus Walks",""]],
+ src:[["Wikipedia (en), Kanye West",WE+"Kanye_West"]]},
+
+// ---- Cinema ----
+{id:"herrmann",n:"Bernard Herrmann",y:1941,yw:"Prima colonna sonora: 1941",f:7,g:"musica per film",pl:"New York, Los Angeles",
+ s:"Il compositore di Quarto potere e di Hitchcock: gli archi stridenti della doccia di Psyco.",
+ d:["Lavora alla radio della CBS, dove scrive le musiche per La guerra dei mondi di Orson Welles; con Welles passa al cinema con Quarto potere (1941), considerato uno dei migliori film della storia.",
+    "Scrive la musica di nove film di Alfred Hitchcock, tra cui La donna che visse due volte e Intrigo internazionale. Per Psyco (1960) usa soltanto gli archi: Hitchcock voleva la scena della doccia senza musica, ma Herrmann gli fa ascoltare i suoi violini stridenti e il regista cambia idea."],
+ a:[["Quarto potere",1941],["Psyco",1960]],
+ l:[["Quarto potere",1941],["Psyco: The Murder (la scena della doccia)",1960],["La donna che visse due volte (Vertigo)",1958]],
+ src:[["Wikipedia (it), Bernard Herrmann",WI+"Bernard_Herrmann"],["Wikipedia (en), The Murder",WE+"The_Murder"]]},
+{id:"piovani",n:"Nicola Piovani",y:1971,yw:"Esordio di rilievo: 1971, con De André",f:7,g:"musica per film",pl:"Roma",
+ s:"Dai dischi di De André all'Oscar per La vita è bella.",
+ d:["Pianista e compositore romano, all'inizio degli anni Settanta lavora come arrangiatore e diventa coautore di due album di Fabrizio De André: Non al denaro non all'amore né al cielo (1971) e Storia di un impiegato (1973). Arrangia anche le sue traduzioni di Leonard Cohen.",
+    "Diventa uno dei maggiori autori italiani di musica per il cinema e lavora con registi come Fellini, Moretti, i fratelli Taviani e Roberto Benigni. Nel 1999 vince l'Oscar per la colonna sonora di La vita è bella."],
+ a:[["La vita è bella",1997]],
+ l:[["La vita è bella (tema principale)",1997],["Storia di un impiegato (con De André)",1973]],
+ src:[["Wikipedia (it), Nicola Piovani",WI+"Nicola_Piovani"],["Wikipedia (it), Storia di un impiegato",WI+"Storia_di_un_impiegato"]]},
+{id:"vangelis",n:"Vangelis",y:1981,yw:"Prima colonna sonora celebre: 1981",f:7,g:"musica per film",pl:"Grecia, Londra",
+ s:"I sintetizzatori al cinema: Momenti di gloria e Blade Runner.",
+ d:["Greco, è tastierista degli Aphrodite's Child insieme a Demis Roussos, poi passa alla musica elettronica come solista.",
+    "La colonna sonora di Momenti di gloria (1981), suonata con i sintetizzatori, vince l'Oscar nel 1982 e diventa un inno usato per le grandi imprese sportive. Per Blade Runner (1982) di Ridley Scott unisce melodie classiche e suoni elettronici per creare l'atmosfera di una città del futuro."],
+ a:[["Chariots of Fire",1981],["Blade Runner",1982]],
+ l:[["Chariots of Fire (tema)",1981],["Blade Runner (Main Titles)",1982]],
+ src:[["Wikipedia (it), Vangelis",WI+"Vangelis"],["Wikipedia (it), Chariots of Fire (colonna sonora)",WI+"Chariots_of_Fire_(colonna_sonora)"],["Wikipedia (it), Blade Runner (colonna sonora)",WI+"Blade_Runner_(colonna_sonora)"]]},
+{id:"sakamoto",n:"Ryūichi Sakamoto",y:1983,yw:"Prima colonna sonora: 1983",f:7,g:"musica per film",pl:"Tokyo, New York",
+ s:"Dall'elettronica degli Yellow Magic Orchestra al pianoforte di Merry Christmas Mr. Lawrence.",
+ d:["Con gli Yellow Magic Orchestra è tra i pionieri della musica elettronica giapponese e del J-pop. Nel 1983 scrive la sua prima colonna sonora per Furyo (Merry Christmas, Mr. Lawrence) di Nagisa Ōshima, in cui recita accanto a David Bowie.",
+    "Le sue musiche per L'ultimo imperatore di Bernardo Bertolucci, scritte con David Byrne e Cong Su, e per Il tè nel deserto ottengono fama mondiale e premi prestigiosi. Muore nel 2023."],
+ a:[["Merry Christmas Mr. Lawrence",1983],["The Last Emperor",1987]],
+ l:[["Merry Christmas Mr. Lawrence",1983],["The Last Emperor",1987]],
+ src:[["Wikipedia (it), Ryūichi Sakamoto",WI+"Ry%C5%ABichi_Sakamoto"],["Wikipedia (en), Merry Christmas Mr. Lawrence (soundtrack)",WE+"Merry_Christmas_Mr._Lawrence_(soundtrack)"],["Wikipedia (en), The Last Emperor",WE+"The_Last_Emperor"]]},
+{id:"hisaishi",n:"Joe Hisaishi",y:1984,yw:"Prima colonna sonora per Miyazaki: 1984",f:7,g:"musica per film",pl:"Giappone",
+ s:"Le melodie dei film di Miyazaki e dello Studio Ghibli: Totoro, La città incantata.",
+ d:["Compositore di formazione sperimentale e minimalista, nel 1984 scrive la musica di Nausicaä della Valle del vento di Hayao Miyazaki. Da allora diventa suo amico e firma le colonne sonore di undici dei suoi film.",
+    "Tra questi Il mio vicino Totoro (1988), Porco Rosso, Princess Mononoke e La città incantata (2001), che vince l'Oscar come miglior film d'animazione. Le sue melodie per pianoforte e orchestra sono tra le musiche da film più amate dai ragazzi di tutto il mondo."],
+ a:[["Il mio vicino Totoro",1988],["La città incantata",2001]],
+ l:[["Nausicaä della Valle del vento",1984],["Il mio vicino Totoro (tema)",1988],["One Summer's Day (La città incantata)",2001]],
+ src:[["Wikipedia (it), Joe Hisaishi",WI+"Joe_Hisaishi"],["Wikipedia (it), La città incantata",WI+"La_citt%C3%A0_incantata"],["Wikipedia (it), Studio Ghibli",WI+"Studio_Ghibli"]]},
+
+// ---- Musiche dal mondo: Marocco e Maghreb ----
+{id:"ghiwane",n:"Nass El Ghiwane",y:1971,f:4,g:"ghiwani",pl:"Casablanca",
+ s:"I «Rolling Stones dell'Africa»: dal quartiere Hay Mohammadi di Casablanca, la musica gnawa diventa canzone moderna.",
+ d:["Il gruppo nasce nel 1971 a Casablanca, nel quartiere popolare di Hay Mohammadi. La loro musica si ispira alla tradizione gnawa e alla musica popolare marocchina, e dal loro nome prende il nome un nuovo stile, il ghiwani.",
+    "Con testi che parlano della vita della gente comune diventano uno dei gruppi più amati del Marocco. Il regista Martin Scorsese li ha chiamati «i Rolling Stones dell'Africa» e ha usato un loro brano nel film L'ultima tentazione di Cristo; il documentario Transes, su di loro, è stato presentato a Cannes nel 2007."],
+ a:[["Transes (documentario)",""]],
+ l:[["Ya Sah (nella colonna sonora de L'ultima tentazione di Cristo)",""]],
+ src:[["Wikipedia (it), Nass El Ghiwane",WI+"Nass_El_Ghiwane"],["Wikipédia (fr), Nass El Ghiwane","https://fr.wikipedia.org/wiki/Nass_El_Ghiwane"]]},
+{id:"guinia",n:"Mahmoud Guinia",y:1994,yw:"Disco internazionale: 1994",f:4,g:"gnawa",pl:"Essaouira",
+ s:"Il maestro del guembri: la musica gnawa del Marocco incontra il jazz di Pharoah Sanders.",
+ d:["Nato a Essaouira nel 1951, è un maâlem, cioè un maestro, e suona il guembri, un liuto a tre corde dal suono basso e profondo. La musica gnawa unisce il sufismo islamico a tradizioni africane più antiche e accompagna riti di guarigione; dal 2019 è patrimonio immateriale dell'UNESCO.",
+    "Nel 1994 incide The Trance of Seven Colors, prodotto da Bill Laswell, con il sassofonista americano Pharoah Sanders, che aveva suonato nei gruppi di John Coltrane: un incontro tra gnawa e jazz. Muore nel 2015."],
+ a:[["The Trance of Seven Colors (con Pharoah Sanders)",1994]],
+ l:[["The Trance of Seven Colors (con Pharoah Sanders)",1994]],
+ src:[["Wikipedia (en), Mahmoud Guinia",WE+"Mahmoud_Guinia"],["Wikipedia (en), The Trance of Seven Colors",WE+"The_Trance_of_Seven_Colors"],["Wikipedia (en), Gnawa",WE+"Gnaoua"]]},
+{id:"khaled",n:"Khaled",y:1976,f:4,g:"raï",pl:"Orano (Algeria), Francia",
+ s:"Il re del raï: da Orano, in Algeria, a Didi e Aïcha, cantate in tutto il Mediterraneo.",
+ d:["Nato a Orano, in Algeria, nel 1960, incide il primo singolo a 16 anni. Il raï era allora escluso dalla radio algerina; nel 1987 esce il suo album Kutche.",
+    "Trasferitosi in Francia, nel 1992 pubblica l'album Khaled con Didi, che lo rende famoso nel mondo; Aïcha (1996), scritta per lui da Jean-Jacques Goldman, arriva al primo posto in Francia. È chiamato il re del raï ed è amatissimo in tutto il Maghreb; dal 2013 ha anche la cittadinanza marocchina."],
+ a:[["Khaled",1992],["Sahra",1996]],
+ l:[["Didi",1992],["Aïcha",1996]],
+ src:[["Wikipedia (it), Khaled",WI+"Khaled"],["Wikipedia (en), Khaled",WE+"Khaled_(musician)"]]},
+
+// ---- Romania e Moldavia ----
+{id:"tanase",n:"Maria Tănase",y:1938,yw:"Prima registrazione: 1938",f:4,g:"musica popolare romena",pl:"Bucarest",
+ s:"La «Édith Piaf di Bucarest»: la grande voce della canzone popolare romena.",
+ d:["Nata a Bucarest nel 1913, fa la sua prima registrazione nel 1938. Diventa la voce più amata della musica popolare romena.",
+    "Per la sua importanza, simile a quella di Édith Piaf in Francia, è chiamata la «Édith Piaf di Bucarest». Tra le sue canzoni più note c'è Ciuleandra, legata a una danza popolare. Muore nel 1963."],
+ a:[["Ciuleandra (78 giri)",1956]],
+ l:[["Ciuleandra",1956]],
+ src:[["Wikipedia (it), Maria Tănase",WI+"Maria_T%C4%83nase"],["Wikipedia (en), Maria Tănase",WE+"Maria_T%C4%83nase"]]},
+{id:"taraf",n:"Taraf de Haïdouks",y:1991,f:4,g:"musica lăutărească",pl:"Clejani (Romania)",
+ s:"I musicisti rom del villaggio di Clejani: violini, cimbalom e fisarmoniche portano la musica dei lăutari nel mondo.",
+ d:["I lăutari sono musicisti rom professionisti che da secoli suonano ai matrimoni e alle feste della Romania; il loro gruppo si chiama taraf. Quelli del villaggio di Clejani pubblicano il primo album nel 1991 con il nome di Taraf de Haïdouks.",
+    "Il loro suono, con violini, contrabbasso, fisarmoniche e cimbalom, diventa un simbolo della vitalità della musica rom. Compaiono nel film Latcho Drom (1993) di Tony Gatlif, un viaggio nella musica rom dall'India alla Spagna."],
+ a:[["Musique des Tziganes de Roumanie",1991]],
+ l:[["Latcho Drom (scena dei Taraf de Haïdouks)",1993]],
+ src:[["Wikipedia (en), Taraf de Haïdouks",WE+"Taraf_de_Ha%C3%AFdouks"],["Wikipedia (it), Lăutari",WI+"L%C4%83utari"],["Wikipedia (en), Lăutărească music",WE+"L%C4%83ut%C4%83reasc%C4%83_music"]]},
+{id:"ozone",n:"O-Zone",y:2002,f:4,g:"eurodance",pl:"Chișinău, Bucarest",
+ s:"Dragostea din tei: la prima canzone in romeno a diventare un successo mondiale.",
+ d:["Gruppo della Moldavia, paese di lingua romena, guidato da Dan Bălan, che scrive le loro canzoni.",
+    "Dragostea din tei, pubblicata nel maggio 2003, arriva al primo posto in classifica in più di trenta paesi: una canzone cantata in romeno diventa un successo mondiale. Su internet diventa famosa anche come «Numa Numa»."],
+ a:[["DiscO-Zone",""]],
+ l:[["Dragostea din tei",2003]],
+ src:[["Wikipedia (it), Dragostea din tei",WI+"Dragostea_din_tei"],["Wikipedia (en), O-Zone",WE+"O-Zone"]]},
+{id:"inna",n:"Inna",y:2008,f:4,g:"eurodance",pl:"Romania",
+ s:"Con Hot (2008) la dance romena entra nelle classifiche europee.",
+ d:["Cantante romena di musica dance, nel 2008 pubblica il singolo Hot, che ha successo in molti paesi europei.",
+    "Insieme agli O-Zone mostra come la musica dance cantata in Romania e Moldavia sia arrivata nelle discoteche e nelle radio di tutta Europa."],
+ a:[["Hot (album)",""]],
+ l:[["Hot",2008]],
+ src:[["Wikipedia (en), 2000s in music",WE+"2000s_in_music"],["Wikipedia (en), List of Eurodance songs",WE+"List_of_Eurodance_songs"]]},
+
+// ---- Albania ----
+{id:"zela",n:"Vaçe Zela",y:1962,f:4,g:"musica leggera albanese",pl:"Lushnjë, Tirana",
+ s:"La regina della musica albanese: vince la prima edizione del Festivali i Këngës, il «Sanremo albanese».",
+ d:["Nata a Lushnjë nel 1939, inizia la carriera nel 1962 vincendo la prima edizione del Festivali i Këngës con Fëmija i parë («Il primo figlio»). Il festival era nato proprio ispirandosi al Festival di Sanremo.",
+    "Vince il festival altre dieci volte, un record. È considerata la regina della musica leggera albanese. Muore nel 2014."],
+ a:[["Fëmija i parë (singolo)",1962]],
+ l:[["Fëmija i parë",1962]],
+ src:[["Wikipedia (it), Vaçe Zela",WI+"Va%C3%A7e_Zela"],["Wikipedia (it), Festivali i Këngës",WI+"Festivali_i_K%C3%ABng%C3%ABs"]]},
+{id:"dua",n:"Dua Lipa",y:2015,f:2,g:"pop",pl:"Londra, Pristina",
+ s:"Popstar londinese con radici albanesi del Kosovo: Future Nostalgia riporta la disco in classifica.",
+ d:["Nasce a Londra nel 1995 da genitori albanesi del Kosovo; il nome Dua in albanese significa «amore». Il padre era cantante e chitarrista di un gruppo rock kosovaro. Ha sempre rivendicato le sue radici albanesi, e oltre a quella britannica ha anche la cittadinanza albanese.",
+    "Il primo singolo, New Love, esce nel 2015. Il secondo album, Future Nostalgia (2020), si ispira alla disco e al pop degli anni Settanta e Ottanta."],
+ a:[["Dua Lipa",2017],["Future Nostalgia",2020]],
+ l:[["New Love",2015],["Don't Start Now",""],["Physical",""]],
+ src:[["Wikipedia (it), Dua Lipa",WI+"Dua_Lipa"],["Wikipedia (en), Dua Lipa discography",WE+"Dua_Lipa_discography"],["Wikipedia (en), List of songs recorded by Dua Lipa",WE+"List_of_songs_recorded_by_Dua_Lipa"]]},
+{id:"ermal",n:"Ermal Meta",y:2013,yw:"Carriera solista dal 2013",f:5,g:"cantautore",pl:"Fier (Albania), Bari",
+ s:"Nato in Albania, cantautore italiano: vince Sanremo 2018 con Fabrizio Moro.",
+ d:["Nato a Fier, in Albania, nel 1981, cresce in Italia ed è oggi cittadino italiano. Negli anni Duemila suona con gli Ameba 4 e La Fame di Camilla; dal 2013 è solista.",
+    "Nel 2018 vince il Festival di Sanremo in coppia con Fabrizio Moro con Non mi avete fatto niente, e con lui rappresenta l'Italia all'Eurovision di Lisbona, arrivando quinto."],
+ a:[["Non abbiamo armi",2018]],
+ l:[["Non mi avete fatto niente (con Fabrizio Moro)",2018]],
+ src:[["Wikipedia (it), Ermal Meta",WI+"Ermal_Meta"],["Wikipedia (it), Festival di Sanremo 2018",WI+"Festival_di_Sanremo_2018"]]},
+
+// ---- Italia e Francia: Cocciante e Notre-Dame de Paris ----
+{id:"cocciante",n:"Riccardo Cocciante",y:1972,f:5,g:"cantautore",pl:"Saigon, Roma, Parigi",
+ s:"Da Margherita a Notre-Dame de Paris: il cantautore italiano di cittadinanza francese.",
+ d:["Nato a Saigon nel 1946, italiano con cittadinanza francese, pubblica il primo album, Mu, nel 1972: un concept album di rock progressivo. Concerto per Margherita (1976), con gli arrangiamenti di Vangelis, arriva al primo posto in classifica.",
+    "Canta in italiano e in francese. Nel 1991 vince il Festival di Sanremo con Se stiamo insieme, su testo di Mogol. Nel 1998 compone la musica di Notre-Dame de Paris, la sua «opera popolare» tratta dal romanzo di Victor Hugo."],
+ a:[["Concerto per Margherita",1976],["Riccardo Cocciante",1977]],
+ l:[["Margherita",1976],["A mano a mano",1977],["Se stiamo insieme",1991]],
+ src:[["Wikipedia (it), Riccardo Cocciante",WI+"Riccardo_Cocciante"],["Wikipedia (it), Mu",WI+"Mu_(Riccardo_Cocciante)"],["Wikipedia (it), Concerto per Margherita",WI+"Concerto_per_Margherita"]]},
+{id:"notredame",n:"Notre-Dame de Paris",y:1998,f:8,g:"opera popolare",pl:"Parigi, Roma",
+ s:"L'«opera popolare» di Cocciante e Plamondon dal romanzo di Victor Hugo: Belle, in francese e in italiano.",
+ d:["Spettacolo musicale con testi del poeta canadese Luc Plamondon e musica di Riccardo Cocciante, tratto dal romanzo di Victor Hugo: la storia di Esmeralda, del campanaro Quasimodo e dell'arcidiacono Frollo. Debutta al Palazzo dei Congressi di Parigi il 16 settembre 1998 ed è un enorme successo.",
+    "La versione italiana, con i testi di Pasquale Panella, debutta al GranTeatro di Roma il 14 marzo 2002. Cocciante la definisce un'«opera popolare»: ha la struttura dell'opera, ma con il linguaggio della musica pop. Belle vince in Francia il premio come migliore canzone del 1999."],
+ a:[["Notre-Dame de Paris (versione integrale)",1998]],
+ l:[["Belle",1998],["Vivre",1998]],
+ src:[["Wikipedia (it), Notre-Dame de Paris (spettacolo musicale)",WI+"Notre-Dame_de_Paris_(spettacolo_musicale)"],["Wikipedia (it), Opera popolare",WI+"Opera_popolare"]]}
+]);
+L=L.concat([
+ ["guthrie","dylan","influence","Dylan arriva a New York nel 1961 anche per incontrare Guthrie, il suo idolo"],
+ ["cohen","deandre","influence","De André traduce Suzanne e Giovanna d'Arco (1972)"],
+ ["piovani","deandre","collab","Coautore di Non al denaro… (1971) e Storia di un impiegato (1973)"],
+ ["sugarhill","gflash","influence","Entrambi alla Sugar Hill Records"],
+ ["gflash","pe","influence","The Message apre la strada al rap impegnato"],
+ ["tupac","biggie","reaction","La rivalità tra East Coast e West Coast"],
+ ["biggie","jayz","collab","Biggie partecipa a Reasonable Doubt (1996)"],
+ ["jayz","kanye","parent","Kanye debutta come produttore della Roc-A-Fella"],
+ ["marley","lauryn","influence","I Fugees incidono No Woman, No Cry (1996)"],
+ ["vangelis","cocciante","collab","Vangelis arrangia Concerto per Margherita (1976)"],
+ ["bowie","sakamoto","collab","Recitano insieme in Furyo (1983), con le musiche di Sakamoto"],
+ ["coltrane","guinia","influence","Pharoah Sanders, già nei gruppi di Coltrane, registra con Guinia (1994)"],
+ ["cocciante","notredame","parent","Cocciante compone la musica (1998)"]
+]);
+GL=GL.concat([
+ {t:"Gnawa",f:["gnawa"],d:"Musica rituale del Marocco che unisce il sufismo islamico a tradizioni dell'Africa subsahariana, con il guembri e le grandi nacchere di ferro (krakeb)."},
+ {t:"Guembri",f:["guembri"],d:"Liuto a tre corde con cassa coperta di pelle, dal suono basso: è lo strumento principale della musica gnawa."},
+ {t:"Raï",f:["raï"],d:"Musica popolare nata a Orano, in Algeria, che dagli anni Ottanta unisce canto tradizionale, strumenti elettronici e pop."},
+ {t:"Lăutari",f:["lăutari"],d:"Musicisti rom professionisti della Romania che suonano a matrimoni e feste; il loro gruppo si chiama taraf."},
+ {t:"Eurodance",f:["eurodance"],d:"Musica dance europea degli anni Novanta e Duemila, con ritmi elettronici e ritornelli molto orecchiabili."},
+ {t:"Opera popolare",f:["opera popolare"],d:"Spettacolo musicale con la struttura dell'opera ma con canzoni pop; il termine è stato diffuso da Riccardo Cocciante."},
+ {t:"Neo soul",f:["neo soul"],d:"Soul degli anni Novanta e Duemila che unisce il soul classico all'hip hop e al jazz."}
+]);
+var PATHS=[
+ {t:"Dal blues al rock",d:"Come il blues dei braccianti del Mississippi diventa, in trent'anni, il rock degli stadi.",steps:[
+  ["rjohnson",1,"Tutto comincia con un uomo e una chitarra. Robert Johnson incide solo 29 canzoni tra il 1936 e il 1937: ascolta come la chitarra risponde alla voce, quasi fosse un secondo cantante."],
+  ["muddy",1,"Muddy Waters porta il blues del Delta a Chicago e lo rende elettrico: nei locali rumorosi la chitarra acustica non si sentiva. Da questa canzone prenderà il nome un gruppo famosissimo."],
+  ["berry",3,"Chuck Berry prende il blues, lo accelera e ci mette storie di ragazzi, scuola e automobili. Ascolta il riff d'apertura: è uno dei più copiati della storia."],
+  ["elvis",0,"Nel 1954 un camionista di 19 anni canta un blues con l'energia del country: è il rock and roll."],
+  ["stones",0,"I Rolling Stones si chiamano così per Muddy Waters, e il loro primo disco è una canzone di Chuck Berry: il blues americano torna in America passando da Londra."],
+  ["beatles",3,"I Beatles partono dallo stesso rock and roll, ma in studio lo trasformano in qualcosa di nuovo, con l'orchestra e il montaggio dei nastri."],
+  ["ledzep",0,"Con i Led Zeppelin il blues diventa pesante e potente: siamo alle radici dell'hard rock e del metal."],
+  ["hendrix",0,"Jimi Hendrix reinventa la chitarra elettrica partendo dal blues: feedback e distorsione diventano musica."]]},
+ {t:"Musica e diritti civili",d:"Canzoni che hanno accompagnato la lotta contro il razzismo e per la libertà.",steps:[
+  ["holiday",2,"1939: Billie Holiday canta i linciaggi degli afroamericani nel Sud. La sua casa discografica non vuole pubblicarla."],
+  ["guthrie",0,"Woody Guthrie scrive per i poveri e gli emigrati della Grande Depressione. Questa terra, dice la canzone, è di tutti."],
+  ["seeger",4,"Pete Seeger contribuisce a rendere popolare We Shall Overcome, che diventa l'inno del movimento per i diritti civili."],
+  ["baez",1,"Joan Baez la canta alla Marcia su Washington del 1963, il giorno del discorso «I have a dream» di Martin Luther King."],
+  ["dylan",0,"Bob Dylan, ventenne, scrive domande senza risposta sulla guerra e sulla libertà."],
+  ["nina",1,"Dopo l'attentato a una chiesa di Birmingham in cui muoiono quattro bambine, Nina Simone scrive la sua prima canzone per i diritti civili."],
+  ["aretha",0,"Aretha Franklin trasforma una canzone d'amore in una richiesta di rispetto e dignità."],
+  ["gaye",3,"Marvin Gaye guarda il suo paese: la guerra, la povertà, la violenza. E chiede: che cosa sta succedendo?"],
+  ["gflash",2,"1982: il rap smette di parlare solo di feste e racconta la vita nei quartieri poveri."],
+  ["pe",3,"Public Enemy uniscono la forza del rap a un messaggio politico."],
+  ["chapman",1,"1988, Wembley: al concerto per Nelson Mandela, ancora in carcere, una ragazza con la chitarra canta di rivoluzione."],
+  ["kendrick",1,"Alright diventa un canto delle proteste contro la violenza della polizia: la stessa lotta, cinquant'anni dopo."]]},
+ {t:"Dalla disco al rap e all'elettronica",d:"Come una linea di basso disco ha fatto nascere il rap, e come i sintetizzatori hanno cambiato la musica da ballo.",steps:[
+  ["moroder",1,"A Monaco di Baviera un musicista della Val Gardena costruisce una canzone quasi solo con il sintetizzatore."],
+  ["donna",1,"I Feel Love, cantata da Donna Summer, è considerata un modello per tutta la musica elettronica da ballo."],
+  ["chic",4,"Ascolta il basso di Good Times: tienilo a mente."],
+  ["sugarhill",0,"Eccolo di nuovo: Rapper's Delight rifà quel basso, e sopra ci si parla in rima. Il rap arriva su disco."],
+  ["gflash",2,"Grandmaster Flash e i Furious Five usano lo stesso linguaggio per raccontare la città."],
+  ["rundmc",3,"Basi elettroniche scarne e poi l'incontro con il rock: il rap entra nelle radio di tutti."],
+  ["madonna",1,"Nile Rodgers degli Chic produce Like a Virgin: la disco diventa il pop degli anni Ottanta."],
+  ["daftpunk",4,"Trent'anni dopo i Daft Punk chiamano Nile Rodgers a suonare la chitarra, e dedicano una canzone a Moroder: il cerchio si chiude."]]},
+ {t:"Canzoni che viaggiano",d:"Canzoni tradotte, attraversate e ricantate tra Francia, Italia, America e Mediterraneo.",steps:[
+  ["trenet",3,"La mer di Charles Trenet diventa in inglese Beyond the Sea: una canzone francese conquista l'America."],
+  ["brassens",1,"Georges Brassens canta con ironia contro ogni autorità. Un ragazzo genovese ascolta i suoi dischi e ne resta folgorato."],
+  ["deandre",4,"Quel ragazzo è Fabrizio De André, che tradurrà Brassens, Cohen e Dylan. Poi, con Crêuza de mä, canta in genovese con gli strumenti del Mediterraneo."],
+  ["cohen",0,"Suzanne di Leonard Cohen arriva in italiano grazie a De André, nel 1972."],
+  ["aznavour",1,"La mamma di Aznavour viene cantata in italiano da Modugno e in inglese da Ray Charles."],
+  ["modugno",1,"E Nel blu dipinto di blu, nel mondo, diventa Volare."],
+  ["khaled",1,"Aïcha è scritta in francese da Jean-Jacques Goldman per un cantante algerino, e arriva al primo posto in Francia."],
+  ["cocciante",0,"Riccardo Cocciante canta in italiano e in francese…"],
+  ["notredame",0,"…e scrive Notre-Dame de Paris, nata in francese a Parigi e poi rinata in italiano a Roma."]]},
+ {t:"Le radici dei compagni: Marocco, Romania, Albania",d:"Un viaggio nelle musiche dei paesi da cui vengono molti compagni di classe.",steps:[
+  ["ghiwane",0,"Marocco, Casablanca, 1971: un gruppo di ragazzi del quartiere Hay Mohammadi inventa un nuovo stile partendo dalla musica gnawa. Scorsese li chiamerà «i Rolling Stones dell'Africa»."],
+  ["guinia",0,"La musica gnawa nella sua forma più antica: il guembri di Mahmoud Guinia incontra il sassofono jazz di Pharoah Sanders."],
+  ["khaled",0,"Dall'Algeria, il raï di Khaled, amatissimo in tutto il Maghreb, Marocco compreso."],
+  ["tanase",0,"Romania: Maria Tănase, la «Édith Piaf di Bucarest», canta la tradizione popolare."],
+  ["taraf",0,"I lăutari rom di Clejani: violini, cimbalom e fisarmoniche."],
+  ["ozone",1,"Dragostea din tei: la prima canzone in romeno a conquistare il mondo. La conosceranno anche i genitori!"],
+  ["inna",0,"Inna, la prima popstar romena famosa in tutta Europa."],
+  ["zela",0,"Albania, 1962: Vaçe Zela vince il primo Festivali i Këngës, nato ispirandosi a Sanremo."],
+  ["ermal",0,"Da Fier, in Albania, al palco di Sanremo: Ermal Meta lo vince nel 2018."],
+  ["dua",0,"Dua Lipa, nata a Londra da genitori albanesi del Kosovo: il suo nome in albanese significa «amore»."]]},
+ {t:"Musica e cinema",d:"I compositori che hanno dato una voce ai film, da Hitchcock a Miyazaki.",steps:[
+  ["herrmann",1,"Prova a guardare la scena della doccia di Psyco senza audio: Hitchcock voleva farla così, poi ascoltò gli archi di Herrmann."],
+  ["rota",3,"Nino Rota, il compositore di Fellini, scrive per Il padrino una delle melodie più famose del cinema."],
+  ["morricone",0,"Fischi, chitarre e campane: con Morricone il western all'italiana trova il suo suono."],
+  ["williams",1,"John Williams riporta al cinema la grande orchestra sinfonica, con un tema per ogni personaggio, come nell'opera."],
+  ["moroder",2,"Giorgio Moroder vince l'Oscar con i sintetizzatori di Fuga di mezzanotte."],
+  ["vangelis",0,"Anche Vangelis vince l'Oscar con i sintetizzatori: Momenti di gloria."],
+  ["sakamoto",0,"Ryūichi Sakamoto scrive la sua prima colonna sonora per un film in cui recita accanto a David Bowie."],
+  ["hisaishi",1,"Joe Hisaishi e Miyazaki: undici film insieme."],
+  ["piovani",0,"Nicola Piovani, che aveva lavorato con De André, vince l'Oscar per La vita è bella."],
+  ["zimmer",0,"Hans Zimmer unisce orchestra ed elettronica: il suono del cinema di oggi."]]}
+];
+
+var NS="http://www.w3.org/2000/svg";
+var AX=118, LW=152, NW=142, NH=36, TOP=60, Y0=1918, Y1=2028, K=13, GAP=8;
+var svg=document.getElementById("map"), panel=document.getElementById("panel");
+var byId={}; N.forEach(function(n){byId[n.id]=n;});
+function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function h(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function yy(y){return TOP+(y-Y0)*K;}
+
+// corsie automatiche: dentro ogni famiglia, un artista va nella prima corsia libera
+var famLanes=FAM.map(function(){return 0;});
+FAM.forEach(function(f,fi){
+  var lanes=[];
+  N.filter(function(n){return n.f===fi;}).sort(function(a,b){return a.y-b.y;}).forEach(function(n){
+    var top=yy(n.y),i=0;
+    while(i<lanes.length&&lanes[i]+GAP>top)i++;
+    lanes[i]=top+NH;n.lane=i;
+  });
+  famLanes[fi]=Math.max(1,lanes.length);
+});
+var ORDER=[0,6,1,2,5,8,4,3,7].filter(function(i){return i<FAM.length;});
+var famX=[],x0=AX;
+ORDER.forEach(function(fi){famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
+var W=x0+8, H=yy(Y1)+20;
+svg.setAttribute("viewBox","0 0 "+W+" "+H);
+N.forEach(function(n){n.cx=famX[n.f]+n.lane*LW+LW/2;n.top=yy(n.y);});
+
+var defs=el("defs",{});
+[["mk","mk"],["mkc","mkc"]].forEach(function(m){
+  var mk=el("marker",{id:m[0],viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+  mk.appendChild(el("path",{d:"M0 0L10 5L0 10z","class":m[1]}));defs.appendChild(mk);
+});
+svg.appendChild(defs);
+
+var g=el("g",{"aria-hidden":"true"});
+for(var y=1920;y<=2020;y+=10){
+  g.appendChild(el("line",{x1:AX-8,y1:yy(y),x2:W-8,y2:yy(y),"class":"grid"}));
+  g.appendChild(el("text",{x:AX-14,y:yy(y)+4,"text-anchor":"end","class":"yl"},String(y)));
+}
+FAM.forEach(function(f,fi){
+  var x=famX[fi],w=famLanes[fi]*LW;
+  g.appendChild(el("text",{x:x+w/2,y:28,"text-anchor":"middle","class":"colh",fill:"var(--c"+fi+")"},f));
+  if(fi!==ORDER[0])g.appendChild(el("line",{x1:x-7,y1:10,x2:x-7,y2:H-10,"class":"colsep"}));
+});
+svg.appendChild(g);
+var ag=el("g",{"aria-hidden":"true"});
+FAM.forEach(function(f,fi){
+  var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
+  var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26,y1=Math.max.apply(null,ns.map(function(n){return n.top;}))+NH+26;
+  ag.appendChild(el("rect",{x:famX[fi]-4,y:y0,width:famLanes[fi]*LW,height:y1-y0,rx:22,"class":"area",fill:"var(--c"+fi+")"}));
+});
+svg.appendChild(ag);
+var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia"],FT=[];
+FAM.forEach(function(f,fi){var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
+  var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26;
+  var t=el("text",{x:famX[fi]-4+famLanes[fi]*LW/2,y:y0-10,"text-anchor":"middle","class":"ftit",fill:"var(--c"+fi+")"},(SHORTF[fi]||f).toUpperCase());
+  t._w=famLanes[fi]*LW-10;t._len=(SHORTF[fi]||f).length;ag.appendChild(t);FT.push(t);});
+
+// collegamenti
+var ports={};
+function port(id,side){var k=id+side;return ports[k]=ports[k]||[];}
+L.forEach(function(l){
+  var a=byId[l[0]],b=byId[l[1]];
+  var dy=b.top-a.top;
+  l.flat=Math.abs(dy)<NH+10&&a.cx!==b.cx;
+  l.down=dy>=0;
+  l.side=!l.flat&&a.cx===b.cx&&N.some(function(n){return n.cx===a.cx&&n.top>Math.min(a.top,b.top)&&n.top<Math.max(a.top,b.top);});
+  if(!l.flat&&!l.side){l.pa=l.down?"b":"t";l.pb=l.down?"t":"b";port(a.id,l.pa).push(l);port(b.id,l.pb).push(l);}
+});
+function off(l,id,side,other){var list=port(id,side);list.sort(function(p,q){return byId[p[0]===id?p[1]:p[0]].cx-byId[q[0]===id?q[1]:q[0]].cx;});
+  var i=list.indexOf(l),n=list.length,step=Math.min(18,(NW-40)/Math.max(1,n-1));return (i-(n-1)/2)*step;}
+var lg=el("g",{}),sideK=0;
+L.forEach(function(l){
+  var a=byId[l[0]],b=byId[l[1]],d;
+  if(l.flat){
+    var dr=b.cx>a.cx?1:-1,x1=a.cx+dr*NW/2,x2=b.cx-dr*(NW/2+1),y1=a.top+NH/2,y2=b.top+NH/2,c=Math.min(60,Math.abs(x2-x1)/2);
+    d="M"+x1+" "+y1+"C"+(x1+dr*c)+" "+y1+" "+(x2-dr*c)+" "+y2+" "+x2+" "+y2;
+  }else if(l.side){
+    sideK++;var dir=sideK%2?1:-1,x=a.cx+dir*NW/2,gx=x+dir*(5+3*(sideK%3)),ya=a.top+NH/2+4,yb=b.top+NH/2-4;
+    d="M"+x+" "+ya+"L"+gx+" "+ya+"L"+gx+" "+yb+"L"+(x+dir)+" "+yb;
+  }else{
+    var ax=a.cx+off(l,a.id,l.pa),bx=b.cx+off(l,b.id,l.pb);
+    var ay=l.down?a.top+NH:a.top, by=l.down?b.top-1:b.top+NH+1;
+    var dd=Math.max(26,Math.abs(by-ay)*0.5)*(l.down?1:-1);
+    d="M"+ax+" "+ay+"C"+ax+" "+(ay+dd)+" "+bx+" "+(by-dd)+" "+bx+" "+by;
+  }
+  l.el=el("path",{d:d,"class":"link "+l[2],"marker-end":"url(#"+(l[2]==="collab"?"mkc":"mk")+")"});
+  lg.appendChild(l.el);
+});
+svg.appendChild(lg);
+
+var ng=el("g",{});
+N.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(n){
+  var x=n.cx-NW/2,y=n.top;
+  var gn=el("g",{"class":"node",tabindex:"0",role:"button","aria-label":n.n+", dal "+n.y+", "+n.g,style:"--nc:var(--c"+n.f+")"});
+  gn.appendChild(el("rect",{x:x,y:y,width:NW,height:NH,rx:6,"class":"b"}));
+  gn.appendChild(el("rect",{x:x,y:y,width:5,height:NH,rx:2.5,"class":"s"}));
+  n.tx=el("text",{x:x+13,y:y+15,"class":"nm"},n.n);gn.appendChild(n.tx);
+  n.ty=el("text",{x:x+13,y:y+29,"class":"yr"},n.y+" · "+n.g);gn.appendChild(n.ty);
+  gn.addEventListener("click",function(){select(n.id,true);});
+  gn.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.id,true);}});
+  n.el=gn;ng.appendChild(gn);
+});
+svg.appendChild(ng);
+var MACRO={"jazz":"jazz","jazz e swing":"jazz","bebop":"jazz","blues del Delta":"blues","blues elettrico":"blues",
+ "soul":"soul","soul e funk":"soul","rhythm and blues":"soul","soul e jazz":"soul","soul e pop":"soul","jazz e soul":"soul",
+ "rock and roll":"rock and roll","surf e pop rock":"anni Sessanta","beat e rock":"anni Sessanta","rock e blues":"anni Sessanta",
+ "psichedelia e progressive":"psichedelia e glam","glam e art rock":"psichedelia e glam","hard rock":"hard rock e metal","thrash metal":"hard rock e metal",
+ "punk":"punk e new wave","new wave e pop rock":"punk e new wave","grunge":"alternative","rock alternativo":"alternative",
+ "disco":"disco","disco e funk":"disco","elettronica":"disco","pop":"pop","pop e dance":"pop","R&B e pop":"pop","country e pop":"pop","K-pop":"K-pop",
+ "afrobeat":"Africa","afrobeats":"Africa","musica sudafricana":"Africa","hip hop palestinese":"Palestina","musica araba":"Palestina",
+ "trap latina e reggaeton":"mondo latino","flamenco e pop latino":"mondo latino","reggae":"reggae",
+ "cantautore":"canzone d'autore","interprete":"canzone d'autore","rock progressivo":"prog","rock progressivo e jazz":"prog",
+ "italo disco":"disco italiana","pop e italo disco":"disco italiana","disco ed elettronica":"disco italiana","rock and roll@5":"rock","rock@5":"rock",
+ "chanson":"chanson","musica per film":"cinema","folk":"folk","folk e folk rock":"folk","folk rock":"folk",
+ "ghiwani":"Maghreb","gnawa":"Maghreb","raï":"Maghreb","musica popolare romena":"Romania e Moldavia","musica lăutărească":"Romania e Moldavia","eurodance":"Romania e Moldavia","hip hop e soul":"hip hop"};
+var gl=el("g",{"aria-hidden":"true","class":"glabs"}),GLABS=[];
+FAM.forEach(function(f,fi){
+  var groups={};N.filter(function(n){return n.f===fi;}).forEach(function(n){
+    var k=MACRO[n.g+"@"+fi]||MACRO[n.g]||n.g;if(fi===5&&(n.g==="rock"||n.g==="rock and roll"))k="rock";if(fi===8&&n.g==="cantautore")k="chanson";
+    (groups[k]=groups[k]||[]).push(n);});
+  Object.keys(groups).forEach(function(k){var ns=groups[k];if(ns.length<2)return;
+    var cx=ns.reduce(function(s,n){return s+n.cx;},0)/ns.length,cy=ns.reduce(function(s,n){return s+n.top+NH/2;},0)/ns.length;
+    var t=el("text",{x:cx,y:cy,"text-anchor":"middle","dominant-baseline":"middle","class":"glab",fill:"var(--c"+fi+")"},k.toUpperCase());
+    t._n=ns.length;t._cx=cx;t._cy=cy;t._f=fi;t._len=k.length;gl.appendChild(t);GLABS.push(t);});
+});
+svg.appendChild(gl);
+function placeLabels(inv){
+  FAM.forEach(function(f,fi){
+    var colW=famLanes[fi]*LW-16,x0=famX[fi]-4,list=GLABS.filter(function(t){return t._f===fi;}).sort(function(p,q){return p._cy-q._cy;});
+    var prevBottom=-1e9;
+    list.forEach(function(t){
+      var fs=Math.min((t._n>3?19:15)*inv,colW/(t._len*0.68),90);
+      var w=t._len*fs*0.68,x=Math.max(x0+8+w/2,Math.min(x0+colW+8-w/2,t._cx)),y=Math.max(t._cy,prevBottom+fs*0.62);
+      t.setAttribute("font-size",fs);t.setAttribute("x",x);t.setAttribute("y",y);prevBottom=y+fs*0.62;
+    });
+  });
+}
+var COLH=[].slice.call(svg.querySelectorAll(".colh")),YL=[].slice.call(svg.querySelectorAll(".yl"));
+function counterScale(){
+  var inv=1/S;
+  COLH.forEach(function(t){t.style.fontSize=Math.max(12,Math.min(13*inv,40))+"px";t.setAttribute("y",Math.max(28,Math.min(20*inv,48)));});
+  YL.forEach(function(t){t.style.fontSize=Math.max(11,Math.min(12*inv,30))+"px";});
+  placeLabels(inv);
+  FT.forEach(function(t){t.setAttribute("font-size",Math.min(22*inv,t._w/(t._len*0.7),110));});
+  svg.classList.toggle("far",S<0.6);
+}
+function fit(){var max=NW-20;N.forEach(function(n){[n.tx,n.ty].forEach(function(t){try{t.removeAttribute("textLength");
+  if(t.getComputedTextLength()>max){t.setAttribute("textLength",max);t.setAttribute("lengthAdjust","spacingAndGlyphs");}}catch(e){}});});}
+fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+
+// glossario
+var GLMAP={},GLRE=null;
+(function(){var forms=[];GL.forEach(function(e){e.f.forEach(function(f){GLMAP[f]=e;forms.push(f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));});});
+  forms.sort(function(a,b){return b.length-a.length;});
+  try{GLRE=new RegExp("(?<![\\p{L}\\p{N}-])("+forms.join("|")+")(?![\\p{L}\\p{N}])","giu");}catch(e){GLRE=null;}})();
+function toggleDef(p,e){
+  var nx=p.nextSibling,same=nx&&nx.className==="gldef"&&nx.getAttribute("data-t")===e.t;
+  if(nx&&nx.className==="gldef")nx.remove();
+  if(same)return;
+  var d=h("div","gldef");d.setAttribute("data-t",e.t);d.appendChild(h("b","",e.t));d.appendChild(document.createTextNode(" · "+e.d));
+  p.parentNode.insertBefore(d,p.nextSibling);
+}
+function rich(p,text,used){
+  if(!GLRE){p.textContent=text;return;}
+  GLRE.lastIndex=0;var last=0,m;
+  while((m=GLRE.exec(text))){
+    var e=GLMAP[m[0].toLowerCase()];if(!e||used[e.t]||/daft $/i.test(text.slice(Math.max(0,m.index-5),m.index)))continue;used[e.t]=1;
+    p.appendChild(document.createTextNode(text.slice(last,m.index)));
+    var b=h("button","gl",m[0]);b.type="button";b.title="Glossario: "+e.t;
+    b.addEventListener("click",(function(e){return function(){toggleDef(p,e);};})(e));
+    p.appendChild(b);last=m.index+m[0].length;
+  }
+  p.appendChild(document.createTextNode(text.slice(last)));
+}
+var LEVEL="full",CUR=null;
+try{if(localStorage.getItem("mappa-popular-livello")==="short")LEVEL="short";}catch(e){}
+function setLevel(l){
+  LEVEL=l;try{localStorage.setItem("mappa-popular-livello",l);}catch(e){}
+  document.getElementById("lvS").setAttribute("aria-pressed",l==="short");
+  document.getElementById("lvF").setAttribute("aria-pressed",l==="full");
+  if(CUR)select(CUR,false);
+}
+function clearSel(){CUR=null;N.forEach(function(m){m.el.classList.remove("sel","near");});L.forEach(function(l){l.el.classList.remove("on");});}
+function showColumn(fi){var f=fitS(),x=famX[fi],w=famLanes[fi]*LW;zoomTo(Math.min(1,Math.max(f,(box.clientWidth-40)/w)));box.scrollLeft=(x+w/2)*S-box.clientWidth/2;box.scrollTop=0;}
+function showHome(setHash){
+  clearSel();panel.style.setProperty("--pc","var(--accent)");panel.textContent="";
+  panel.appendChild(h("p","eyebrow","Benvenuto"));panel.appendChild(h("h2","","Come si legge la mappa"));
+  panel.appendChild(h("p","desc","Ogni riquadro è un artista, messo all'altezza dell'anno del suo primo disco. Le linee mostrano chi ha preso da chi: continue per una derivazione diretta, tratteggiate per un'influenza, punteggiate per una collaborazione."));
+  var p2=h("p","desc","Tocca un artista per aprire la sua scheda, con storia, dischi, ascolti e fonti. Usa + e − o pizzica lo schermo per ingrandire.");panel.appendChild(p2);
+  panel.appendChild(h("h3","","Le famiglie"));
+  var ul=h("ul","famlist");
+  ORDER.forEach(function(fi){var c=N.filter(function(n){return n.f===fi;}).length;
+    var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.style.setProperty("--bc","var(--c"+fi+")");
+    b.appendChild(h("span","",FAM[fi]));b.appendChild(h("span","c",c+" artisti"));
+    b.addEventListener("click",function(){showColumn(fi);});li.appendChild(b);ul.appendChild(li);});
+  panel.appendChild(ul);
+  panel.appendChild(h("h3","","Da dove cominciare"));
+  var st=h("div","starts");
+  ["rjohnson","armstrong","elvis","beatles","dylan","marley","modugno","morricone","sugarhill","fela"].forEach(function(id){var n=byId[id];if(!n)return;
+    var b=document.createElement("button");b.type="button";b.textContent=n.n;b.style.setProperty("--bc","var(--c"+n.f+")");b.addEventListener("click",function(){goTo(id);});st.appendChild(b);});
+  panel.appendChild(st);
+  if(typeof PATHS!=="undefined"){panel.appendChild(h("h3","","Percorsi tematici"));panel.appendChild(pathList());}
+  panel.scrollTop=0;
+  if(setHash){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+}
+function showGloss(){
+  CUR=null;N.forEach(function(m){m.el.classList.remove("sel","near");});L.forEach(function(l){l.el.classList.remove("on");});
+  panel.style.setProperty("--pc","var(--accent)");panel.textContent="";
+  panel.appendChild(h("p","eyebrow","Strumenti"));panel.appendChild(h("h2","","Glossario"));
+  panel.appendChild(h("p","when",GL.length+" termini. Nelle schede sono sottolineati: toccali per leggerne la spiegazione."));
+  var dl=h("dl","gloss");
+  GL.slice().sort(function(a,b){return a.t.localeCompare(b.t,"it");}).forEach(function(e){dl.appendChild(h("dt","",e.t));dl.appendChild(h("dd","",e.d));});
+  panel.appendChild(dl);panel.scrollTop=0;
+  try{history.replaceState(null,"","#glossario");}catch(e){}
+}
+
+var TYPE={parent:"Derivazione",influence:"Influenza",collab:"Collaborazione",reaction:"Reazione"};
+// ---- zoom e spostamento ----
+var box=document.querySelector(".mapbox"),S=1,atFit=true,suppressClick=false;
+var MOBILE=function(){return innerWidth<=1040;};
+function fitS(){return Math.min((box.clientWidth-2)/W,(MOBILE()?box.clientHeight-2:innerHeight-34)/H);}
+function zoomTo(s,px,py){
+  var f=fitS();s=Math.max(f,Math.min(2.5,s));
+  if(px==null){px=box.clientWidth/2;py=box.clientHeight/2;}
+  var mx=(box.scrollLeft+px)/S,my=(box.scrollTop+py)/S;
+  S=s;atFit=Math.abs(s-f)<0.002;
+  if(!MOBILE())box.style.height=(atFit?Math.max(460,Math.min(innerHeight-32,H*S+4)):innerHeight-32)+"px";
+  svg.style.width=(W*S)+"px";svg.style.height=(H*S)+"px";
+  box.scrollLeft=mx*S-px;box.scrollTop=my*S-py;
+  document.getElementById("zpct").textContent=Math.round(S*100)+"%";
+  counterScale();
+}
+function fitAll(){zoomTo(fitS());box.scrollLeft=0;box.scrollTop=0;}
+function centerOn(id){var n=byId[id];if(!n)return;box.scrollLeft=n.cx*S-box.clientWidth/2;box.scrollTop=(n.top+NH/2)*S-box.clientHeight/2;}
+function goTo(id){select(id,true);if(S<0.85)zoomTo(innerWidth<700?0.85:1);centerOn(id);
+  var r=box.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){try{box.scrollIntoView({block:"nearest"});}catch(e){}}}
+document.getElementById("zin").addEventListener("click",function(){zoomTo(S*1.35);});
+document.getElementById("zout").addEventListener("click",function(){zoomTo(S/1.35);});
+document.getElementById("zfit").addEventListener("click",fitAll);
+box.addEventListener("wheel",function(e){
+  if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();
+  var r=box.getBoundingClientRect();zoomTo(S*Math.exp(-e.deltaY*0.0025),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+var ptrs={},drag=null,pinch=null;
+box.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs);
+  if(ids.length===1){drag={x:e.clientX,y:e.clientY,sl:box.scrollLeft,st:box.scrollTop,moved:false};}
+  else if(ids.length===2){var p=ptrs[ids[0]],q=ptrs[ids[1]],r=box.getBoundingClientRect();
+    pinch={d:Math.hypot(p.x-q.x,p.y-q.y),s:S,mx:(p.x+q.x)/2-r.left,my:(p.y+q.y)/2-r.top};drag=null;}
+});
+box.addEventListener("pointermove",function(e){
+  if(!ptrs[e.pointerId])return;ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var p=ptrs[ids[0]],q=ptrs[ids[1]];
+    zoomTo(pinch.s*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d,pinch.mx,pinch.my);suppressClick=true;return;}
+  if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;box.classList.add("drag");try{box.setPointerCapture(e.pointerId);}catch(er){}}
+  if(drag.moved){box.scrollLeft=drag.sl-dx;box.scrollTop=drag.st-dy;}
+});
+function endPtr(e){
+  if(drag&&drag.moved)suppressClick=true;
+  delete ptrs[e.pointerId];
+  if(Object.keys(ptrs).length<2)pinch=null;
+  if(!Object.keys(ptrs).length){drag=null;box.classList.remove("drag");setTimeout(function(){suppressClick=false;},0);}
+}
+box.addEventListener("pointerup",endPtr);box.addEventListener("pointercancel",endPtr);
+box.addEventListener("click",function(e){if(suppressClick){e.stopPropagation();e.preventDefault();suppressClick=false;}},true);
+box.addEventListener("keydown",function(e){if(e.key==="+"||e.key==="="){zoomTo(S*1.35);}else if(e.key==="-"){zoomTo(S/1.35);}else if(e.key==="0"){fitAll();}});
+var rT;window.addEventListener("resize",function(){clearTimeout(rT);rT=setTimeout(function(){if(atFit)fitAll();else zoomTo(S);},120);});
+function relList(items,key){
+  if(!items.length)return h("p","none",key===0?"Nessun legame in entrata segnato in questa mappa.":"Nessun legame in uscita segnato in questa mappa.");
+  var box=h("div","rel");
+  items.forEach(function(l){
+    var o=byId[l[key]],b=document.createElement("button");b.type="button";b.style.setProperty("--bc","var(--c"+o.f+")");
+    b.appendChild(h("span","n",o.n+" ("+o.y+")"));
+    var t=h("span","t"),tb=h("b",l[2]==="collab"?"collab":"",TYPE[l[2]]);t.appendChild(tb);t.appendChild(document.createTextNode(" · "+l[3]));
+    b.appendChild(t);b.addEventListener("click",function(){goTo(o.id);});box.appendChild(b);
+  });
+  return box;
+}
+function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
+function select(id,setHash){
+  var n=byId[id];if(!n)return;CUR=id;
+  N.forEach(function(m){m.el.classList.remove("sel","near");});
+  n.el.classList.add("sel");
+  var from=[],to=[];
+  L.forEach(function(l){
+    var on=l[0]===id||l[1]===id;l.el.classList.toggle("on",on);
+    if(l[1]===id){from.push(l);byId[l[0]].el.classList.add("near");}
+    if(l[0]===id){to.push(l);byId[l[1]].el.classList.add("near");}
+  });
+  panel.style.setProperty("--pc","var(--c"+n.f+")");panel.textContent="";
+  panel.appendChild(h("p","eyebrow",FAM[n.f]+" · "+n.g));
+  panel.appendChild(h("h2","",n.n));
+  panel.appendChild(h("p","when",(n.yw||("Esordio discografico: "+n.y))+" · "+n.pl));
+  var w=h("a","wiki","Apri la voce su Wikipedia");w.href="https://it.wikipedia.org/w/index.php?search="+encodeURIComponent(n.n);w.target="_blank";w.rel="noopener";panel.appendChild(w);
+  var used={};
+  (LEVEL==="short"?[n.s]:n.d).forEach(function(t){var p=h("p","desc");rich(p,t,used);panel.appendChild(p);});
+  if(LEVEL==="short"){var mb=h("button","more","Leggi la scheda completa");mb.type="button";mb.addEventListener("click",function(){setLevel("full");});panel.appendChild(mb);}
+  panel.appendChild(h("h3","","Dischi fondamentali"));
+  var ua=h("ul","albums");
+  n.a.forEach(function(x){var li=h("li","",x[0]+" ");if(x[1])li.appendChild(h("span","","("+x[1]+")"));ua.appendChild(li);});
+  panel.appendChild(ua);
+  panel.appendChild(h("h3","","Da ascoltare"));
+  var ul=h("ul","listen");
+  n.l.forEach(function(x){
+    var li=document.createElement("li"),s=h("span","",x[0]);s.appendChild(h("span","yr",String(x[1])));li.appendChild(s);
+    var a=h("a","","YouTube");a.href=yt(n.n+" "+x[0].replace(/[«»]/g,""));a.target="_blank";a.rel="noopener";a.setAttribute("aria-label","Cerca "+x[0]+" su YouTube");
+    li.appendChild(a);ul.appendChild(li);
+  });
+  panel.appendChild(ul);
+  panel.appendChild(h("h3","","Da chi ha preso"));panel.appendChild(relList(from,0));
+  panel.appendChild(h("h3","","A chi ha passato"));panel.appendChild(relList(to,1));
+  panel.appendChild(h("h3","","Fonti consultate"));
+  var sl=h("ul","src");
+  n.src.forEach(function(x){var li=document.createElement("li"),a=h("a","",x[0]);a.href=x[1].indexOf("search=")>0?x[1].replace(/ /g,"+"):x[1];a.target="_blank";a.rel="noopener";li.appendChild(a);sl.appendChild(li);});
+  panel.appendChild(sl);
+  panel.scrollTop=0;
+  if(setHash){try{history.replaceState(null,"","#"+id);}catch(e){try{location.hash=id;}catch(e2){}}}
+}
+
+// ---- percorsi tematici ----
+var PCUR=null,pgl=el("g",{"class":"pathg","aria-hidden":"true"}),pg=el("g",{"class":"pathg","aria-hidden":"true"});svg.insertBefore(pgl,ng);svg.appendChild(pg);
+function pathList(){
+  var ul=h("ul","plist");
+  PATHS.forEach(function(p,pi){var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    b.appendChild(h("b","",p.t));b.appendChild(h("span","",p.d+" · "+p.steps.length+" tappe"));
+    b.addEventListener("click",function(){startPath(pi,0);});li.appendChild(b);ul.appendChild(li);});
+  return ul;
+}
+function showPaths(){
+  clearSel();panel.style.setProperty("--pc","var(--accent)");panel.textContent="";
+  panel.appendChild(h("p","eyebrow","Strumenti"));panel.appendChild(h("h2","","Percorsi tematici"));
+  panel.appendChild(h("p","desc","Ogni percorso attraversa la mappa da un genere all'altro, tappa dopo tappa, con un brano da ascoltare per ogni artista. Sulla mappa le tappe sono numerate e unite da una linea punteggiata."));
+  panel.appendChild(pathList());panel.scrollTop=0;
+  try{history.replaceState(null,"","#percorsi");}catch(e){}
+}
+function clearPath(){PCUR=null;pg.textContent="";pgl.textContent="";}
+function drawPath(pi){
+  pg.textContent="";pgl.textContent="";var p=PATHS[pi],pts=[];
+  p.steps.forEach(function(s){var n=byId[s[0]];if(n)pts.push([n.cx,n.top+NH/2]);});
+  pgl.appendChild(el("polyline",{points:pts.map(function(q){return q.join(",");}).join(" "),"class":"pline"}));
+  p.steps.forEach(function(s,i){var n=byId[s[0]];if(!n)return;
+    var g=el("g",{"class":"pbadge"});g.appendChild(el("circle",{cx:n.cx-NW/2+2,cy:n.top+2,r:10}));
+    g.appendChild(el("text",{x:n.cx-NW/2+2,y:n.top+6,"text-anchor":"middle"},String(i+1)));pg.appendChild(g);});
+}
+function startPath(pi,si){
+  var p=PATHS[pi],s=p.steps[si],n=byId[s[0]];if(!n)return;
+  if(!PCUR||PCUR.pi!==pi)drawPath(pi);PCUR={pi:pi,si:si};
+  goTo(s[0]);
+  var bx=h("div","pathbox");
+  bx.appendChild(h("p","pt","Percorso · "+p.t+" · tappa "+(si+1)+" di "+p.steps.length));
+  bx.appendChild(h("p","ptx",s[2]));
+  var song=n.l[s[1]];
+  if(song){var pl=h("p","pl","Ascolta: ");pl.appendChild(h("b","",song[0]));pl.appendChild(document.createTextNode(" "));
+    var a=h("a","","su YouTube");a.href=yt(n.n+" "+song[0].replace(/[«»]/g,""));a.target="_blank";a.rel="noopener";pl.appendChild(a);bx.appendChild(pl);}
+  var nav=h("div","pnav");
+  function btn(t,dis,fn){var b=h("button","",t);b.type="button";b.disabled=dis;b.addEventListener("click",fn);nav.appendChild(b);}
+  btn("← Tappa precedente",si===0,function(){startPath(pi,si-1);});
+  btn(si===p.steps.length-1?"Fine del percorso":"Tappa successiva →",false,function(){if(si===p.steps.length-1){clearPath();showPaths();fitAll();}else startPath(pi,si+1);});
+  btn("Esci",false,function(){clearPath();showPaths();});
+  bx.appendChild(nav);
+  panel.insertBefore(bx,panel.firstChild);panel.scrollTop=0;
+  if(MOBILE()){try{panel.scrollIntoView({block:"nearest"});}catch(e){}}
+}
+
+// ricerca
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'");}
+var IDX=[];
+N.forEach(function(n){
+  IDX.push({t:n.n,s:FAM[n.f]+" · "+n.g,id:n.id});
+  IDX.push({t:n.g,s:"Genere · "+n.n,id:n.id});
+  n.a.forEach(function(x){IDX.push({t:x[0],s:"Disco · "+n.n+(x[1]?", "+x[1]:""),id:n.id});});
+  n.l.forEach(function(x){IDX.push({t:x[0],s:"Brano · "+n.n+", "+x[1],id:n.id});});
+});
+IDX.forEach(function(e){e.k=norm(e.t);});
+var q=document.getElementById("q"),res=document.getElementById("res");
+function closeRes(){res.classList.remove("open");res.textContent="";}
+function search(){
+  var v=norm(q.value.trim());res.textContent="";
+  if(v.length<2){closeRes();return;}
+  var seen={},hits=IDX.filter(function(e){return e.k.indexOf(v)>=0;}).sort(function(a,b){return a.k.indexOf(v)-b.k.indexOf(v)||a.k.length-b.k.length;})
+    .filter(function(e){var k=e.t+"|"+e.s;if(seen[k])return false;seen[k]=1;return true;}).slice(0,10);
+  if(!hits.length)res.appendChild(h("li","empty","Nessun risultato nella mappa."));
+  hits.forEach(function(e){
+    var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    b.appendChild(document.createTextNode(e.t));b.appendChild(h("span","s",e.s));
+    b.addEventListener("click",function(){closeRes();q.value="";goTo(e.id);});
+    li.appendChild(b);res.appendChild(li);
+  });
+  res.classList.add("open");
+}
+q.addEventListener("input",search);
+q.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){var b=res.querySelector("button");if(b){e.preventDefault();b.click();}}
+  if(e.key==="Escape")closeRes();
+});
+document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".search"))closeRes();});
+
+var nl=0;N.forEach(function(n){nl+=n.l.length;});
+document.getElementById("foot").textContent="La mappa raccoglie "+N.length+" artisti, "+L.length+" legami e "+nl+" ascolti. L'anno indica il primo disco, oppure l'esordio indicato nella scheda. I legami sono segnati solo dove una fonte li documenta, e ogni scheda elenca le fonti consultate. A cura del prof. Nicolò Ciuffi; testi e ricerche preparati con l'aiuto di strumenti di intelligenza artificiale.";
+
+document.getElementById("lvS").addEventListener("click",function(){setLevel("short");});
+document.getElementById("lvF").addEventListener("click",function(){setLevel("full");});
+document.getElementById("glb").addEventListener("click",showGloss);
+document.getElementById("homeb").addEventListener("click",function(){clearPath();showHome(true);fitAll();});
+document.getElementById("pathb").addEventListener("click",function(){clearPath();showPaths();});
+document.getElementById("lvS").setAttribute("aria-pressed",LEVEL==="short");
+document.getElementById("lvF").setAttribute("aria-pressed",LEVEL==="full");
+function fromHash(){if(PCUR&&(location.hash||"").slice(1)===PATHS[PCUR.pi].steps[PCUR.si][0])return;var id=(location.hash||"").slice(1);if(id==="glossario"){showGloss();return;}if(id==="percorsi"){showPaths();return;}if(byId[id])select(id,false);else showHome(false);}
+window.addEventListener("hashchange",fromHash);
+if(innerWidth<700){zoomTo((box.clientHeight-2)/H);box.scrollLeft=0;box.scrollTop=0;}else fitAll();
+fromHash();
+
+})();
+</script>
+</body>
+</html>
