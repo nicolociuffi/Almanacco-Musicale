@@ -142,6 +142,9 @@ footer p{max-width:80ch;margin:0}
 .yl{fill:var(--muted);font:500 11px var(--body);font-variant-numeric:tabular-nums}
 .colh{font:700 12px var(--body);letter-spacing:.07em;text-transform:uppercase}
 .colsep{stroke:var(--line);stroke-width:1;stroke-dasharray:1 5}
+.grph{font-family:var(--display);font-weight:700;letter-spacing:.16em;fill:var(--muted)}
+.grul{stroke:var(--muted);stroke-width:1.5;opacity:.55}
+.grsep{stroke:var(--muted);stroke-width:1.5;opacity:.45}
 .area{fill-opacity:.07;transition:fill-opacity .2s}
 svg.far .area{fill-opacity:.16}
 .ftit{font-family:var(--display);font-weight:800;letter-spacing:.03em;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -203,7 +206,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
 
 <header>
   <h1>Mappa della popular music</h1>
-  <p class="lede">Un secolo di musica in una sola mappa. Il tempo scorre dall'alto in basso e ogni colonna è una famiglia di generi. Tocca un artista per aprire la scheda con dischi, ascolti e legami; ingrandisci per leggere i nomi.</p>
+  <p class="lede">Un secolo di musica in una sola mappa. Il tempo scorre dall'alto in basso; a sinistra le colonne dei generi, a destra le tradizioni nazionali. Tocca un artista per aprire la scheda con dischi, ascolti e legami; ingrandisci per leggere i nomi.</p>
   <div class="bar">
     <div class="search">
       <label for="q">Cerca un artista, un genere, una canzone o un disco</label>
@@ -1546,7 +1549,7 @@ var PATHS=[
 ];
 
 var NS="http://www.w3.org/2000/svg";
-var AX=118, LW=152, NW=142, NH=36, TOP=60, Y0=1918, Y1=2028, K=13, GAP=8;
+var AX=118, LW=152, NW=142, NH=36, TOP=170, Y0=1918, Y1=2028, K=13, GAP=8;
 var svg=document.getElementById("map"), panel=document.getElementById("panel");
 var byId={}; N.forEach(function(n){byId[n.id]=n;});
 function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
@@ -1564,9 +1567,10 @@ FAM.forEach(function(f,fi){
   });
   famLanes[fi]=Math.max(1,lanes.length);
 });
-var ORDER=[0,6,1,2,5,8,4,3,7].filter(function(i){return i<FAM.length;});
+var ORDER=[0,6,1,2,3,7,5,8,4].filter(function(i){return i<FAM.length;});
+var GROUPS=[{t:"Generi",f:[0,6,1,2,3,7]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
 var famX=[],x0=AX;
-ORDER.forEach(function(fi){famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
+ORDER.forEach(function(fi){if(GROUPS.length>1&&fi===GROUPS[1].f[0])x0+=64;famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
 var W=x0+8, H=yy(Y1)+20;
 svg.setAttribute("viewBox","0 0 "+W+" "+H);
 N.forEach(function(n){n.cx=famX[n.f]+n.lane*LW+LW/2;n.top=yy(n.y);});
@@ -1586,7 +1590,15 @@ for(var y=1920;y<=2020;y+=10){
 FAM.forEach(function(f,fi){
   var x=famX[fi],w=famLanes[fi]*LW;
   g.appendChild(el("text",{x:x+w/2,y:28,"text-anchor":"middle","class":"colh",fill:"var(--c"+fi+")"},f));
-  if(fi!==ORDER[0])g.appendChild(el("line",{x1:x-7,y1:10,x2:x-7,y2:H-10,"class":"colsep"}));
+  if(fi!==ORDER[0]&&!(GROUPS.length>1&&fi===GROUPS[1].f[0]))g.appendChild(el("line",{x1:x-7,y1:10,x2:x-7,y2:H-10,"class":"colsep"}));
+});
+var GH=[];
+GROUPS.forEach(function(gr,gi){
+  var a=famX[gr.f[0]]-4,l=gr.f[gr.f.length-1],b=famX[l]+famLanes[l]*LW-4;
+  var t=el("text",{x:(a+b)/2,y:30,"text-anchor":"middle","class":"grph"},gr.t.toUpperCase());
+  var ul=el("line",{x1:a+6,x2:b-6,y1:40,y2:40,"class":"grul"});t._ul=ul;
+  g.appendChild(t);g.appendChild(ul);GH.push(t);
+  if(gi>0)g.appendChild(el("line",{x1:a-32,y1:10,x2:a-32,y2:H-10,"class":"grsep"}));
 });
 svg.appendChild(g);
 var ag=el("g",{"aria-hidden":"true"});
@@ -1690,6 +1702,8 @@ function counterScale(){
   var inv=1/S;
   COLH.forEach(function(t){t.style.fontSize=Math.max(12,Math.min(13*inv,40))+"px";t.setAttribute("y",Math.max(28,Math.min(20*inv,48)));});
   YL.forEach(function(t){t.style.fontSize=Math.max(11,Math.min(12*inv,30))+"px";});
+  GH.forEach(function(t){var fs=Math.max(11,Math.min(14*inv,70));t.setAttribute("font-size",fs);t.setAttribute("y",fs+8);
+    t._ul.setAttribute("y1",fs+18);t._ul.setAttribute("y2",fs+18);t._ul.setAttribute("stroke-width",Math.max(1.5,1.4*inv));});
   placeLabels(inv);
   var fbase=Math.min.apply(null,FT.map(function(t){return t._w/(t._len*0.7);}));
   FT.forEach(function(t){var fs=Math.min(20*inv,Math.max(fbase,13*inv>t._w/(t._len*0.7)?fbase:Math.min(t._w/(t._len*0.7),16*inv)),110);
