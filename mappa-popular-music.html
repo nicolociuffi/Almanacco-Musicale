@@ -14,7 +14,7 @@
 :root{
   --bg:#f2f1ee; --surface:#ffffff; --ink:#1b1a19; --muted:#69655f; --line:#dbd7d0;
   --accent:#c2410c;
-  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a;
+  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a; --c9:#c2441a;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -22,14 +22,14 @@
   :root:not([data-theme="light"]){
     --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
     --accent:#ff8a4c;
-    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef;
+    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
   --accent:#ff8a4c;
-  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef;
+  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -246,7 +246,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
 <script>
 (function(){
 "use strict";
-var FAM=["Jazz, blues e soul","Rock","Pop, disco ed elettronica","Rap e hip hop","Musiche dal mondo","Musica italiana"];
+var FAM=["Jazz, blues e soul","Rock","Pop e disco","Rap e hip hop","Musiche dal mondo","Musica italiana"];
 var WS="https://it.wikipedia.org/w/index.php?search=";
 var WI="https://it.wikipedia.org/wiki/", WE="https://en.wikipedia.org/wiki/";
 // id, n nome, y anno d'esordio, f famiglia, g genere, pl luoghi, d descrizione, s testo breve,
@@ -450,7 +450,7 @@ var N=[
  a:[["Dangerously in Love",2003],["Lemonade",2016],["Renaissance",2022]],
  l:[["Say My Name (Destiny's Child)",1999],["Crazy in Love",2003],["Single Ladies (Put a Ring on It)",2008],["Formation",2016],["Freedom",2016]],
  src:[["Wikipedia (it), Beyoncé",WI+"Beyonc%C3%A9"],["Wikipedia (en), Lemonade",WE+"Lemonade_(album)"]]},
-{id:"daftpunk",n:"Daft Punk",y:1997,f:2,g:"elettronica",pl:"Parigi",
+{id:"daftpunk",n:"Daft Punk",y:1997,f:9,g:"elettronica",pl:"Parigi",
  s:"Due robot parigini: la house francese conquista il mondo, poi l'omaggio alla disco con Get Lucky.",
  d:["Thomas Bangalter e Guy-Manuel de Homem-Christo fondano i Daft Punk a Parigi nel 1993. Il primo album, Homework (1997), porta la musica house francese nelle classifiche di tutto il mondo; con Discovery (2001) mescolano dance, disco e funk.",
     "Si mostrano solo con caschi da robot. In Random Access Memories (2013) tornano agli strumenti suonati e rendono omaggio ai loro modelli: Get Lucky ha la chitarra di Nile Rodgers degli Chic, e in Giorgio by Moroder il produttore di Donna Summer racconta la sua vita. Si sciolgono nel 2021."],
@@ -704,6 +704,8 @@ var GL=[
  {t:"Campionamento",f:["campionamenti","campiona"],d:"Uso di un frammento registrato di un altro brano per costruire una base nuova."},
  {t:"Trap",f:["trap"],d:"Sottogenere del rap nato nel sud degli Stati Uniti: bassi profondissimi, charleston velocissimi, voce spesso modificata."},
  {t:"Reggaeton",f:["reggaeton"],d:"Musica da ballo nata a Porto Rico negli anni Novanta, che unisce rap in spagnolo e ritmi giamaicani."},
+ {t:"Synth pop",f:["synth pop"],d:"Pop costruito soprattutto con i sintetizzatori, nato alla fine degli anni Settanta e diffuso negli anni Ottanta."},
+ {t:"Big beat",f:["big beat"],d:"Elettronica degli anni Novanta con ritmi spezzati e molto forti, presi dall'hip hop, e suoni da rock e techno."},
  {t:"EDM",f:["edm"],d:"Electronic dance music: la musica elettronica da ballo da grandi festival."},
  {t:"Idol",f:["idol"],d:"Nel K-pop, artisti selezionati e preparati dalle agenzie per anni in canto, danza e immagine."},
  {t:"K-pop",f:["k-pop"],d:"Pop sudcoreano nato negli anni Novanta: unisce pop, hip hop ed elettronica a coreografie molto curate."},
@@ -1384,6 +1386,89 @@ L=L.concat([
  ["sheeran","beyonce","collab","Perfect Duet (2017)"],
  ["sheeran","eminem","collab","Eminem annuncia nel dicembre 2017 una collaborazione con Sheeran"]
 ]);
+N=N.concat([
+{id:"kraftwerk",n:"Kraftwerk",y:1974,yw:"Formazione: 1970; successo internazionale: 1974",f:9,g:"elettronica",pl:"Düsseldorf",
+ s:"Il gruppo che ha inventato il pop elettronico: Autobahn, Trans-Europe Express, The Robots.",
+ d:["Ralf Hütter e Florian Schneider fondano la band a Düsseldorf nel 1970 e poi costruiscono il loro studio, il Kling Klang. Con Autobahn (1974) ottengono un successo internazionale; la loro idea è un «pop dei robot», che unisce suoni elettronici e melodie semplici. Nei concerti compaiono perfino i loro doppi meccanici, durante The Robots.","Trans-Europe Express (1977), The Man-Machine (1978) e Computer World (1981) hanno ispirato il synth pop, la new wave, il primo hip hop e la techno: nel 1982 Afrika Bambaataa ne riprende la melodia. Sono entrati nella Rock and Roll Hall of Fame nel 2021, nella categoria dei primi influenti."],
+ a:[["Autobahn",1974],["Trans-Europe Express",1977],["The Man-Machine",1978],["Computer World",1981]],
+ l:[["Autobahn",1974],["Trans-Europe Express",1977],["The Robots",1978],["Computer Love",1981]],
+ src:[["Goethe-Institut, Kraftwerk","https://www.goethe.de/ins/in/en/m/cul/mag/22263700.html"],["Rock and Roll Hall of Fame, Kraftwerk","https://rockhall.com/wp-content/uploads/2024/03/Kraftwerk_26746_RNRHF_2021_Highres-11.pdf"],["Rolling Stone, Trans-Europe Express","https://www.rollingstone.com/music/music-album-reviews/trans-europe-express-204265/"]]},
+{id:"depeche",n:"Depeche Mode",y:1981,yw:"Formazione: 1980; primo album: 1981",f:9,g:"synth pop",pl:"Basildon",
+ s:"Il synth pop che diventa rock da stadio: Just Can't Get Enough, Personal Jesus, Enjoy the Silence.",
+ d:["Il gruppo nasce a Basildon, nell'Essex, nel 1980 con Dave Gahan, Martin Gore, Andy Fletcher e Vince Clarke. Il primo album è Speak & Spell (1981), con Just Can't Get Enough.","Con Violator (1990), che contiene Personal Jesus ed Enjoy the Silence, arrivano anche negli Stati Uniti. Personal Jesus è stata ripresa da Johnny Cash. Hanno venduto oltre 100 milioni di dischi e nel 2020 sono entrati nella Rock and Roll Hall of Fame; Andy Fletcher è morto a 60 anni."],
+ a:[["Speak & Spell",1981],["Music for the Masses",1987],["Violator",1990]],
+ l:[["Just Can't Get Enough",1981],["People Are People",1984],["Personal Jesus",1989],["Enjoy the Silence",1990]],
+ src:[["Rock and Roll Hall of Fame, Depeche Mode","https://rockhall.com/inductees/depeche-mode"],["Google Arts & Culture, Depeche Mode","https://artsandculture.google.com/story/CwVhqi_ny0TfUw"],["PBS NewsHour (AP), Andy Fletcher","https://www.pbs.org/newshour/arts/depeche-mode-founding-keyboardist-andy-fletcher-dies-at-60"]]},
+{id:"eurythmics",n:"Eurythmics",y:1983,yw:"Formazione: 1980; successo mondiale: 1983",f:9,g:"synth pop",pl:"Londra",
+ s:"Annie Lennox e Dave Stewart: Sweet Dreams (Are Made of This).",
+ d:["Il duo britannico, formato dalla cantante scozzese Annie Lennox e dal musicista Dave Stewart, viene dai Tourists, band sciolta nel 1980. Il primo album, In the Garden (1981), ha poco successo; il secondo, Sweet Dreams (Are Made of This) (1983), li rende famosi in tutto il mondo.","La canzone, con il ritmo elettronico e il riff del sintetizzatore, è nel 2020 nel Grammy Hall of Fame e nel 2023 nel Registro nazionale della Biblioteca del Congresso. Seguono Would I Lie to You? (1985) e Missionary Man (1986). Il duo è entrato nella Rock and Roll Hall of Fame nel 2022."],
+ a:[["In the Garden",1981],["Sweet Dreams (Are Made of This)",1983],["Be Yourself Tonight",1985]],
+ l:[["Sweet Dreams (Are Made of This)",1983],["Would I Lie to You?",1985],["Missionary Man",1986]],
+ src:[["Rock and Roll Hall of Fame, Eurythmics","https://rockhall.com/inductees/eurythmics"],["Wikipedia (en), Eurythmics","https://en.wikipedia.org/wiki/Eurythmics"],["Sound on Sound, Sweet Dreams","https://www.soundonsound.com/techniques/classic-tracks-eurythmics-sweet-dreams"]]},
+{id:"bjork",n:"Björk",y:1993,f:9,g:"art pop e elettronica",pl:"Reykjavík, Londra",
+ s:"La voce islandese che unisce pop, elettronica e sperimentazione: Debut, Post, Homogenic.",
+ d:["Nata a Reykjavík il 21 novembre 1965, comincia a cantare a undici anni e a ventuno è la voce dei Sugarcubes, il cui album Life's Too Good (1988) ha successo in Gran Bretagna e negli Stati Uniti. Dopo lo scioglimento del gruppo, si trasferisce a Londra e pubblica Debut (1993), con Big Time Sensuality e Venus as a Boy, che spazia dal techno pop al jazz.","Post (1995) si apre con Army of Me; Homogenic (1997) è uno dei suoi dischi più sperimentali. Seguono Vespertine (2001), Biophilia (2011) e Fossora (2022). Nel 2015 il Museum of Modern Art di New York le ha dedicato una mostra."],
+ a:[["Debut",1993],["Post",1995],["Homogenic",1997],["Vespertine",2001]],
+ l:[["Human Behaviour",1993],["Venus as a Boy",1993],["Army of Me",1995],["Jóga",1997]],
+ src:[["Britannica, Björk","https://www.britannica.com:443/biography/Bjork"],["Wikipedia (en), Björk","https://wikipedia.com/wiki/Bjork"],["Amoeba Music, Björk","https://www.amoeba.com/bj-rk/artist/142991/bio"]]},
+{id:"kylie",n:"Kylie Minogue",y:2001,yw:"Successo mondiale: 2001",f:9,g:"dance pop",pl:"Melbourne, Londra",
+ s:"La principessa del pop da ballo: Spinning Around, Can't Get You Out of My Head.",
+ d:["La cantante australiana torna ai vertici nel 2000 con Light Years, album di dance e disco che contiene Spinning Around, al primo posto in Gran Bretagna. Fever (2001), uscito per la Parlophone, è il suo album più venduto.","Il singolo Can't Get You Out of My Head (8 settembre 2001) arriva al primo posto in oltre 40 paesi e al settimo posto negli Stati Uniti, e vende oltre cinque milioni di copie. Nel 2004 vince il suo primo Grammy, per Come Into My World, e nel 2024 il premio Global Icon ai Brit Awards."],
+ a:[["Light Years",2000],["Fever",2001],["Aphrodite",2010],["Disco",2020]],
+ l:[["Spinning Around",2000],["Can't Get You Out of My Head",2001],["Love at First Sight",2002]],
+ src:[["Britannica, Kylie Minogue","https://www.britannica.com/biography/Kylie%2DMinogue"],["Billboard, Kylie Minogue","https://billboard.com/artist/kylie-minogue"],["Wikipedia (en), Fever","https://wikiwand.com/en/articles/Fever_(Kylie_Minogue_album)"]]},
+{id:"prodigy",n:"The Prodigy",y:1992,yw:"Formazione: 1990; primo album: 1992",f:9,g:"big beat e rave",pl:"Braintree",
+ s:"Rave, rock e punk: Firestarter, Breathe, The Fat of the Land.",
+ d:["Nel 1990 Liam Howlett, produttore e tastierista, forma il gruppo a Braintree, nell'Essex, insieme ai ballerini Keith Flint e Leeroy Thornhill, conosciuti nel locale rave The Barn. Il primo album, Experience, è del 1992; Music for the Jilted Generation è del 1995.","Con Firestarter e Breathe, entrambe al primo posto in Gran Bretagna nel 1996, Flint diventa il volto del gruppo. The Fat of the Land (1997) è al primo posto in 16 paesi, tra cui il Regno Unito e gli Stati Uniti, e vende circa dieci milioni di copie. Keith Flint è morto nel 2019, a 49 anni."],
+ a:[["Experience",1992],["Music for the Jilted Generation",1995],["The Fat of the Land",1997]],
+ l:[["Out of Space",1992],["Voodoo People",1994],["Firestarter",1996],["Breathe",1996]],
+ src:[["Wikipedia (en), The Prodigy","https://Wikipedia.com/wiki/The_Prodigy"],["Rolling Stone, Keith Flint","https://www.rollingstone.com/music/music-features/prodigy-firestarter-keith-flint-1997-rolling-stone-cover-802615/"],["Red Bull Music, The Fat of the Land","https://www.redbull.com/gb-en/the-conquering-and-controversy-of-the-fat-of-the-land"]]},
+{id:"chemical",n:"The Chemical Brothers",y:1995,f:9,g:"big beat e rave",pl:"Manchester",
+ s:"Il duo del big beat: Block Rockin' Beats, Setting Sun.",
+ d:["Tom Rowlands ed Ed Simons si conoscono nel 1989 all'Università di Manchester. Si chiamano prima Dust Brothers e, per un problema con l'omonimo gruppo americano, dal 1995 Chemical Brothers, dal titolo Chemical Beats. Mescolano rap, techno e rock, e con questo suono nasce il genere big beat.","Il primo album, Exit Planet Dust, è del 1995. Setting Sun, cantata da Noel Gallagher degli Oasis, e Block Rockin' Beats arrivano entrambe al primo posto in Gran Bretagna con Dig Your Own Hole (1997). Hanno avuto sei album al primo posto nel Regno Unito."],
+ a:[["Exit Planet Dust",1995],["Dig Your Own Hole",1997],["Surrender",1999]],
+ l:[["Setting Sun",1996],["Block Rockin' Beats",1997],["Hey Boy Hey Girl",1999]],
+ src:[["Britannica, The Chemical Brothers","https://www.britannica.com/topic/the-Chemical-Brothers"],["uDiscover Music, The Chemical Brothers","https://www.udiscovermusic.com/artist/the-chemical-brothers/"],["Last.fm, The Chemical Brothers","https://last.fm/music/The+Chemical+Brothers/+wiki"]]},
+{id:"robyn",n:"Robyn",y:2005,f:9,g:"pop elettronico",pl:"Stoccolma",
+ s:"Pop elettronico che fa ballare e piangere: Dancing on My Own, Call Your Girlfriend.",
+ d:["Nata a Stoccolma il 12 giugno 1979, Robin Carlsson, in arte Robyn, ha considerato Robyn (2005) il suo vero debutto: lo pubblica con la sua etichetta, Konichiwa Records, con un suono elettronico essenziale. Nel 2007 With Every Heartbeat, con Kleerup, arriva al primo posto in Gran Bretagna.","Nel 2010 pubblica la serie di album Body Talk, in tre parti. Dancing on My Own, che viene candidata al Grammy per la miglior registrazione dance, e Call Your Girlfriend raccontano la tristezza sulla pista da ballo. Honey (2018) arriva al primo posto della classifica americana di elettronica."],
+ a:[["Robyn",2005],["Body Talk",2010],["Honey",2018]],
+ l:[["With Every Heartbeat",2007],["Dancing on My Own",2010],["Call Your Girlfriend",2010],["Honey",2018]],
+ src:[["Wikipedia (en), Robyn","https://en.wikipedia.com/wiki/Robyn"],["NME, Body Talk dieci anni dopo","https://www.nme.com/features/robyn-body-talk-10-year-anniversary-charli-xcx-kleerup-2821453"],["The Ringer, Robyn","https://www.theringer.com/2018/10/25/18022526/robyn-honey-career-review-call-your-girlfriend"]]},
+{id:"davidguetta",n:"David Guetta",y:2009,f:9,g:"EDM",pl:"Parigi",
+ s:"Il DJ francese che porta la dance nel pop: When Love Takes Over, Titanium.",
+ d:["Nato a Parigi il 7 novembre 1967, comincia a fare il DJ a 17 anni, e negli anni Novanta organizza serate e dirige un locale della città. Il primo album, Just a Little More Love, è dei primi anni Duemila.","Nel 2009 When Love Takes Over, con Kelly Rowland, arriva al primo posto in Gran Bretagna e in altri paesi; nello stesso anno produce I Gotta Feeling dei Black Eyed Peas. Seguono Sexy Bitch, con Akon, e Titanium, con Sia. Billboard ha definito When Love Takes Over la migliore collaborazione dance pop di tutti i tempi; ha vinto due Grammy per i remix e per tre volte, nel 2011, 2020 e 2021, è il primo nella classifica dei DJ di DJ Mag."],
+ a:[["Just a Little More Love",2002],["Pop Life",2007],["One Love",2009],["Nothing but the Beat",2011]],
+ l:[["When Love Takes Over",2009],["Sexy Bitch",2009],["Titanium",2011],["I'm Good (Blue)",2022]],
+ src:[["Last.fm, David Guetta","https://www.last.fm/music/David+Guetta/+wiki"],["DJ Mag, David Guetta","https://djmag.com/top100djs/2011/1/David-Guetta"],["Planet Radio, David Guetta","https://planetradio.co.uk/kiss/entertainment/music/david-guetta"]]},
+{id:"avicii",n:"Avicii",y:2011,yw:"Successo: 2011; primo album: 2013",f:9,g:"EDM",pl:"Stoccolma",
+ s:"Il giovane svedese che ha portato l'EDM al grande pubblico: Levels, Wake Me Up.",
+ d:["Tim Bergling nasce a Stoccolma l'8 settembre 1989 e a 16 anni pubblica i suoi remix su internet, ottenendo un primo contratto. Con Levels (2011) diventa famoso nei club e nei festival di tutto il mondo.","Il primo album, True (2013), mescola house, soul e bluegrass. Wake Me Up, con la voce di Aloe Blacc, è tra i singoli più venduti del 2013 e arriva al primo posto in oltre venti paesi; all'inizio sorprende il pubblico, che si aspettava una canzone da discoteca. Nel 2016 smette di fare concerti per problemi di salute; è morto nel 2018, a 28 anni, e nel 2019 è uscito l'album TIM."],
+ a:[["True",2013],["Stories",2015],["TIM",2019]],
+ l:[["Levels",2011],["I Could Be the One",2012],["Wake Me Up",2013],["Hey Brother",2013]],
+ src:[["Wikipedia (en), Avicii","https://en.wikipedia.org/wiki/Avicii"],["Billboard, Avicii","https://www.billboard.com/music/avicii"],["Apple Music, Avicii","https://music.apple.com/nl/artist/avicii/298496035?l=en-GB"]]},
+{id:"calvinharris",n:"Calvin Harris",y:2007,f:9,g:"EDM",pl:"Dumfries, Londra",
+ s:"Dalla cameretta di Dumfries alle classifiche: I Created Disco, We Found Love, Summer.",
+ d:["Nato a Dumfries, in Scozia, il 17 gennaio 1984, Adam Wiles registra i primi demo da adolescente e li mette su Myspace; nel 2006 firma con la EMI. Il primo album, I Created Disco (18 giugno 2007), è ispirato alla musica degli anni Ottanta e lo canta tutto lui.","18 Months (2012), con ospiti come Rihanna, Florence Welch ed Ellie Goulding, arriva al primo posto in Gran Bretagna. We Found Love, scritta e prodotta da lui per Rihanna, gli vale il Grammy per il miglior video nel 2013. Motion (2014) contiene Summer."],
+ a:[["I Created Disco",2007],["Ready for the Weekend",2009],["18 Months",2012],["Motion",2014]],
+ l:[["Acceptable in the 80s",2007],["Feel So Close",2011],["We Found Love (con Rihanna)",2011],["Summer",2014]],
+ src:[["Wikipedia (en), Calvin Harris","https://en.wikipedia.com/wiki/Calvin_Harris"],["GRAMMY.com, Calvin Harris","https://www.grammy.com/news/10-essential-calvin-harris-songs-we-found-love-slide-stay-with-me-funk-wav-bounces/"],["Insomniac, Calvin Harris","https://www.insomniac.com/music/artists/calvin-harris/"]]},
+{id:"charli",n:"Charli XCX",y:2013,f:9,g:"pop elettronico",pl:"Londra",
+ s:"Dal pop punk a brat: Boom Clap, Vroom Vroom, Von dutch.",
+ d:["La cantante britannica comincia come autrice, con I Love It di Icona Pop e Fancy di Iggy Azalea, poi esordisce con True Romance (2013). Boom Clap, dal film Colpa delle stelle, è nel 2014 la sua prima canzone da solista nella top ten americana; Sucker (2014) ha un suono più vicino al pop punk.","Dal 2015 lavora con i produttori del collettivo PC Music e della scozzese SOPHIE, e nasce l'EP Vroom Vroom (2016). Brat (17 giugno 2024) la rende molto famosa: vince tre Grammy nel 2025, tra cui miglior album dance/elettronico, e il Brit Award come album dell'anno. La parola «brat» è la parola dell'anno 2024 del dizionario Collins."],
+ a:[["True Romance",2013],["Sucker",2014],["Charli",2019],["Brat",2024]],
+ l:[["Boom Clap",2014],["Vroom Vroom",2016],["Von dutch",2024],["Guess (con Billie Eilish)",2024]],
+ src:[["Biography.com, Charli XCX","https://www.biography.com/musicians/a60735910/charli-xcx"],["GRAMMY.com, Brat","https://grammy.com/news/charli-xcx-brat-explainer-ag-cook-finn-keane-george-daniel-roundtable"],["Hello Radio, Charli XCX","https://www.hellorayo.co.uk/cool-fm/entertainment/music/charli-xcx"]]}
+]);
+L=L.concat([
+ ["kraftwerk","depeche","influence","The Man-Machine ha tracciato il modello per il synth pop e la new wave"],
+ ["kraftwerk","janelle","influence","Il concetto di uomo-macchina è ripreso nell'universo androide di Janelle Monáe"],
+ ["chemical","oasis","collab","Noel Gallagher canta in Setting Sun (1996)"],
+ ["davidguetta","rihanna","collab","Collaborazione tra Guetta e Rihanna"],
+ ["calvinharris","rihanna","collab","We Found Love (2011)"],
+ ["calvinharris","dua","collab","One Kiss (2018)"],
+ ["charli","billie","collab","Guess (versione del 2024)"]
+]);
 L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
  ["ellington","ella","influence","Ella apriva spesso i concerti con Take the A Train, la sigla di Ellington"],
  ["parker","davis","parent","Davis debutta nel quintetto bebop di Parker"],
@@ -1407,7 +1492,7 @@ L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
  ["beatles","ptn","influence","Ringo Starr (2020) è dedicata al batterista dei Beatles"]
 ]);
 
-FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese");
+FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese","Elettronica e dance");
 N=N.concat([
 {id:"seeger",n:"Pete Seeger",y:1940,yw:"Esordio: 1940, con gli Almanac Singers",f:6,g:"folk",pl:"New York",
  s:"Il padre del folk revival: canzoni da cantare tutti insieme per i diritti, la pace e il lavoro.",
@@ -1872,8 +1957,8 @@ FAM.forEach(function(f,fi){
   });
   famLanes[fi]=Math.max(1,lanes.length);
 });
-var ORDER=[0,6,1,2,3,7,5,8,4].filter(function(i){return i<FAM.length;});
-var GROUPS=[{t:"Generi",f:[0,6,1,2,3,7]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
+var ORDER=[0,6,1,2,9,3,7,5,8,4].filter(function(i){return i<FAM.length;});
+var GROUPS=[{t:"Generi",f:[0,6,1,2,9,3,7]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
 var famX=[],x0=AX;
 ORDER.forEach(function(fi){if(GROUPS.length>1&&fi===GROUPS[1].f[0])x0+=64;famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
 var W=x0+8, H=yy(Y1)+20;
@@ -1913,7 +1998,7 @@ FAM.forEach(function(f,fi){
   ag.appendChild(el("rect",{x:famX[fi]-4,y:y0,width:famLanes[fi]*LW,height:y1-y0,rx:22,"class":"area",fill:"var(--c"+fi+")"}));
 });
 svg.appendChild(ag);
-var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia"],FT=[];
+var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia","Elettronica"],FT=[];
 FAM.forEach(function(f,fi){var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
   var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26;
   var tx=(SHORTF[fi]||f).toUpperCase(),cxx=famX[fi]-4+famLanes[fi]*LW/2,ln=[tx];
@@ -1969,7 +2054,7 @@ N.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(n){
 });
 svg.appendChild(ng);
 var MACRO={"jazz":"jazz","jazz e swing":"jazz","bebop":"jazz","blues del Delta":"blues","blues elettrico":"blues",
- "soul":"soul","soul e funk":"soul","rhythm and blues":"soul","soul e jazz":"soul","soul e pop":"soul","neo soul":"soul","heavy metal":"hard rock e metal","pop rock":"pop rock","pop punk":"pop punk","R&B e funk":"soul","funk e pop":"soul","jazz e soul":"soul",
+ "soul":"soul","soul e funk":"soul","rhythm and blues":"soul","soul e jazz":"soul","soul e pop":"soul","neo soul":"soul","synth pop":"synth pop","art pop e elettronica":"pop elettronico","pop elettronico":"pop elettronico","dance pop":"pop elettronico","big beat e rave":"big beat","EDM":"EDM e house","heavy metal":"hard rock e metal","pop rock":"pop rock","pop punk":"pop punk","R&B e funk":"soul","funk e pop":"soul","jazz e soul":"soul",
  "rock and roll":"rock and roll","surf e pop rock":"anni Sessanta","beat e rock":"anni Sessanta","rock e blues":"anni Sessanta",
  "psichedelia e progressive":"psichedelia e glam","glam e art rock":"psichedelia e glam","hard rock":"hard rock e metal","thrash metal":"hard rock e metal",
  "punk":"punk e new wave","new wave e pop rock":"punk e new wave","grunge":"alternative","rock alternativo":"alternative",
