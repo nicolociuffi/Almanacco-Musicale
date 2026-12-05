@@ -149,6 +149,7 @@ svg.far .ftit{opacity:1}
 svg.far .colh{opacity:0}
 .glab{font-family:var(--display);font-weight:800;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .2s;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 svg.far .glab{opacity:.95}
+svg.vfar .glab{opacity:0}
 svg.far .node rect.b{fill:var(--nc);fill-opacity:.5;stroke-opacity:.7}
 svg.far .node rect.s{opacity:0}
 svg.far .node text{opacity:0}
@@ -202,7 +203,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
 
 <header>
   <h1>Mappa della popular music</h1>
-  <p class="lede">Un secolo di musica, dal blues del Delta e dal jazz di New Orleans al K-pop e all'afrobeats, con il folk, la canzone francese e italiana, le musiche del Maghreb, della Romania e dell'Albania e la musica per il cinema. Il tempo scorre dall'alto in basso; ogni colonna è una famiglia di generi. Scegli un artista per leggerne la scheda, i dischi, gli ascolti e i legami con gli altri. Il testo ha due livelli, breve e completo, e i termini tecnici sottolineati si aprono con un tocco. I percorsi tematici attraversano la mappa da un genere all'altro, un ascolto alla volta.</p>
+  <p class="lede">Un secolo di musica in una sola mappa. Il tempo scorre dall'alto in basso e ogni colonna è una famiglia di generi. Tocca un artista per aprire la scheda con dischi, ascolti e legami; ingrandisci per leggere i nomi.</p>
   <div class="bar">
     <div class="search">
       <label for="q">Cerca un artista, un genere, una canzone o un disco</label>
@@ -1598,8 +1599,11 @@ svg.appendChild(ag);
 var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia"],FT=[];
 FAM.forEach(function(f,fi){var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
   var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26;
-  var t=el("text",{x:famX[fi]-4+famLanes[fi]*LW/2,y:y0-10,"text-anchor":"middle","class":"ftit",fill:"var(--c"+fi+")"},(SHORTF[fi]||f).toUpperCase());
-  t._w=famLanes[fi]*LW-10;t._len=(SHORTF[fi]||f).length;ag.appendChild(t);FT.push(t);});
+  var tx=(SHORTF[fi]||f).toUpperCase(),cxx=famX[fi]-4+famLanes[fi]*LW/2,ln=[tx];
+  if(tx.length>11){var cm=tx.indexOf(", ");ln=cm>0?[tx.slice(0,cm),tx.slice(cm+2)]:[tx];}
+  var t=el("text",{x:cxx,y:y0-10,"text-anchor":"middle","class":"ftit",fill:"var(--c"+fi+")"});
+  ln.forEach(function(l,i){var ts=el("tspan",{x:cxx,dy:i?"1.05em":"0"},l);t.appendChild(ts);});
+  t._lines=ln.length;t._y0=y0-10;t._w=famLanes[fi]*LW-10;t._len=Math.max.apply(null,ln.map(function(l){return l.length;}));ag.appendChild(t);FT.push(t);});
 
 // collegamenti
 var ports={};
@@ -1687,8 +1691,10 @@ function counterScale(){
   COLH.forEach(function(t){t.style.fontSize=Math.max(12,Math.min(13*inv,40))+"px";t.setAttribute("y",Math.max(28,Math.min(20*inv,48)));});
   YL.forEach(function(t){t.style.fontSize=Math.max(11,Math.min(12*inv,30))+"px";});
   placeLabels(inv);
-  FT.forEach(function(t){t.setAttribute("font-size",Math.min(22*inv,t._w/(t._len*0.7),110));});
-  svg.classList.toggle("far",S<0.6);
+  var fbase=Math.min.apply(null,FT.map(function(t){return t._w/(t._len*0.7);}));
+  FT.forEach(function(t){var fs=Math.min(20*inv,Math.max(fbase,13*inv>t._w/(t._len*0.7)?fbase:Math.min(t._w/(t._len*0.7),16*inv)),110);
+    t.setAttribute("font-size",fs);t.setAttribute("y",t._y0-(t._lines-1)*fs*1.05);});
+  svg.classList.toggle("far",S<0.6);svg.classList.toggle("vfar",S<0.5);
 }
 function fit(){var max=NW-20;N.forEach(function(n){[n.tx,n.ty].forEach(function(t){try{t.removeAttribute("textLength");
   if(t.getComputedTextLength()>max){t.setAttribute("textLength",max);t.setAttribute("lengthAdjust","spacingAndGlyphs");}}catch(e){}});});}
@@ -1770,7 +1776,7 @@ function zoomTo(s,px,py){
   if(px==null){px=box.clientWidth/2;py=box.clientHeight/2;}
   var mx=(box.scrollLeft+px)/S,my=(box.scrollTop+py)/S;
   S=s;atFit=Math.abs(s-f)<0.002;
-  if(!MOBILE())box.style.height=(atFit?Math.max(460,Math.min(innerHeight-32,H*S+4)):innerHeight-32)+"px";
+  if(!MOBILE())box.style.height=(atFit?Math.max(340,Math.min(innerHeight-32,H*S+4)):innerHeight-32)+"px";
   svg.style.width=(W*S)+"px";svg.style.height=(H*S)+"px";
   box.scrollLeft=mx*S-px;box.scrollTop=my*S-py;
   document.getElementById("zpct").textContent=Math.round(S*100)+"%";
