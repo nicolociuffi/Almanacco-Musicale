@@ -14,7 +14,7 @@
 :root{
   --bg:#f2f1ee; --surface:#ffffff; --ink:#1b1a19; --muted:#69655f; --line:#dbd7d0;
   --accent:#c2410c;
-  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a; --c9:#c2441a; --c10:#8e2433;
+  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a; --c9:#c2441a; --c10:#8e2433; --c11:#b3541e; --c12:#4b7f3a; --c13:#b8312f; --c14:#5c6bc0; --c15:#a87a00;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -22,14 +22,14 @@
   :root:not([data-theme="light"]){
     --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
     --accent:#ff8a4c;
-    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b;
+    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b; --c11:#f0905a; --c12:#9fd37f; --c13:#f58a85; --c14:#9aa8f5; --c15:#f0c64a;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
   --accent:#ff8a4c;
-  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b;
+  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b; --c11:#f0905a; --c12:#9fd37f; --c13:#f58a85; --c14:#9aa8f5; --c15:#f0c64a;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -206,7 +206,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
 
 <header>
   <h1>Mappa della popular music</h1>
-  <p class="lede">Un secolo di musica in una sola mappa. Il tempo scorre dall'alto in basso; a sinistra le colonne dei generi, a destra le tradizioni nazionali. Tocca un artista per aprire la scheda con dischi, ascolti e legami; ingrandisci per leggere i nomi.</p>
+  <p class="lede">Un secolo di musica in una sola mappa. Il tempo scorre dall'alto in basso; a sinistra le colonne dei generi, a destra le tradizioni nazionali e le musiche dal mondo, divise per area. Tocca un artista per aprire la scheda con dischi, ascolti e legami; ingrandisci per leggere i nomi.</p>
   <div class="bar">
     <div class="search">
       <label for="q">Cerca un artista, un genere, una canzone o un disco</label>
@@ -246,7 +246,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
 <script>
 (function(){
 "use strict";
-var FAM=["Jazz, blues e soul","Rock","Pop e disco","Rap e hip hop","Musiche dal mondo","Musica italiana"];
+var FAM=["Jazz, blues e soul","Rock","Pop e disco","Rap e hip hop","America Latina e Caraibi","Musica italiana"];
 var WS="https://it.wikipedia.org/w/index.php?search=";
 var WI="https://it.wikipedia.org/wiki/", WE="https://en.wikipedia.org/wiki/";
 // id, n nome, y anno d'esordio, f famiglia, g genere, pl luoghi, d descrizione, s testo breve,
@@ -529,7 +529,7 @@ var N=[
  l:[["Swimming Pools (Drank)",2012],["Alright",2015],["Mortal Man",2015],["HUMBLE.",2017],["Not Like Us",2024]],
  src:[["Wikipedia (en), Mortal Man",WE+"Mortal_Man"],["Wikipedia (it), To Pimp a Butterfly",WI+"To_Pimp_a_Butterfly"]]},
 
-{id:"makeba",n:"Miriam Makeba",y:1953,f:4,g:"musica sudafricana",pl:"Johannesburg, New York, Conakry",
+{id:"makeba",n:"Miriam Makeba",y:1953,f:11,g:"musica sudafricana",pl:"Johannesburg, New York, Conakry",
  s:"Mama Africa: la voce del Sudafrica nel mondo e della lotta contro l'apartheid.",
  d:["Nata a Johannesburg, inizia a cantare negli anni Cinquanta con i Manhattan Brothers, poi con il suo gruppo femminile, le Skylarks, unendo jazz e canto tradizionale sudafricano. Una parte nel film contro l'apartheid Come Back, Africa (1959) la porta in Europa e negli Stati Uniti.",
     "Dopo il suo primo tour americano il governo sudafricano le impedisce di tornare: vive trent'anni in esilio, denunciando l'apartheid. Pata Pata (1967) è un successo mondiale. È chiamata Mama Africa; torna in Sudafrica nel 1990 e muore nel 2008 in Italia, a Castel Volturno, dopo un concerto."],
@@ -543,42 +543,42 @@ var N=[
  a:[["Catch a Fire",1973],["Exodus",1977],["Uprising",1980]],
  l:[["Get Up, Stand Up",1973],["No Woman, No Cry",1974],["Exodus",1977],["Jamming",1977],["Redemption Song",1980]],
  src:[["Wikipedia (en), Judge Not",WE+"Judge_Not_(song)"],["Wikipedia (it), Reggae",WI+"Reggae"],["Wikipedia (it), Punky Reggae Party",WI+"Punky_Reggae_Party"],["Wikipedia (it)",WS+"Bob Marley"]]},
-{id:"fela",n:"Fela Kuti",y:1970,f:4,g:"afrobeat",pl:"Lagos",
+{id:"fela",n:"Fela Kuti",y:1970,f:11,g:"afrobeat",pl:"Lagos",
  s:"L'inventore dell'afrobeat: jazz, funk e ritmi yoruba contro la dittatura militare in Nigeria.",
  d:["Nigeriano, studia musica a Londra e torna in patria con il jazz nella testa. Nel 1970, a Lagos, con il batterista Tony Allen e la band Africa 70 dà forma all'afrobeat: lunghissimi brani che uniscono i ritmi yoruba, l'highlife, il jazz e il funk americano, con fiati, chitarre e poliritmi.",
     "Le sue canzoni, cantate in inglese pidgin, attaccano il governo militare. Zombie (1976) paragona i soldati a morti viventi che obbediscono agli ordini: l'anno dopo l'esercito assalta e distrugge la sua comunità, la Kalakuta Republic, e sua madre muore per le conseguenze dell'aggressione."],
  a:[["Expensive Shit",1975],["Zombie",1976]],
  l:[["Lady",1972],["Water No Get Enemy",1975],["Expensive Shit",1975],["Zombie",1976],["Sorrow Tears and Blood",1977]],
  src:[["Wikipedia (it), Fela Kuti",WI+"Fela_Kuti"],["Wikipedia (en), Zombie",WE+"Zombie_(Fela_Kuti_song)"]]},
-{id:"dam",n:"DAM",y:1999,f:4,g:"hip hop palestinese",pl:"Lod (Lidda)",
+{id:"dam",n:"DAM",y:1999,f:12,g:"hip hop palestinese",pl:"Lod (Lidda)",
  s:"Il primo gruppo hip hop palestinese: rap in arabo da Lod sulla vita dei palestinesi in Israele.",
  d:["I fratelli Tamer e Suhell Nafar e l'amico Mahmoud Jreri fondano il gruppo nel 1999 a Lod, città mista arabo-ebraica in Israele. Sono palestinesi con cittadinanza israeliana e sono considerati il primo e più noto gruppo hip hop palestinese. Il nome gioca su più lingue: in arabo «durare», in ebraico «sangue», e anche l'acronimo di Da Arabian MCs.",
     "Rappano soprattutto in arabo, e a volte in ebraico e inglese, su basi che uniscono hip hop e melodie arabe. Parlano di discriminazione e del conflitto israelo-palestinese, ma anche dei problemi interni alla loro comunità, come la violenza e lo spaccio. Dal 2015 ne fa parte la cantante Maysa Daw. La loro storia è raccontata nel documentario Slingshot Hip Hop (2008)."],
  a:[["Dedication",2006],["Dabke on the Moon",2012]],
  l:[["Min Irhabi (Chi è il terrorista?)",2001],["If I Could Go Back in Time",2012]],
  src:[["Wikipedia (it), DAM",WI+"DAM_(gruppo_musicale)"],["Wikipedia (en), DAM",WE+"DAM_(band)"],["Wikipedia (en), Israeli hip-hop",WE+"Israeli_hip_hop"]]},
-{id:"joubran",n:"Le Trio Joubran",y:2004,f:4,g:"musica araba",pl:"Nazareth, Ramallah, Parigi",
+{id:"joubran",n:"Le Trio Joubran",y:2004,f:12,g:"musica araba",pl:"Nazareth, Ramallah, Parigi",
  s:"Tre fratelli di Nazareth e tre oud: la musica palestinese tra tradizione e improvvisazione.",
  d:["Samir, Wissam e Adnan Joubran sono tre fratelli di Nazareth, figli di un costruttore di oud, il liuto arabo, e suonano lo stesso strumento. Dopo un primo disco in duo, nel 2004 formano il trio: tre oud che dialogano tra melodie tradizionali palestinesi, improvvisazione e influenze jazz.",
     "Wissam si è diplomato nella scuola di liuteria di Cremona. Vivono tra Nazareth, Ramallah e Parigi e hanno spesso suonato sulle poesie di Mahmoud Darwish, il poeta nazionale palestinese."],
  a:[["Randana",2005],["Majâz",2007],["AsFâr",2011]],
  l:[["Randana",2005],["Majâz",2007],["AsFâr",2011]],
  src:[["Wikipedia (en), Le Trio Joubran",WE+"Le_Trio_Joubran"],["Wikipedia (it), Wissam Joubran",WI+"Wissam_Joubran"]]},
-{id:"burna",n:"Burna Boy",y:2012,f:4,g:"afrobeats",pl:"Port Harcourt, Lagos",
+{id:"burna",n:"Burna Boy",y:2012,f:11,g:"afrobeats",pl:"Port Harcourt, Lagos",
  s:"L'erede di Fela nel mondo di oggi: afrobeats, reggae e hip hop dalla Nigeria agli stadi.",
  d:["Nato a Port Harcourt nel 1991, cresce con la musica di Fela Kuti in casa: suo nonno Benson Idonije è stato il primo manager di Fela. Si afferma nel 2012 con Like to Party e fonde afrobeats, reggae, dancehall e hip hop, cantando in inglese, pidgin e yoruba.",
     "Non ama l'etichetta di afrobeats e preferisce chiamare la sua musica «Afro-fusion». African Giant (2019), con una collana di Fela in copertina, lo rende una star internazionale; Twice as Tall (2020) vince il Grammy come miglior album di musica dal mondo."],
  a:[["African Giant",2019],["Twice as Tall",2020],["Love, Damini",2022]],
  l:[["Like to Party",2012],["Ye",2018],["On the Low",2018],["Anybody",2019],["Last Last",2022]],
  src:[["Wikipedia (en), Burna Boy",WE+"Burna_Boy"],["Wikipedia (en), Benson Idonije",WE+"Benson_Idonije"],["Wikipedia (en), African Giant",WE+"African_Giant"]]},
-{id:"badbunny",n:"Bad Bunny",y:2016,f:4,g:"trap latina e reggaeton",pl:"Porto Rico",
+{id:"badbunny",n:"Bad Bunny",y:2016,f:3,g:"trap latina e reggaeton",pl:"Porto Rico",
  s:"Il re della trap latina: lo spagnolo arriva in cima alle classifiche americane.",
  d:["Benito Martínez, portoricano, carica le sue canzoni su SoundCloud. Il primo singolo, Soy Peor (2016), ne fa il pioniere della trap latina; poi si allarga al reggaeton, al pop, al rock.",
     "El último tour del mundo (2020) è il primo album interamente in spagnolo a salire al primo posto della classifica americana; Un verano sin ti (2022) è il primo in spagnolo candidato al Grammy come album dell'anno. Canta l'orgoglio e i problemi di Porto Rico, come i blackout dell'isola in El Apagón."],
  a:[["X 100pre",2018],["El último tour del mundo",2020],["Un verano sin ti",2022]],
  l:[["Soy Peor",2016],["Mía",2018],["Dákiti",2020],["La noche de anoche",2020],["Tití me preguntó",2022]],
  src:[["Wikipedia (it), Bad Bunny",WI+"Bad_Bunny"],["Wikipedia (en), Soy Peor",WE+"Soy_Peor"]]},
-{id:"rosalia",n:"Rosalía",y:2017,f:4,g:"flamenco e pop latino",pl:"Barcellona",
+{id:"rosalia",n:"Rosalía",y:2017,f:2,g:"flamenco e pop latino",pl:"Barcellona",
  s:"Il flamenco incontra l'elettronica e il pop: la voce più originale della Spagna di oggi.",
  d:["Catalana, studia flamenco alla Scuola superiore di musica di Barcellona ed esordisce nel 2017 con Los ángeles, flamenco essenziale con la chitarra di Raül Refree. Il secondo album, El mal querer (2018), nato come suo progetto di laurea, unisce flamenco, R&B ed elettronica e racconta una relazione tossica ispirata a un romanzo occitano del Duecento.",
     "Con Motomami (2022) arriva al reggaeton e alla sperimentazione. Collabora con Bad Bunny, The Weeknd e Travis Scott e ha vinto numerosi Latin Grammy."],
@@ -2087,61 +2087,61 @@ N=N.concat([
  a:[["Pies descalzos",1995],["Oral Fixation, Vol. 2",2005],["Sale el Sol",2010]],
  l:[["Hips Don't Lie",2006],["Waka Waka",2010],["Whenever, Wherever",2001]],
  src:[["Britannica, Shakira","https://www.britannica.com/biography/Shakira"],["Britannica Kids, Shakira","https://kids.britannica.com/students/article/Shakira/624414"],["Biography.com, Shakira","https://www.biography.com/musicians/shakira"],["Rolling Stone, Shakira","https://www.rollingstone.com/t/shakira/"]]},
-{id:"gipsy",n:"Gipsy Kings",y:1987,f:4,g:"flamenco e pop latino",pl:"Arles (Francia)",
+{id:"gipsy",n:"Gipsy Kings",y:1987,f:15,g:"flamenco e pop latino",pl:"Arles (Francia)",
  s:"La rumba flamenca di Arles: Bamboleo e Volare.",
  d:["Fondati ad Arles, in Francia, nel 1979 come Los Reyes, sono due famiglie di origine gitana: i Reyes, figli del cantaor José Reyes, e i Baliardo, figli di Manitas de Plata. Suonano rumba flamenca, una musica pop di derivazione flamenca, e cantano in caló, la lingua dei gitani spagnoli.","Nel 1987 due singoli su un'etichetta indipendente, Djobi Djoba e Bamboleo, sono successi in Francia; poi firmano per Sony e l'album Gipsy Kings (1987) li porta nel mondo. Nel secondo disco, Mosaïque (1989), c'è Volare, versione in rumba di Nel blu dipinto di blu di Modugno."],
  a:[["Gipsy Kings",1987],["Mosaïque",1989]],
  l:[["Bamboleo",1987],["Djobi Djoba",1987],["Volare",1989]],
  src:[["Wikipedia (en), Gipsy Kings","https://en.wikipedia.org/wiki/Gipsy_Kings"],["Qobuz, Gipsy Kings","https://www.qobuz.com/be-nl/interpreter/gipsy-kings/82308"],["All About Jazz, Gipsy Kings","https://www.allaboutjazz.com/musicians/gipsy-kings-ft-nicolas-reyes"],["Encyclopedia.com, Gipsy Kings","https://encyclopedia.com/education/news-wires-white-papers-and-books/gipsy-kings-0"]]},
-{id:"youssou",n:"Youssou N'Dour",y:1994,f:4,g:"mbalax",pl:"Dakar (Senegal)",
+{id:"youssou",n:"Youssou N'Dour",y:1994,f:11,g:"mbalax",pl:"Dakar (Senegal)",
  s:"La voce del Senegal: il mbalax e 7 Seconds.",
  d:["Nato a Dakar il 1° ottobre 1959, a 15 anni entra in una band e guida poi la Étoile de Dakar. Collabora con Peter Gabriel (In Your Eyes, 1986), Paul Simon, Sting e Neneh Cherry. Suona il mbalax.","Il duetto con Neneh Cherry, 7 Seconds, dall'album The Guide (Wommat) del 1994, è il suo più grande successo internazionale. Nel 2004 vince un Grammy con Egypt e nel 2012 è ministro del Turismo del Senegal."],
  a:[["The Guide (Wommat)",1994],["Egypt",2004]],
  l:[["7 Seconds",1994]],
  src:[["Wikipedia (en), Youssou N'Dour","https://www.wikipedia.org/wiki/Youssou_Ndour"],["Praemium Imperiale, N'Dour","https://praemiumimperiale.org/en/laureate-en/laureates-en/ndour-en"],["Apple Music, N'Dour","https://music.apple.com/us/artist/153580"],["Qobuz, N'Dour","https://www.qobuz.com/us-en/interpreter/youssou-n-dour/24101?page=1"]]},
-{id:"kidjo",n:"Angélique Kidjo",y:1988,f:4,g:"afropop",pl:"Ouidah (Benin)",
+{id:"kidjo",n:"Angélique Kidjo",y:1988,f:11,g:"afropop",pl:"Ouidah (Benin)",
  s:"Dal Benin al mondo, tra jazz, funk e musica africana.",
  d:["Nata a Ouidah, nell'attuale Benin, il 14 luglio 1960, a sei anni canta nella compagnia teatrale della madre e da adolescente con i fratelli in una band rock e rhythm and blues. A circa vent'anni è cantante professionista. Cresce ascoltando la musica tradizionale beninese e Miriam Makeba, James Brown e Jimi Hendrix.","Incide il primo album, Pretty, nel 1988. Si trasferisce a Parigi e mescola jazz, hip hop, zouk, rumba congolese, samba, salsa, funk e gospel. Ha vinto un Grammy nel 2007."],
  a:[["Pretty",1988]],
  l:[],
  src:[["Britannica, Angélique Kidjo","https://www.britannica.com/biography/Angelique-Kidjo"],["Songkick, Angélique Kidjo","https://songkick.com/concerts/43327784-angelique-kidjo-at-elbphilharmonie"]]},
-{id:"shankar",n:"Ravi Shankar",y:1966,f:4,g:"musica indiana",pl:"India",
+{id:"shankar",n:"Ravi Shankar",y:1966,f:13,g:"musica indiana",pl:"India",
  s:"Il maestro del sitar che ha portato la musica indiana in Occidente.",
  d:["Suonatore di sitar, dal 1956 va in tour in Europa e in America e diffonde la musica classica indiana con Yehudi Menuhin e con George Harrison dei Beatles. Harrison usa il sitar in Norwegian Wood (1965), lo incontra a Londra nel 1966 e va in India a studiare con lui; lo chiama «il padrino della world music».","Suona a Monterey (1967) e a Woodstock (1969). Nel 1971 con Harrison organizza il Concert for Bangladesh a New York, il primo grande concerto benefico del rock: l'album vince il Grammy come album dell'anno. Ha scritto la colonna sonora di Gandhi (1982), candidata all'Oscar."],
  a:[["West Meets East",1966],["The Concert for Bangladesh",1971]],
  l:[],
  src:[["Britannica Kids, Ravi Shankar","https://kids.britannica.com/students/article/Ravi-Shankar/313492"],["Google Arts & Culture, Shankar @100","https://artsandculture.google.com/story/WAWRytZAJxkRJg"],["VOA, Shankar","https://www.voanews.com/content/remembering-Indian-sitar-player-ravi-shankar/1563711.html"],["Wikipedia, Grammy indiani","https://wikipedia.com/wiki/List_of_Indian_Grammy_Award_winners_and_nominees"]]},
-{id:"rahman",n:"A. R. Rahman",y:1992,f:4,g:"musica indiana",pl:"Chennai (India)",
+{id:"rahman",n:"A. R. Rahman",y:1992,f:13,g:"musica indiana",pl:"Chennai (India)",
  s:"Il «Mozart di Madras»: Roja e Slumdog Millionaire.",
  d:["Nato a Madras (oggi Chennai) il 6 gennaio 1966, comincia con le musiche per la pubblicità. Nel 1992 il regista Mani Ratnam gli affida Roja: il suo primo grande successo, che gli vale il National Film Award. Ha cambiato la musica da film indiana con un suono che unisce tradizione, pop, rock e reggae, ed è detto «Mozart di Madras».","Con Slumdog Millionaire (2008) vince due Oscar (colonna sonora e Jai Ho) nel 2009, oltre a due Grammy, a un Golden Globe e a un BAFTA. Lagaan (2001) è il primo film di Bollywood candidato all'Oscar."],
  a:[],
  l:[["Jai Ho",2008]],
  src:[["Britannica, A.R. Rahman","https://www.britannica.com/biography/A-R-Rahman"],["Apple Music Classical, A.R. Rahman","https://classical.music.apple.com/bz/artist/3249567"],["GKToday, A. R. Rahman","https://www.gktoday.in/a-r-rahman"],["Outlook India, A. R. Rahman","https://www.outlookindia.com/entertainment-spotlight/profiles/a-r-rahman"]]},
-{id:"psy",n:"PSY",y:2012,f:4,g:"K-pop",pl:"Corea del Sud",
+{id:"psy",n:"PSY",y:2012,f:2,g:"K-pop",pl:"Corea del Sud",
  s:"Gangnam Style: il primo video a un miliardo di visualizzazioni.",
  d:["Rapper e cantante sudcoreano (vero nome Park Jae-sang), pubblica Gangnam Style il 15 luglio 2012: una satira dei «poseur» del lussuoso quartiere di Seoul, con il ballo del «cavallo invisibile».","Il 21 dicembre 2012 è il primo video a superare il miliardo di visualizzazioni su YouTube, 159 giorni dopo il caricamento. PSY è il primo artista coreano al primo posto della classifica di iTunes negli Stati Uniti e ottiene il primo numero uno nel Regno Unito per un coreano."],
  a:[["Psy 6 (Six Rules), Part 1",2012]],
  l:[["Gangnam Style",2012]],
  src:[["History.com, Gangnam Style","https://www.history.com/this-day-in-history/December-21/gangnam-style-first-youtube-video-to-hit-one-billion-views"],["Guinness World Records, PSY","https://www.guinnessworldrecords.com/world-records/107048-first-video-to-receive-one-billion-views"],["YouTube Blog, Gangnam Style","https://blog.youtube/news-and-events/ytvev/"],["NME, PSY","https://www.nme.com/news/music/psy-13-1252369"]]},
-{id:"umm",n:"Umm Kulthum",y:1934,f:4,g:"canto arabo",pl:"Egitto",
+{id:"umm",n:"Umm Kulthum",y:1934,f:12,g:"canto arabo",pl:"Egitto",
  s:"La voce dell'Egitto: i concerti del giovedì alla radio.",
  d:["Cantante, compositrice e attrice egiziana, nata nel delta del Nilo (la data oscilla tra il 1898 e il 1904) e morta il 3 febbraio 1975. Nel 1934 canta all'inaugurazione di Radio Cairo; da allora, per quasi quarant'anni, tiene un concerto il primo giovedì di ogni mese, trasmesso in diretta.","Dagli anni Trenta è la più celebre cantante del mondo arabo. Dalla fine degli anni Venti fino all'ultimo concerto, nel 1973, incide più di 300 canzoni. Un intellettuale egiziano dice: «guardiamo lei e vediamo 50 anni di storia dell'Egitto»."],
  a:[],
  l:[],
  src:[["Wikipedia (en), Umm Kulthum","https://en.Wikipedia.com/wiki/Umm_Kulthum"],["Harvard Magazine, Umm Kulthum","https://www.harvardmagazine.com/1997/07/umm-kulthum-ibrahim"],["Aramco World, Umm Kulthum","https://www.aramcoworld.com/articles/2025/online-only/cairo-hums-her-name-the-eternal-voice-of-umm-kulthum"],["NPR, Umm Kulthum","https://www.npr.org/transcripts/124612595"]]},
-{id:"fairuz",n:"Fairuz",y:1957,f:4,g:"canto arabo",pl:"Libano",
+{id:"fairuz",n:"Fairuz",y:1957,f:12,g:"canto arabo",pl:"Libano",
  s:"La voce del Libano, con i fratelli Rahbani.",
  d:["Nata Nouhad Haddad il 21 novembre 1934, canta nel coro della radio libanese e ottiene il nome d'arte Fairuz, «turchese», da Halim el-Roumi. Conosce i fratelli Assi e Mansour Rahbani, con cui forma un sodalizio musicale: Assi la sposa nel 1954.","Il primo grande concerto è al Festival di Baalbek nel 1957. Con la canzone Li Beirut (1984) diventa il simbolo di Beirut e del paese durante la guerra. Per Aramco World è la sola vera rivale musicale di Umm Kulthum."],
  a:[],
  l:[["Li Beirut",1984]],
  src:[["Wikipedia (en), Fairuz","https://www.Wikipedia.com/wiki/Fairuz"],["American University of Beirut, Fairuz","https://aub.edu.lb/doctorates/recipients/Pages/fairuz-profile.aspx"],["Arab News, Fayrouz","https://www.arabnews.pk/node/2217661"],["Middle East Eye, dive arabe","https://www.middleeasteye.net/discover/middle-east-divas-music-cinema-stars"]]},
-{id:"fonsi",n:"Luis Fonsi",y:2017,f:4,g:"pop latino",pl:"San Juan (Porto Rico)",
+{id:"fonsi",n:"Luis Fonsi",y:2017,f:2,g:"pop latino",pl:"San Juan (Porto Rico)",
  s:"Despacito, con Daddy Yankee: il record della Hot 100.",
  d:["Nato a San Juan, Porto Rico, il 15 aprile 1978, a dieci anni si trasferisce a Orlando; studia canto alla Florida State University e il primo album esce nel 1998. Il successo mondiale arriva nel 2017 con Despacito, con Daddy Yankee (uscito il 13 gennaio 2017).","Despacito, nella versione con Justin Bieber, resta al primo posto della Billboard Hot 100 per 16 settimane, pari al record di One Sweet Day di Mariah Carey e dei Boyz II Men. Vince quattro Latin Grammy, tra cui canzone e disco dell'anno."],
  a:[["Vida",2019]],
  l:[["Despacito",2017]],
  src:[["Biography.com, Luis Fonsi","https://www.biography.com/musicians/luis-fonsi"],["Wikipedia, Despacito","https://www.wikipedia.org/wiki/Despacito"],["Wikiwand, Luis Fonsi","https://www.wikiwand.com/en/articles/Luis_Fonsi"],["Grammy.com, Luis Fonsi","https://www.grammy.com/artists/luis-fonsi/"]]},
-{id:"amalia",n:"Amália Rodrigues",y:1938,f:4,g:"fado",pl:"Lisbona (Portogallo)",
+{id:"amalia",n:"Amália Rodrigues",y:1938,f:15,g:"fado",pl:"Lisbona (Portogallo)",
  s:"La regina del fado.",
  d:["Nata a Lisbona il 23 luglio 1920 (anche se diceva che fosse il 1° luglio), nel 1938 si presenta alla gara della Primavera dove si assegna il titolo di Regina del fado. A inizio anni Quaranta è già famosa in Portogallo; recita nel film Fado (1947).","Dal 1962 lavora con il compositore Alain Oulman, che scrive le melodie per un nuovo modo di fare fado. Vestita di nero e in piedi davanti ai musicisti, fissa le regole di scena dei fadisti. È l'artista portoghese più venduta di sempre; muore il 6 ottobre 1999."],
  a:[["Amália Rodrigues",1962]],
@@ -2204,7 +2204,7 @@ L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
  ["beatles","ptn","influence","Ringo Starr (2020) è dedicata al batterista dei Beatles"]
 ]);
 
-FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese","Elettronica e dance","Musical");
+FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese","Elettronica e dance","Musical","Africa subsahariana","Mondo arabo e Maghreb","Asia","Europa orientale e Balcani","Iberia");
 N=N.concat([
 {id:"seeger",n:"Pete Seeger",y:1940,yw:"Esordio: 1940, con gli Almanac Singers",f:6,g:"folk",pl:"New York",
  s:"Il padre del folk revival: canzoni da cantare tutti insieme per i diritti, la pace e il lavoro.",
@@ -2469,21 +2469,21 @@ N=N.concat([
  src:[["Wikipedia (it), Joe Hisaishi",WI+"Joe_Hisaishi"],["Wikipedia (it), La città incantata",WI+"La_citt%C3%A0_incantata"],["Wikipedia (it), Studio Ghibli",WI+"Studio_Ghibli"]]},
 
 // ---- Musiche dal mondo: Marocco e Maghreb ----
-{id:"ghiwane",n:"Nass El Ghiwane",y:1971,f:4,g:"ghiwani",pl:"Casablanca",
+{id:"ghiwane",n:"Nass El Ghiwane",y:1971,f:12,g:"ghiwani",pl:"Casablanca",
  s:"I «Rolling Stones dell'Africa»: dal quartiere Hay Mohammadi di Casablanca, la musica gnawa diventa canzone moderna.",
  d:["Il gruppo nasce nel 1971 a Casablanca, nel quartiere popolare di Hay Mohammadi. La loro musica si ispira alla tradizione gnawa e alla musica popolare marocchina, e dal loro nome prende il nome un nuovo stile, il ghiwani.",
     "Con testi che parlano della vita della gente comune diventano uno dei gruppi più amati del Marocco. Il regista Martin Scorsese li ha chiamati «i Rolling Stones dell'Africa» e ha usato un loro brano nel film L'ultima tentazione di Cristo; il documentario Transes, su di loro, è stato presentato a Cannes nel 2007."],
  a:[["Transes (documentario)",""]],
  l:[["Ya Sah (nella colonna sonora de L'ultima tentazione di Cristo)",""]],
  src:[["Wikipedia (it), Nass El Ghiwane",WI+"Nass_El_Ghiwane"],["Wikipédia (fr), Nass El Ghiwane","https://fr.wikipedia.org/wiki/Nass_El_Ghiwane"]]},
-{id:"guinia",n:"Mahmoud Guinia",y:1994,yw:"Disco internazionale: 1994",f:4,g:"gnawa",pl:"Essaouira",
+{id:"guinia",n:"Mahmoud Guinia",y:1994,yw:"Disco internazionale: 1994",f:12,g:"gnawa",pl:"Essaouira",
  s:"Il maestro del guembri: la musica gnawa del Marocco incontra il jazz di Pharoah Sanders.",
  d:["Nato a Essaouira nel 1951, è un maâlem, cioè un maestro, e suona il guembri, un liuto a tre corde dal suono basso e profondo. La musica gnawa unisce il sufismo islamico a tradizioni africane più antiche e accompagna riti di guarigione; dal 2019 è patrimonio immateriale dell'UNESCO.",
     "Nel 1994 incide The Trance of Seven Colors, prodotto da Bill Laswell, con il sassofonista americano Pharoah Sanders, che aveva suonato nei gruppi di John Coltrane: un incontro tra gnawa e jazz. Muore nel 2015."],
  a:[["The Trance of Seven Colors (con Pharoah Sanders)",1994]],
  l:[["The Trance of Seven Colors (con Pharoah Sanders)",1994]],
  src:[["Wikipedia (en), Mahmoud Guinia",WE+"Mahmoud_Guinia"],["Wikipedia (en), The Trance of Seven Colors",WE+"The_Trance_of_Seven_Colors"],["Wikipedia (en), Gnawa",WE+"Gnaoua"]]},
-{id:"khaled",n:"Khaled",y:1976,f:4,g:"raï",pl:"Orano (Algeria), Francia",
+{id:"khaled",n:"Khaled",y:1976,f:12,g:"raï",pl:"Orano (Algeria), Francia",
  s:"Il re del raï: da Orano, in Algeria, a Didi e Aïcha, cantate in tutto il Mediterraneo.",
  d:["Nato a Orano, in Algeria, nel 1960, incide il primo singolo a 16 anni. Il raï era allora escluso dalla radio algerina; nel 1987 esce il suo album Kutche.",
     "Trasferitosi in Francia, nel 1992 pubblica l'album Khaled con Didi, che lo rende famoso nel mondo; Aïcha (1996), scritta per lui da Jean-Jacques Goldman, arriva al primo posto in Francia. È chiamato il re del raï ed è amatissimo in tutto il Maghreb; dal 2013 ha anche la cittadinanza marocchina."],
@@ -2492,28 +2492,28 @@ N=N.concat([
  src:[["Wikipedia (it), Khaled",WI+"Khaled"],["Wikipedia (en), Khaled",WE+"Khaled_(musician)"]]},
 
 // ---- Romania e Moldavia ----
-{id:"tanase",n:"Maria Tănase",y:1938,yw:"Prima registrazione: 1938",f:4,g:"musica popolare romena",pl:"Bucarest",
+{id:"tanase",n:"Maria Tănase",y:1938,yw:"Prima registrazione: 1938",f:14,g:"musica popolare romena",pl:"Bucarest",
  s:"La «Édith Piaf di Bucarest»: la grande voce della canzone popolare romena.",
  d:["Nata a Bucarest nel 1913, fa la sua prima registrazione nel 1938. Diventa la voce più amata della musica popolare romena.",
     "Per la sua importanza, simile a quella di Édith Piaf in Francia, è chiamata la «Édith Piaf di Bucarest». Tra le sue canzoni più note c'è Ciuleandra, legata a una danza popolare. Muore nel 1963."],
  a:[["Ciuleandra (78 giri)",1956]],
  l:[["Ciuleandra",1956]],
  src:[["Wikipedia (it), Maria Tănase",WI+"Maria_T%C4%83nase"],["Wikipedia (en), Maria Tănase",WE+"Maria_T%C4%83nase"]]},
-{id:"taraf",n:"Taraf de Haïdouks",y:1991,f:4,g:"musica lăutărească",pl:"Clejani (Romania)",
+{id:"taraf",n:"Taraf de Haïdouks",y:1991,f:14,g:"musica lăutărească",pl:"Clejani (Romania)",
  s:"I musicisti rom del villaggio di Clejani: violini, cimbalom e fisarmoniche portano la musica dei lăutari nel mondo.",
  d:["I lăutari sono musicisti rom professionisti che da secoli suonano ai matrimoni e alle feste della Romania; il loro gruppo si chiama taraf. Quelli del villaggio di Clejani pubblicano il primo album nel 1991 con il nome di Taraf de Haïdouks.",
     "Il loro suono, con violini, contrabbasso, fisarmoniche e cimbalom, diventa un simbolo della vitalità della musica rom. Compaiono nel film Latcho Drom (1993) di Tony Gatlif, un viaggio nella musica rom dall'India alla Spagna."],
  a:[["Musique des Tziganes de Roumanie",1991]],
  l:[["Latcho Drom (scena dei Taraf de Haïdouks)",1993]],
  src:[["Wikipedia (en), Taraf de Haïdouks",WE+"Taraf_de_Ha%C3%AFdouks"],["Wikipedia (it), Lăutari",WI+"L%C4%83utari"],["Wikipedia (en), Lăutărească music",WE+"L%C4%83ut%C4%83reasc%C4%83_music"]]},
-{id:"ozone",n:"O-Zone",y:2002,f:4,g:"eurodance",pl:"Chișinău, Bucarest",
+{id:"ozone",n:"O-Zone",y:2002,f:14,g:"eurodance",pl:"Chișinău, Bucarest",
  s:"Dragostea din tei: la prima canzone in romeno a diventare un successo mondiale.",
  d:["Gruppo della Moldavia, paese di lingua romena, guidato da Dan Bălan, che scrive le loro canzoni.",
     "Dragostea din tei, pubblicata nel maggio 2003, arriva al primo posto in classifica in più di trenta paesi: una canzone cantata in romeno diventa un successo mondiale. Su internet diventa famosa anche come «Numa Numa»."],
  a:[["DiscO-Zone",""]],
  l:[["Dragostea din tei",2003]],
  src:[["Wikipedia (it), Dragostea din tei",WI+"Dragostea_din_tei"],["Wikipedia (en), O-Zone",WE+"O-Zone"]]},
-{id:"inna",n:"Inna",y:2008,f:4,g:"eurodance",pl:"Romania",
+{id:"inna",n:"Inna",y:2008,f:14,g:"eurodance",pl:"Romania",
  s:"Con Hot (2008) la dance romena entra nelle classifiche europee.",
  d:["Cantante romena di musica dance, nel 2008 pubblica il singolo Hot, che ha successo in molti paesi europei.",
     "Insieme agli O-Zone mostra come la musica dance cantata in Romania e Moldavia sia arrivata nelle discoteche e nelle radio di tutta Europa."],
@@ -2522,7 +2522,7 @@ N=N.concat([
  src:[["Wikipedia (en), 2000s in music",WE+"2000s_in_music"],["Wikipedia (en), List of Eurodance songs",WE+"List_of_Eurodance_songs"]]},
 
 // ---- Albania ----
-{id:"zela",n:"Vaçe Zela",y:1962,f:4,g:"musica leggera albanese",pl:"Lushnjë, Tirana",
+{id:"zela",n:"Vaçe Zela",y:1962,f:14,g:"musica leggera albanese",pl:"Lushnjë, Tirana",
  s:"La regina della musica albanese: vince la prima edizione del Festivali i Këngës, il «Sanremo albanese».",
  d:["Nata a Lushnjë nel 1939, inizia la carriera nel 1962 vincendo la prima edizione del Festivali i Këngës con Fëmija i parë («Il primo figlio»). Il festival era nato proprio ispirandosi al Festival di Sanremo.",
     "Vince il festival altre dieci volte, un record. È considerata la regina della musica leggera albanese. Muore nel 2014."],
@@ -2669,10 +2669,11 @@ FAM.forEach(function(f,fi){
   });
   famLanes[fi]=Math.max(1,lanes.length);
 });
-var ORDER=[0,6,1,2,9,3,7,10,5,8,4].filter(function(i){return i<FAM.length;});
-var GROUPS=[{t:"Generi",f:[0,6,1,2,9,3,7,10]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
+var ORDER=[0,6,1,2,9,3,7,10,5,8,4,11,12,13,14,15].filter(function(i){return i<FAM.length;});
+var GROUPS=[{t:"Generi",f:[0,6,1,2,9,3,7,10]},{t:"Tradizioni nazionali",f:[5,8]},{t:"Musiche dal mondo",f:[4,11,12,13,14,15]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
 var famX=[],x0=AX;
-ORDER.forEach(function(fi){if(GROUPS.length>1&&fi===GROUPS[1].f[0])x0+=64;famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
+var GST={};GROUPS.forEach(function(g,gi){if(gi>0)GST[g.f[0]]=1;});
+ORDER.forEach(function(fi){if(GST[fi])x0+=64;famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
 var W=x0+8, H=yy(Y1)+20;
 svg.setAttribute("viewBox","0 0 "+W+" "+H);
 N.forEach(function(n){n.cx=famX[n.f]+n.lane*LW+LW/2;n.top=yy(n.y);});
@@ -2691,8 +2692,8 @@ for(var y=1920;y<=2020;y+=10){
 }
 FAM.forEach(function(f,fi){
   var x=famX[fi],w=famLanes[fi]*LW;
-  g.appendChild(el("text",{x:x+w/2,y:28,"text-anchor":"middle","class":"colh",fill:"var(--c"+fi+")"},f));
-  if(fi!==ORDER[0]&&!(GROUPS.length>1&&fi===GROUPS[1].f[0]))g.appendChild(el("line",{x1:x-7,y1:10,x2:x-7,y2:H-10,"class":"colsep"}));
+  g.appendChild(el("text",{x:x+w/2,y:28,"text-anchor":"middle","class":"colh",fill:"var(--c"+fi+")"},{4:"America Latina",11:"Africa",12:"Mondo arabo",13:"Asia",14:"Europa dell'Est",15:"Iberia"}[fi]||f));
+  if(fi!==ORDER[0]&&!GST[fi])g.appendChild(el("line",{x1:x-7,y1:10,x2:x-7,y2:H-10,"class":"colsep"}));
 });
 var GH=[];
 GROUPS.forEach(function(gr,gi){
@@ -2710,7 +2711,7 @@ FAM.forEach(function(f,fi){
   ag.appendChild(el("rect",{x:famX[fi]-4,y:y0,width:famLanes[fi]*LW,height:y1-y0,rx:22,"class":"area",fill:"var(--c"+fi+")"}));
 });
 svg.appendChild(ag);
-var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia","Elettronica","Musical"],FT=[];
+var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","America Latina","Italia","Folk","Cinema","Francia","Elettronica","Musical","Africa","Mondo arabo","Asia","Europa dell'Est","Iberia"],FT=[];
 FAM.forEach(function(f,fi){var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
   var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26;
   var tx=(SHORTF[fi]||f).toUpperCase(),cxx=famX[fi]-4+famLanes[fi]*LW/2,ln=[tx];
@@ -2776,9 +2777,10 @@ var MACRO={"jazz":"jazz","jazz e swing":"jazz","bebop":"jazz","blues del Delta":
  "cantautore":"canzone d'autore","interprete":"canzone d'autore","rock progressivo":"prog","rock progressivo e jazz":"prog",
  "italo disco":"disco italiana","pop e italo disco":"disco italiana","disco ed elettronica":"disco italiana","rock and roll@5":"rock","rock@5":"rock",
  "chanson":"chanson","musica per film":"cinema","folk":"folk","folk e folk rock":"folk","folk rock":"folk",
- "ghiwani":"Maghreb","gnawa":"Maghreb","raï":"Maghreb","musica popolare romena":"Romania e Moldavia","musica lăutărească":"Romania e Moldavia","eurodance":"Romania e Moldavia","hip hop e soul":"hip hop","hip hop e R&B":"hip hop","hip hop e reggae":"hip hop","elettronica@9":"elettronica","bossa nova":"mondo latino","salsa":"mondo latino","son cubano":"mondo latino","pop latino":"mondo latino","mbalax":"Africa","afropop":"Africa","musica indiana":"Asia","K-pop@4":"Asia","canto arabo":"canto arabo"};
+ "ghiwani":"Maghreb","gnawa":"Maghreb","raï":"Maghreb","musica popolare romena":"Romania e Moldavia","musica lăutărească":"Romania e Moldavia","eurodance":"Romania e Moldavia","hip hop e soul":"hip hop","hip hop e R&B":"hip hop","hip hop e reggae":"hip hop","elettronica@9":"elettronica","bossa nova":"mondo latino","salsa":"mondo latino","son cubano":"mondo latino","pop latino":"mondo latino","mbalax":"Africa","afropop":"Africa","musica indiana":"Asia","K-pop@4":"Asia","pop latino@2":"pop","flamenco e pop latino@2":"pop","trap latina e reggaeton@3":"trap","canto arabo":"canto arabo"};
 var gl=el("g",{"aria-hidden":"true","class":"glabs"}),GLABS=[];
 FAM.forEach(function(f,fi){
+  if(fi===4||fi>=11)return;
   var groups={};N.filter(function(n){return n.f===fi;}).forEach(function(n){
     var k=MACRO[n.g+"@"+fi]||MACRO[n.g]||n.g;if(fi===5&&(n.g==="rock"||n.g==="rock and roll"))k="rock";if(fi===8&&n.g==="cantautore")k="chanson";
     (groups[k]=groups[k]||[]).push(n);});
