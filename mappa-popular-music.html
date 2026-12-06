@@ -65,6 +65,12 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,48px);l
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;max-width:1640px;margin:0 auto;padding:0 20px 40px;align-items:start}
 .mapwrap{position:relative}
 .mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:auto;height:calc(100vh - 32px);min-height:420px;cursor:grab;touch-action:none;overscroll-behavior:contain}
+.colbar{position:absolute;z-index:2;top:1px;left:1px;right:16px;height:40px;overflow:hidden;pointer-events:none;background:linear-gradient(var(--surface) 82%,rgba(0,0,0,0));border-radius:9px 9px 0 0;display:none}
+.mapwrap.bar .colbar{display:block}
+.mapwrap.bar #map .colh,.mapwrap.bar #map .grph,.mapwrap.bar #map .grul{opacity:0}
+.colbar div{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.colbar .cg{top:4px;height:14px;font:700 10px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.colbar .cb{top:21px;font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase}
 .mapbox.drag{cursor:grabbing}
 .mapbox.drag .node{cursor:grabbing}
 #map{display:block}
@@ -235,6 +241,7 @@ h1{font-weight:500!important;letter-spacing:-.025em!important;font-size:clamp(34
       <button type="button" id="zin" aria-label="Ingrandisci">+</button>
       <button type="button" id="zfit">Vedi tutto</button>
     </div>
+    <div class="colbar" id="colbar" aria-hidden="true"></div>
     <div class="mapbox" tabindex="-1"><svg id="map" role="group" aria-label="Mappa degli artisti della popular music dal 1920 a oggi"></svg></div>
     <p class="zhint" id="zhint">Ingrandisci per vedere gli artisti · trascina per spostarti · Ctrl o ⌘ + rotella, oppure pizzica, per lo zoom</p>
   </div>
@@ -951,7 +958,7 @@ N=N.concat([
  d:["Nato a Modena nel 1940 e bolognese d'adozione, dal 1965 insegna per vent'anni italiano al Dickinson College di Bologna. Negli anni Sessanta è noto soprattutto come autore: scrive Dio è morto, che i Nomadi rendono celebre, e Auschwitz. Il primo disco, Folk beat n. 1, è del 1967 ed esce a nome semplicemente «Francesco».",
     "Il primo vero successo è Radici (1972), con La locomotiva e Il vecchio e il bambino. Via Paolo Fabbri 43 (1976), intitolato all'indirizzo della sua casa di Bologna, è il primo disco molto venduto e contiene L'avvelenata, la risposta alle critiche. Il 21 giugno 1984 registra in piazza Maggiore a Bologna Fra la Via Emilia e il West, con ospiti come Gaber, Dalla e Paolo Conte. L'ultimo album è Canzoni da osteria (2023); è morto nell'agosto 2026."],
  a:[["Folk beat n. 1",1967],["Radici",1972],["Via Paolo Fabbri 43",1976],["Fra la Via Emilia e il West",1984],["Canzoni da osteria",2023]],
- l:[["Dio è morto",1965],["La locomotiva",1972],["Il vecchio e il bambino",1972],["L'avvelenata",1976]],
+ l:[["Dio è morto",1965],["La locomotiva",1972],["Il vecchio e il bambino",1972],["L'avvelenata",1976],["Auschwitz",1967]],
  src:[["Wikipedia (en), Francesco Guccini",WE+"Francesco_Guccini"],["RSI Cultura, Francesco Guccini","https://www.rsi.ch/cultura/focus/Francesco-Guccini-13125837.html"],["Sky TG24, Francesco Guccini","https://tg24.sky.it/spettacolo/musica/approfondimenti/francesco-guccini"]]},
 {id:"degregori",n:"Francesco De Gregori",y:1972,f:5,g:"cantautore",pl:"Roma",
  s:"Dal Folkstudio di Trastevere a Rimmel: il «Principe dei cantautori», con Dylan e De André nelle orecchie.",
@@ -1719,7 +1726,7 @@ N=N.concat([
  s:"Il «combat folk»: musica irlandese e canzone partigiana.",
  d:["Nascono nel 1991 come gruppo di folk irlandese: il nome viene dal pub di Modena dove suonano per la prima volta, il giorno di San Patrizio, in omaggio ai Dublin City Ramblers. Dopo il demo Combat folk (1993), nel 1994 esce il primo album, Riportando tutto a casa.","Nel tempo aggiungono reggae, ritmi africani, latini e balcanici alla base folk. Appunti partigiani (2005), con Bella ciao e altre canzoni della Resistenza, è uno dei loro dischi più noti; l'anno dopo il cantante Cisco lascia il gruppo."],
  a:[["Riportando tutto a casa",1994],["Terra e libertà",1997],["Viva la vida, muera la muerte!",2004],["Appunti partigiani",2005]],
- l:[["Bella ciao",2005]],
+ l:[["Bella ciao",2005],["I cento passi",2003]],
  src:[["Wikipedia (en), Modena City Ramblers","https://en.wikipedia.com/wiki/Modena_City_Ramblers"],["Rockol, Modena City Ramblers","https://www.rockol.it/artista/modena-city-ramblers/biografia"],["Provincia di Modena, biografia","https://www.provincia.modena.it/wp-content/uploads/2025/04/MODENA-CITY-RAMBLERS_BIO-LUNGA.pdf"],["Il Giorno, Modena City Ramblers","https://www.ilgiorno.it/milano/modena-city-ramblers-concerti-f2ea2300"]]},
 {id:"bandabardo",n:"Bandabardò",y:1996,f:5,g:"folk rock",pl:"",
  s:"La festa toscana dal vivo: Il circo mangione, Beppeanna.",
@@ -2592,21 +2599,31 @@ var PATHS=[
   ["elvis",0,"Nel 1954 un camionista di 19 anni canta un blues con l'energia del country: è il rock and roll."],
   ["stones",0,"I Rolling Stones si chiamano così per Muddy Waters, e il loro primo disco è una canzone di Chuck Berry: il blues americano torna in America passando da Londra."],
   ["beatles",3,"I Beatles partono dallo stesso rock and roll, ma in studio lo trasformano in qualcosa di nuovo, con l'orchestra e il montaggio dei nastri."],
+  ["jeffersonairplane",1,"A San Francisco il blues e il rock diventano psichedelia. Jefferson Airplane, con la voce di Grace Slick, suonano un blues psichedelico lungo e libero; Surrealistic Pillow (1967) è la colonna sonora della Summer of Love."],
+  ["joplin",0,"Janis Joplin, voce del blues-rock: il concerto al festival di Monterey del 1967 la rende famosa. Ascolta come la voce spinge sempre un po' oltre il limite."],
   ["ledzep",0,"Con i Led Zeppelin il blues diventa pesante e potente: siamo alle radici dell'hard rock e del metal."],
-  ["hendrix",0,"Jimi Hendrix reinventa la chitarra elettrica partendo dal blues: feedback e distorsione diventano musica."]]},
- {t:"Musica e diritti civili",d:"Canzoni che hanno accompagnato la lotta contro il razzismo e per la libertà.",steps:[
+  ["hendrix",0,"Jimi Hendrix reinventa la chitarra elettrica partendo dal blues: feedback e distorsione diventano musica."]
+ ]},
+ {t:"Musica e diritti civili",d:"Canzoni che hanno accompagnato la lotta contro il razzismo, per la libertà e per la giustizia, in America, in Africa e in Italia.",steps:[
   ["holiday",2,"1939: Billie Holiday canta i linciaggi degli afroamericani nel Sud. La sua casa discografica non vuole pubblicarla."],
   ["guthrie",0,"Woody Guthrie scrive per i poveri e gli emigrati della Grande Depressione. Questa terra, dice la canzone, è di tutti."],
   ["seeger",4,"Pete Seeger contribuisce a rendere popolare We Shall Overcome, che diventa l'inno del movimento per i diritti civili."],
   ["baez",1,"Joan Baez la canta alla Marcia su Washington del 1963, il giorno del discorso «I have a dream» di Martin Luther King."],
   ["dylan",0,"Bob Dylan, ventenne, scrive domande senza risposta sulla guerra e sulla libertà."],
   ["nina",1,"Dopo l'attentato a una chiesa di Birmingham in cui muoiono quattro bambine, Nina Simone scrive la sua prima canzone per i diritti civili."],
+  ["makeba",3,"Miriam Makeba, dal Sudafrica: dopo il suo primo tour americano il governo le impedisce di tornare, e vive trent'anni in esilio, denunciando l'apartheid."],
   ["aretha",0,"Aretha Franklin trasforma una canzone d'amore in una richiesta di rispetto e dignità."],
   ["gaye",3,"Marvin Gaye guarda il suo paese: la guerra, la povertà, la violenza. E chiede: che cosa sta succedendo?"],
+  ["guccini",4,"Anche in Italia le canzoni parlano per chi non può farlo. Francesco Guccini scrive Auschwitz, ispirata alla testimonianza di Vincenzo Pappalettera su Mauthausen: racconta in prima persona la voce di un bambino. Esce nel 1966 con l'Equipe 84, e Guccini la incide l'anno dopo."],
+  ["marley",4,"Dalla Giamaica, Bob Marley canta fede rastafariana, povertà, libertà e unità dell'Africa: con Catch a Fire (1973) il reggae arriva sul mercato internazionale."],
   ["gflash",2,"1982: il rap smette di parlare solo di feste e racconta la vita nei quartieri poveri."],
   ["pe",3,"Public Enemy uniscono la forza del rap a un messaggio politico."],
+  ["janet",2,"Janet Jackson con Rhythm Nation 1814 (1989) affronta temi sociali: la canzone è un invito a stare uniti contro le divisioni. Il disco porta sette singoli tra i primi cinque posti della classifica americana."],
   ["chapman",1,"1988, Wembley: al concerto per Nelson Mandela, ancora in carcere, una ragazza con la chitarra canta di rivoluzione."],
-  ["kendrick",1,"Alright diventa un canto delle proteste contro la violenza della polizia: la stessa lotta, cinquant'anni dopo."]]},
+  ["mcr",1,"Torna l'Italia: I cento passi dei Modena City Ramblers (2003) racconta la storia di Peppino Impastato, giornalista radiofonico ucciso nel 1978 per le sue denunce contro la mafia."],
+  ["mannoia",0,"Fiorella Mannoia porta a Sanremo nel 1987 Quello che le donne non dicono, di Enrico Ruggeri e Luigi Schiavone, e vince il Premio della critica: dà voce a ciò che di solito non si dice."],
+  ["kendrick",1,"Alright diventa un canto delle proteste contro la violenza della polizia: la stessa lotta, cinquant'anni dopo."]
+ ]},
  {t:"Dalla disco al rap e all'elettronica",d:"Come una linea di basso disco ha fatto nascere il rap, e come i sintetizzatori hanno cambiato la musica da ballo.",steps:[
   ["moroder",1,"A Monaco di Baviera un musicista della Val Gardena costruisce una canzone quasi solo con il sintetizzatore."],
   ["donna",1,"I Feel Love, cantata da Donna Summer, è considerata un modello per tutta la musica elettronica da ballo."],
@@ -2615,7 +2632,9 @@ var PATHS=[
   ["gflash",2,"Grandmaster Flash e i Furious Five usano lo stesso linguaggio per raccontare la città."],
   ["rundmc",3,"Basi elettroniche scarne e poi l'incontro con il rock: il rap entra nelle radio di tutti."],
   ["madonna",1,"Nile Rodgers degli Chic produce Like a Virgin: la disco diventa il pop degli anni Ottanta."],
-  ["daftpunk",4,"Trent'anni dopo i Daft Punk chiamano Nile Rodgers a suonare la chitarra, e dedicano una canzone a Moroder: il cerchio si chiude."]]},
+  ["janet",0,"Con Jimmy Jam e Terry Lewis, Janet Jackson fa di Control (1986) un disco in cui pop, funk e hip hop si incontrano; Rhythm Nation 1814 (1989) aggiunge suoni industriali."],
+  ["daftpunk",4,"Trent'anni dopo i Daft Punk chiamano Nile Rodgers a suonare la chitarra, e dedicano una canzone a Moroder: il cerchio si chiude."]
+ ]},
  {t:"Canzoni che viaggiano",d:"Canzoni tradotte, attraversate e ricantate tra Francia, Italia, America e Mediterraneo.",steps:[
   ["trenet",3,"La mer di Charles Trenet diventa in inglese Beyond the Sea: una canzone francese conquista l'America."],
   ["brassens",1,"Georges Brassens canta con ironia contro ogni autorità. Un ragazzo genovese ascolta i suoi dischi e ne resta folgorato."],
@@ -2623,20 +2642,26 @@ var PATHS=[
   ["cohen",0,"Suzanne di Leonard Cohen arriva in italiano grazie a De André, nel 1972."],
   ["aznavour",1,"La mamma di Aznavour viene cantata in italiano da Modugno e in inglese da Ray Charles."],
   ["modugno",1,"E Nel blu dipinto di blu, nel mondo, diventa Volare."],
+  ["gipsy",2,"Volare torna a cambiare lingua e ritmo: nel 1989 i Gipsy Kings, due famiglie gitane di Arles, ne fanno una rumba flamenca."],
   ["khaled",1,"Aïcha è scritta in francese da Jean-Jacques Goldman per un cantante algerino, e arriva al primo posto in Francia."],
+  ["shakira",1,"Waka Waka (This Time for Africa), di Shakira con una band sudafricana, è la canzone ufficiale dei Mondiali di calcio 2010: Colombia e Sudafrica nello stesso ritornello."],
   ["cocciante",0,"Riccardo Cocciante canta in italiano e in francese…"],
-  ["notredame",0,"…e scrive Notre-Dame de Paris, nata in francese a Parigi e poi rinata in italiano a Roma."]]},
+  ["notredame",0,"…e scrive Notre-Dame de Paris, nata in francese a Parigi e poi rinata in italiano a Roma."]
+ ]},
  {t:"Le radici dei compagni: Marocco, Romania, Albania",d:"Un viaggio nelle musiche dei paesi da cui vengono molti compagni di classe.",steps:[
   ["ghiwane",0,"Marocco, Casablanca, 1971: un gruppo di ragazzi del quartiere Hay Mohammadi inventa un nuovo stile partendo dalla musica gnawa. Scorsese li chiamerà «i Rolling Stones dell'Africa»."],
   ["guinia",0,"La musica gnawa nella sua forma più antica: il guembri di Mahmoud Guinia incontra il sassofono jazz di Pharoah Sanders."],
   ["khaled",0,"Dall'Algeria, il raï di Khaled, amatissimo in tutto il Maghreb, Marocco compreso."],
+  ["umm",0,"Dall'Egitto, Umm Kulthum: dal 1934 canta alla radio e per quasi quarant'anni tiene un concerto il primo giovedì di ogni mese. Molti genitori arabi la conoscono."],
+  ["fairuz",0,"Dal Libano, Fairuz: con Li Beirut (1984) diventa il simbolo di Beirut e del paese durante la guerra."],
   ["tanase",0,"Romania: Maria Tănase, la «Édith Piaf di Bucarest», canta la tradizione popolare."],
   ["taraf",0,"I lăutari rom di Clejani: violini, cimbalom e fisarmoniche."],
   ["ozone",1,"Dragostea din tei: la prima canzone in romeno a conquistare il mondo. La conosceranno anche i genitori!"],
   ["inna",0,"Inna, la prima popstar romena famosa in tutta Europa."],
   ["zela",0,"Albania, 1962: Vaçe Zela vince il primo Festivali i Këngës, nato ispirandosi a Sanremo."],
   ["ermal",0,"Da Fier, in Albania, al palco di Sanremo: Ermal Meta lo vince nel 2018."],
-  ["dua",0,"Dua Lipa, nata a Londra da genitori albanesi del Kosovo: il suo nome in albanese significa «amore»."]]},
+  ["dua",0,"Dua Lipa, nata a Londra da genitori albanesi del Kosovo: il suo nome in albanese significa «amore»."]
+ ]},
  {t:"Musica e cinema",d:"I compositori che hanno dato una voce ai film, da Hitchcock a Miyazaki.",steps:[
   ["herrmann",1,"Prova a guardare la scena della doccia di Psyco senza audio: Hitchcock voleva farla così, poi ascoltò gli archi di Herrmann."],
   ["rota",3,"Nino Rota, il compositore di Fellini, scrive per Il padrino una delle melodie più famose del cinema."],
@@ -2646,8 +2671,12 @@ var PATHS=[
   ["vangelis",0,"Anche Vangelis vince l'Oscar con i sintetizzatori: Momenti di gloria."],
   ["sakamoto",0,"Ryūichi Sakamoto scrive la sua prima colonna sonora per un film in cui recita accanto a David Bowie."],
   ["hisaishi",1,"Joe Hisaishi e Miyazaki: undici film insieme."],
+  ["menken",0,"Anche i film Disney hanno un suono: Alan Menken, con La sirenetta, La bella e la bestia e Aladdin, ha otto Oscar."],
   ["piovani",0,"Nicola Piovani, che aveva lavorato con De André, vince l'Oscar per La vita è bella."],
-  ["zimmer",0,"Hans Zimmer unisce orchestra ed elettronica: il suono del cinema di oggi."]]}
+  ["zimmer",0,"Hans Zimmer unisce orchestra ed elettronica: il suono del cinema di oggi."],
+  ["hildur",0,"Hildur Guðnadóttir, violoncellista islandese, vince l'Oscar per Joker: il primo vinto da un'islandese."],
+  ["goransson",0,"Ludwig Göransson cerca per Black Panther un suono tra strumenti africani tradizionali e score da supereroi, dopo mesi in Senegal, Ghana e Sudafrica; con Rihanna firma Lift Me Up."]
+ ]}
 ];
 
 var NS="http://www.w3.org/2000/svg";
@@ -2802,6 +2831,17 @@ function placeLabels(inv){
   });
 }
 var COLH=[].slice.call(svg.querySelectorAll(".colh")),YL=[].slice.call(svg.querySelectorAll(".yl"));
+var CB=document.getElementById("colbar"),MW=document.querySelector(".mapwrap"),CBI=[];
+GROUPS.forEach(function(gr){var d=h("div","cg",gr.t);CB.appendChild(d);var l=gr.f[gr.f.length-1];
+  CBI.push({d:d,a:famX[gr.f[0]]-4,b:famX[l]+famLanes[l]*LW-4});});
+ORDER.forEach(function(fi){var d=h("div","cb",SHORTF[fi]||FAM[fi]);d.style.color="var(--c"+fi+")";CB.appendChild(d);
+  CBI.push({d:d,a:famX[fi]-4,b:famX[fi]+famLanes[fi]*LW-4});});
+function updateBar(){
+  var on=S>=0.6;MW.classList.toggle("bar",on);if(!on)return;
+  var sl=box.scrollLeft,vw=box.clientWidth;
+  CBI.forEach(function(c){var x=c.a*S-sl,w=(c.b-c.a)*S-4;if(x<0){w+=x;x=0;}if(x+w>vw)w=vw-x;
+    if(w<10){c.d.style.display="none";return;}c.d.style.display="block";c.d.style.left=x+"px";c.d.style.width=w+"px";});
+}
 function counterScale(){
   var inv=1/S;
   COLH.forEach(function(t){t.style.fontSize=Math.max(12,Math.min(13*inv,40))+"px";t.setAttribute("y",Math.max(28,Math.min(20*inv,48)));});
@@ -2813,6 +2853,7 @@ function counterScale(){
   FT.forEach(function(t){var fs=Math.min(20*inv,Math.max(fbase,13*inv>t._w/(t._len*0.7)?fbase:Math.min(t._w/(t._len*0.7),16*inv)),110);
     t.setAttribute("font-size",fs);t.setAttribute("y",t._y0-(t._lines-1)*fs*1.05);});
   svg.classList.toggle("far",S<0.6);svg.classList.toggle("vfar",S<0.5);
+  updateBar();
 }
 function fit(){var max=NW-20;N.forEach(function(n){[n.tx,n.ty].forEach(function(t){try{t.removeAttribute("textLength");
   if(t.getComputedTextLength()>max){t.setAttribute("textLength",max);t.setAttribute("lengthAdjust","spacingAndGlyphs");}}catch(e){}});});}
@@ -2887,6 +2928,7 @@ function showGloss(){
 var TYPE={parent:"Derivazione",influence:"Influenza",collab:"Collaborazione",reaction:"Reazione"};
 // ---- zoom e spostamento ----
 var box=document.querySelector(".mapbox"),S=1,atFit=true,suppressClick=false;
+box.addEventListener("scroll",updateBar,{passive:true});
 var MOBILE=function(){return innerWidth<=1040;};
 function fitS(){return Math.min((box.clientWidth-2)/W,(MOBILE()?box.clientHeight-2:innerHeight-34)/H);}
 function zoomTo(s,px,py){
