@@ -14,7 +14,7 @@
 :root{
   --bg:#f2f1ee; --surface:#ffffff; --ink:#1b1a19; --muted:#69655f; --line:#dbd7d0;
   --accent:#c2410c;
-  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a; --c9:#c2441a;
+  --c0:#a1620a; --c1:#2b5fa8; --c2:#b0307a; --c3:#2a7a4b; --c4:#0e7c86; --c5:#7a3fa0; --c6:#6b7a1f; --c7:#8a5a3c; --c8:#1f5f8a; --c9:#c2441a; --c10:#8e2433;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -22,14 +22,14 @@
   :root:not([data-theme="light"]){
     --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
     --accent:#ff8a4c;
-    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b;
+    --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141413; --surface:#1f1e1c; --ink:#eeebe6; --muted:#a8a29a; --line:#3a3734;
   --accent:#ff8a4c;
-  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b;
+  --c0:#e2ad4f; --c1:#7fb0ff; --c2:#f07cc0; --c3:#6fcf97; --c4:#5fd0d8; --c5:#c79bf0; --c6:#c3d46a; --c7:#e0a77f; --c8:#7fc0ef; --c9:#ff8f6b; --c10:#ee7d8b;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -1953,6 +1953,117 @@ N=N.concat([
 L=L.concat([
  ["goransson","rihanna","collab","Lift Me Up (2022), dal film Black Panther: Wakanda Forever"]
 ]);
+N=N.concat([
+{id:"gershwin",n:"George Gershwin",y:1935,yw:"Rhapsody in Blue: 1924; Porgy and Bess: 1935",f:10,g:"musical",pl:"Brooklyn (New York)",
+ s:"Dal jazz sinfonico di Rhapsody in Blue al «folk opera» Porgy and Bess.",
+ d:["Nato a Brooklyn il 26 settembre 1898 da immigrati ebrei russi, comincia come pianista a Tin Pan Alley a 15 anni. Scrive per Broadway con il fratello Ira e nel 1924 compone Rhapsody in Blue per l'orchestra di Paul Whiteman, che porta il linguaggio del jazz in una sala da concerto.","Il suo lavoro più ambizioso è Porgy and Bess (1935), «folk opera» con cast tutto nero, tratta dal romanzo di DuBose Heyward, tra canti popolari del Sud, gospel e jazz: contiene Summertime. Accolta con freddezza alla prima, viene rivalutata dopo il 1952. Muore a 38 anni, il 11 luglio 1937, per un tumore al cervello."],
+ a:[],
+ l:[["Rhapsody in Blue",1924],["Summertime",1935],["I Got Rhythm",1930]],
+ src:[["Wikipedia (en), George Gershwin","https://wikipedia.com/wiki/Gershwin"],["Britannica, Porgy and Bess","https://www.britannica.com/biography/George-Gershwin/Porgy-and-Bess"],["Britannica Kids, Gershwin","https://kids.britannica.com/students/article/George-Gershwin/274540"],["PBS, Gershwin","https://www.pbs.org/wnet/broadway/stars/george-gershwin"]]},
+{id:"rodgers",n:"Rodgers e Hammerstein",y:1943,f:10,g:"musical",pl:"New York",
+ s:"Il duo che con Oklahoma! ha cambiato il teatro musicale.",
+ d:["Il compositore Richard Rodgers (1902-1979) e il paroliere Oscar Hammerstein II scrivono insieme Oklahoma! (1943), che segna una svolta nel dramma musicale: storie con personaggi che si sviluppano e canzoni al servizio del racconto. Seguono Carousel (1945), South Pacific (1949), The King and I (1951) e The Sound of Music (1959).","Oklahoma! riceve nel 1944 un premio Pulitzer speciale. Hammerstein fa da maestro al giovane Stephen Sondheim; Rodgers lavora poi con lui al musical Do I Hear a Waltz?. Per la televisione scrivono Cinderella (1957), con Julie Andrews."],
+ a:[],
+ l:[["Oklahoma!",1943]],
+ src:[["Wikipedia (en), Rodgers and Hammerstein","https://en.wikipedia.com/wiki/Rogers_and_Hammerstein"],["PBS, Rodgers","https://www.pbs.org/wnet/americanmasters/why-richard-rodgers-matters/21640"],["Classical-Music.com, compositori","https://www.classical-music.com/features/composers/best-musical-theatre-composers"],["BroadwayWorld, Pulitzer","https://www.broadwayworld.com/article/All-About-the-Pulitzer-Prizes--Which-Plays-Have-Won-for-Drama-20250330"]]},
+{id:"bernstein",n:"Leonard Bernstein",y:1957,f:10,g:"musical",pl:"New York",
+ s:"Direttore d'orchestra e compositore di West Side Story.",
+ d:["Si muove per tutta la vita tra sala da concerto e Broadway. Il suo primo musical è On the Town (1944), poi Wonderful Town, Candide e West Side Story (1957): una rilettura di Romeo e Giulietta nella New York degli anni Cinquanta, con testi di Stephen Sondheim, regia e coreografia di Jerome Robbins e libretto di Arthur Laurents.","West Side Story è uno degli spettacoli di maggior successo di Broadway e porta a Sondheim il primo grande riconoscimento."],
+ a:[],
+ l:[["Something's Coming",1957]],
+ src:[["Britannica, Stephen Sondheim","https://britannica.com/EBchecked/topic/554295"],["Hello Music Theory, compositori","https://hellomusictheory.com/learn/greatest-musical-theater-composers/"],["Prezi, storia del musical","https://prezi.com/y_lw8mbagutp/the-history-of-musical-theatre"],["PBS, Sondheim","https://www.pbs.org/wnet/broadway/?p=863"]]},
+{id:"sondheim",n:"Stephen Sondheim",y:1957,yw:"West Side Story: 1957; Sweeney Todd: 1979",f:10,g:"musical",pl:"New York",
+ s:"Il paroliere di West Side Story che ha reso il musical più adulto.",
+ d:["Nato a New York il 22 marzo 1930, ha come maestro Oscar Hammerstein II. Comincia scrivendo i testi di West Side Story (1957) e Gypsy (1959). Poi firma musica e testi di Company, Follies, A Little Night Music (con Send in the Clowns), Sweeney Todd, Sunday in the Park with George e Into the Woods: musical più scuri e complessi di quasi tutto ciò che c'era prima.","Sunday in the Park with George vince il Pulitzer per il teatro nel 1985."],
+ a:[],
+ l:[["Send in the Clowns",1973]],
+ src:[["Wikipedia (en), Stephen Sondheim","https://wikipedia.com/wiki/Stephen_Sondheim"],["Britannica, Stephen Sondheim","https://britannica.com/EBchecked/topic/554295"],["Hello Music Theory, compositori","https://hellomusictheory.com/learn/greatest-musical-theater-composers/"],["BroadwayWorld, Pulitzer","https://broadwayworld.com/article/How-Many-Musicals-Have-Won-the-Pulitzer-Prize-for-Drama-See-the-List-Here-20220430"]]},
+{id:"kander",n:"Kander e Ebb",y:1966,f:10,g:"musical",pl:"New York",
+ s:"Cabaret e Chicago: il musical nella Berlino di Weimar.",
+ d:["John Kander, compositore (nato a Kansas City il 18 marzo 1927), e il paroliere Fred Ebb esordiscono a Broadway con Flora, the Red Menace (1965), dove debutta Liza Minnelli. Con Cabaret (1966), diretto da Harold Prince, raccontano la decadenza di Berlino all'ascesa del nazismo: debutta il 20 novembre 1966 e vince otto Tony, tra cui miglior musical e miglior colonna sonora.","Il film Cabaret (1972) fa di Liza Minnelli una star. Chicago (1975), con Bob Fosse, è uno dei musical più longevi della storia: la ripresa del 1996 è il secondo spettacolo più lungo di Broadway. Un altro loro successo è la canzone di New York, New York."],
+ a:[],
+ l:[["Cabaret",1966]],
+ src:[["Wikipedia (en), Kander and Ebb","https://en.Wikipedia.com/wiki/Kander_and_Ebb"],["Britannica, Cabaret","https://www.britannica.com/topic/Cabaret-musical-by-Kander-and-Ebb"],["PBS, Kander e Ebb","https://www.pbs.org/wnet/broadway/stars/john-kander-and-fred-ebb/"],["New York Theatre Guide, Kander e Ebb","https://www.newyorktheatreguide.com/theatre-news/news/a-history-of-kander-and-ebb-musicals-on-broadway"]]},
+{id:"hair",n:"Hair",y:1967,f:10,g:"musical",pl:"New York",
+ s:"Il primo musical rock di successo a Broadway.",
+ d:["«The American Tribal Love-Rock Musical» racconta la controculturale hippie degli anni Sessanta con una colonna sonora rock. Debutta Off Broadway al Public Theatre di Joseph Papp e poi passa a Broadway.","È il primo musical rock ad avere un successo da grande pubblico a Broadway. La sua fama è legata anche a una scena di nudo."],
+ a:[],
+ l:[],
+ src:[["PBS, Broadway 1960-1979","https://www.pbs.org/wnet/broadway/timelines/1960-1979/"],["PBS, Hair a Off Broadway","https://www.pbs.org/wnet/broadway/?p=88"],["HowStuffWorks, musical","https://entertainment.howstuffworks.com/arts/theater/broadway-musicals.htm"]]},
+{id:"lloydwebber",n:"Andrew Lloyd Webber",y:1986,f:10,g:"musical",pl:"Londra",
+ s:"Da Jesus Christ Superstar a Il fantasma dell'opera.",
+ d:["Compositore britannico, scrive Jesus Christ Superstar con Tim Rice e poi Cats (1981), che resta a lungo lo spettacolo più longevo di Broadway. Con The Phantom of the Opera, debutta al Her Majesty's Theatre di Londra il 9 ottobre 1986 con Michael Crawford e Sarah Brightman, poi a Broadway il 26 gennaio 1988.","Nel 2006 Phantom supera Cats con la sua 7.486a replica ed è lo spettacolo più longevo di Broadway fino alla chiusura, nell'aprile 2023, dopo 35 anni e 13.981 repliche. A Londra è il secondo musical più longevo del West End, dopo Les Misérables."],
+ a:[],
+ l:[["Superstar",1970],["Memory",1981]],
+ src:[["Wikipedia (en), The Phantom of the Opera","https://en.wikipedia.org/wiki/The_Phantom_of_the_Opera_(1986_musical)"],["Britannica, The Phantom of the Opera","https://www.britannica.com/topic/The-Phantom-of-the-Opera-musical-by-Hart-Lloyd-Webber-and-Stilgoe"],["Phantom, storia","https://thephantomoftheopera.com/history"],["Wikipedia, musical più longevi","https://Www.Wikipedia.org/wiki/Long-running_musical_theatre_productions"]]},
+{id:"schonberg",n:"Claude-Michel Schönberg",y:1980,f:10,g:"musical",pl:"Parigi",
+ s:"Les Misérables: dal palasport di Parigi al West End.",
+ d:["Compositore di Les Misérables, musical interamente cantato dal romanzo di Victor Hugo, con testi di Alain Boublil. La versione francese debutta il 24 settembre 1980 al Palais des Sports di Parigi, per la regia di Robert Hossein.","L'adattamento inglese di Cameron Mackintosh, con testi di Herbert Kretzmer, debutta a Londra l'8 ottobre 1985 e da allora è il musical più longevo del West End; arriva a Broadway nel 1987 e vince otto Tony."],
+ a:[],
+ l:[["One Day More",1985]],
+ src:[["Wikipedia (en), Les Misérables","https://www.Wikipedia.org/wiki/Les_Miz"],["Official London Theatre, West End","https://officiallondontheatre.com/news/20-longest-running-west-end-musicals-398031/"],["Wikipedia, musical più longevi","https://Www.Wikipedia.org/wiki/Long-running_musical_theatre_productions"]]},
+{id:"larson",n:"Jonathan Larson",y:1996,f:10,g:"musical",pl:"New York",
+ s:"Rent: la Bohème tra gli artisti precari di New York.",
+ d:["Autore di libretto, musica e testi di Rent, rock opera ispirata a La Bohème di Puccini che racconta giovani artisti in difficoltà a New York all'ombra dell'HIV/AIDS. Muore per la rottura di un aneurisma aortico il 25 gennaio 1996, la mattina della prima anteprima Off Broadway, prima della prima ufficiale del 13 febbraio.","Rent vince il Tony come miglior musical e il premio Pulitzer per il teatro (1996). Ha introdotto a Broadway la lotteria dei biglietti e ha una lunga vita a Broadway, di dodici anni."],
+ a:[],
+ l:[],
+ src:[["Pulitzer, Jonathan Larson","https://www.pulitzer.org/winners/jonathan-larson"],["Kennedy Center, Larson","https://www.kennedy-center.org/artists/l/la-ln/jonathan-larson/"],["MetaFilter, Pulitzer","https://metafilter.coM/158753/How-Were-They-Gonna-Say-No-to-This"],["BroadwayWorld, Pulitzer","https://broadwayworld.com/article/How-Many-Musicals-Have-Won-the-Pulitzer-Prize-for-Drama-See-the-List-Here-20220430"]]},
+{id:"miranda",n:"Lin-Manuel Miranda",y:2015,f:10,g:"musical",pl:"New York",
+ s:"Hamilton: hip hop, jazz e Broadway.",
+ d:["Autore di libro, musica e testi di Hamilton, ispirato alla biografia di Ron Chernow su Alexander Hamilton e diretto da Thomas Kail. Mescola hip hop, jazz, blues, rap, R&B e Broadway, e debutta nel 2015.","Vince il premio Pulitzer per il teatro nel 2016 e 11 Tony, tra cui miglior musical, su 16 candidature. Con Quiara Alegría Hudes era stato finalista al Pulitzer nel 2009 con In the Heights. Ha scritto anche canzoni con Alan Menken."],
+ a:[],
+ l:[],
+ src:[["BroadwayWorld, Hamilton","https://www.broadwayworld.com/article/History-Has-Its-Eyes-on-HAMILTON-Winner-of-the-2016-Pulitzer-Prize-for-Drama-20160418"],["Pulitzer.org, Hamilton","https://www.pulitzer.org/article/pulitzer-winner-hamilton-takes-home-tony-best-musical"],["Wikipedia, Pulitzer per il teatro","https://Www.Wikipedia.org/wiki/Pulitzer_Prize_for_Drama"],["TV Tropes, Menken","https://www.tvtropes.org/pmwiki/pmwiki.php/Music/AlanMenken"]]},
+{id:"schwartz",n:"Stephen Schwartz",y:2003,f:10,g:"musical",pl:"New York",
+ s:"Godspell, Pippin e Wicked.",
+ d:["Nato a New York il 6 marzo 1948, scrive Godspell (1971) e Pippin (1972); a un certo punto Godspell, Pippin e The Magic Show sono in scena contemporaneamente a Broadway. Wicked debutta a Broadway il 30 ottobre 2003, con Kristin Chenoweth e Idina Menzel nelle parti di Glinda ed Elphaba.","Vince tre Oscar: due per Pocahontas (colonna sonora e Colors of the Wind, con Alan Menken) e uno per When You Believe, da The Prince of Egypt. Nel film Wicked (2024) il ruolo di Glinda è di Ariana Grande."],
+ a:[],
+ l:[["Defying Gravity",2003],["Colors of the Wind",1995]],
+ src:[["Wikipedia (en), Stephen Schwartz","https://en.wikipedia.com/wiki/Stephen Schwartz"],["CBS News, Schwartz","https://www.cbsnews.com/amp/news/stephen-schwartz-a-wicked-music-man"],["Apple Music Classical, Schwartz","https://classical.music.apple.com/ae/artist/221688"],["Kennedy Center, Schwartz","https://www.kennedy-center.org/artists/s/sa-sn/stephen-schwartz/"],["Qobuz, Schwartz","https://www.qobuz.com/dk-en/interpreter/stephen-schwartz/19035"]]},
+{id:"julie",n:"Julie Andrews",y:1964,f:10,g:"musical",pl:"",
+ s:"Eliza a Broadway, Mary Poppins e Maria von Trapp al cinema.",
+ d:["Debutta in teatro con My Fair Lady (1956), che le vale un premio dei critici drammatici di New York, e prende parte a Camelot (1960). In televisione è la protagonista del musical Cinderella (1957) di Rodgers e Hammerstein. Non ottiene la parte di Eliza Doolittle nel film My Fair Lady, che va ad Audrey Hepburn.","Nel 1964 esordisce al cinema con Mary Poppins e vince l'Oscar come migliore attrice; nel 1965 è la protagonista di Tutti insieme appassionatamente (The Sound of Music), per cui riceve una candidatura. Nel 1997 un'operazione alla gola le danneggia la voce, che arrivava a quattro ottave. Nel 2000 è nominata Dame."],
+ a:[],
+ l:[],
+ src:[["Wikipedia (en), Julie Andrews","https://en.wikipedia.com/wiki/Julie Andrews"],["Biography.com, Julie Andrews","https://www.biography.com/personality/julie-andrews"],["Encyclopedia.com, Julie Andrews","https://www.encyclopedia.com/people/literature-and-arts/music-popular-and-jazz-biographies/julie-andrews"],["Goodreads blog, Julie Andrews","https://www.goodreads.com/author_blog_posts/5459314-julie-andrews"]]},
+{id:"streisand",n:"Barbra Streisand",y:1964,f:10,g:"musical",pl:"Brooklyn (New York)",
+ s:"Da Funny Girl a Broadway agli 11 album al primo posto.",
+ d:["Nata a Brooklyn il 24 aprile 1942, comincia nei cabaret di Manhattan. Il suo primo album, The Barbra Streisand Album (1963), vince due Grammy, tra cui album dell'anno, e lei è all'epoca la più giovane a riceverlo. Nel 1964 è Fanny Brice in Funny Girl a Broadway, che le vale una candidatura al Tony; da lì viene People, il suo primo singolo nella Top 10.","Ripete il ruolo nel film Funny Girl (1968), con cui vince l'Oscar come migliore attrice; ha vinto anche un secondo Oscar, per la canzone di A Star Is Born. Ha portato 11 album al primo posto della classifica americana, un record per una donna, e fa parte dei pochi premiati con tutti e quattro i premi EGOT."],
+ a:[["The Barbra Streisand Album",1963],["People",1964],["The Broadway Album",1985]],
+ l:[["People",1964],["Don't Rain on My Parade",1964]],
+ src:[["Britannica, Barbra Streisand","https://www.britannica.com/biography/Barbra-Streisand"],["Biography.com, Streisand","https://www.biography.com/actor/barbra-streisand"],["BroadwayWorld, Streisand","https://broadwayworld.com/people/barbra-streisand"],["IMDb, Streisand","https://www.imdb.com/name/nm0000659/bio"]]},
+{id:"liza",n:"Liza Minnelli",y:1972,f:10,g:"musical",pl:"",
+ s:"Dal debutto in Flora a Sally Bowles in Cabaret.",
+ d:["Esordisce a Broadway con Flora, the Red Menace (1965), musical di Kander e Ebb, e vince un Tony. Con loro lavora poi a lungo, anche in The Act (1977) e The Rink (1984), e in televisione nello speciale Liza with a Z, che vince un Emmy.","Nel film Cabaret (1972) interpreta Sally Bowles: vince l'Oscar come migliore attrice, in un film che ne vince otto in tutto. Con New York, New York (1977) resta legata a una delle canzoni più famose di Kander e Ebb."],
+ a:[],
+ l:[["Cabaret",1972]],
+ src:[["Britannica, Cabaret","https://www.britannica.com/topic/Cabaret-musical-by-Kander-and-Ebb"],["PBS, Kander e Ebb","https://www.pbs.org/wnet/broadway/stars/john-kander-and-fred-ebb/"],["Britannica Kids, Kander e Ebb","https://kids.britannica.com/students/article/Kander-and-Ebb/311943"],["New York Theatre Guide, Kander e Ebb","https://www.newyorktheatreguide.com/theatre-news/news/a-history-of-kander-and-ebb-musicals-on-broadway"]]},
+{id:"menzel",n:"Idina Menzel",y:2003,f:10,g:"musical",pl:"New York",
+ s:"Elphaba in Wicked ed Elsa in Frozen.",
+ d:["Nata a New York il 30 maggio 1971, studia alla New York University. Nel 1996 è candidata al Tony per Rent. Con Wicked (2003) è la prima Elphaba: la sua Defying Gravity diventa il punto di riferimento per chi ha poi interpretato la parte.","Dal 2013 dà la voce a Elsa nei film Disney della serie Frozen. Let It Go raggiunge il quinto posto nella Billboard Hot 100: è la prima attrice premiata con un Tony ad avere una canzone nella Top 10. Ha interpretato anche Shelby Corcoran nella serie Glee (2010-2013)."],
+ a:[],
+ l:[["Defying Gravity",2003],["Let It Go",2013]],
+ src:[["Wikipedia (en), Idina Menzel","https://www.wikipedia.org/wiki/Idina Menzel"],["MTI, Rent","https://www.mtishows.com.au/show-awards/1157"],["AOL, Schwartz","https://www.aol.com/stephen-schwartz-prince-egypt-pocahontas-205834482.html"],["Playbill, Schwartz","https://playbill.com/article/youre-gonna-be-popular-the-top-14-songs-by-stephen-schwartz-com-331497"]]},
+{id:"mammamia",n:"Mamma Mia!",y:1999,f:10,g:"musical",pl:"Londra",
+ s:"Il musical con le canzoni degli ABBA, nato dall'idea di Judy Craymer.",
+ d:["Judy Craymer, produttrice londinese nata il 26 ottobre 1957 e diplomata alla Guildhall School of Music and Drama, lavora con Benny Andersson e Björn Ulvaeus al musical Chess e ha l'idea di un musical con le canzoni degli ABBA. Nel 1996 fonda con loro la Littlestar per produrlo; debutta il 6 aprile 1999 al Prince Edward Theatre del West End.","Ha avuto 50 produzioni in 16 lingue ed è stato visto da più di 65 milioni di persone. Il film del 2008, con Meryl Streep e Pierce Brosnan, incassa oltre 600 milioni di dollari; Craymer produce anche il seguito del 2018."],
+ a:[],
+ l:[],
+ src:[["Wikipedia (en), Judy Craymer","https://en.wikipedia.org/wiki/Judy_Craymer"],["Mamma Mia!, Judy Craymer","https://mamma-mia.com/london/creative/judy-craymer"],["Mamma Mia!, storia","https://mamma-mia.com/a-truly-original-musical"]]}
+]);
+L=L.concat([
+ ["rodgers","sondheim","influence","Hammerstein è il maestro del giovane Sondheim"],
+ ["bernstein","sondheim","collab","West Side Story (1957): Bernstein musica, Sondheim testi"],
+ ["kander","liza","collab","Flora, Cabaret (film 1972), The Act, The Rink"],
+ ["rodgers","julie","collab","Cinderella, musical televisivo (1957)"],
+ ["lloydwebber","jcs","collab","Jesus Christ Superstar (1970-71), con Tim Rice"],
+ ["schwartz","menken","collab","Pocahontas (1995), due Oscar"],
+ ["miranda","menken","collab","Canzoni scritte insieme"],
+ ["schwartz","menzel","collab","Wicked (2003): Menzel è la prima Elphaba"],
+ ["larson","menzel","collab","Rent (1996): Menzel nel cast"],
+ ["schwartz","ariana","collab","Wicked (film 2024): Ariana Grande è Glinda"],
+ ["abba","mammamia","influence","Il musical è costruito sulle canzoni degli ABBA"]
+]);
 L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
  ["ellington","ella","influence","Ella apriva spesso i concerti con Take the A Train, la sigla di Ellington"],
  ["parker","davis","parent","Davis debutta nel quintetto bebop di Parker"],
@@ -1976,7 +2087,7 @@ L=L.filter(function(l){return !(l[0]==="donna"&&l[1]==="daftpunk");}).concat([
  ["beatles","ptn","influence","Ringo Starr (2020) è dedicata al batterista dei Beatles"]
 ]);
 
-FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese","Elettronica e dance");
+FAM.push("Folk e canzone di protesta","Musica per il cinema","Canzone francese","Elettronica e dance","Musical");
 N=N.concat([
 {id:"seeger",n:"Pete Seeger",y:1940,yw:"Esordio: 1940, con gli Almanac Singers",f:6,g:"folk",pl:"New York",
  s:"Il padre del folk revival: canzoni da cantare tutti insieme per i diritti, la pace e il lavoro.",
@@ -2441,8 +2552,8 @@ FAM.forEach(function(f,fi){
   });
   famLanes[fi]=Math.max(1,lanes.length);
 });
-var ORDER=[0,6,1,2,9,3,7,5,8,4].filter(function(i){return i<FAM.length;});
-var GROUPS=[{t:"Generi",f:[0,6,1,2,9,3,7]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
+var ORDER=[0,6,1,2,9,3,7,10,5,8,4].filter(function(i){return i<FAM.length;});
+var GROUPS=[{t:"Generi",f:[0,6,1,2,9,3,7,10]},{t:"Tradizioni nazionali",f:[5,8,4]}].map(function(g){g.f=g.f.filter(function(i){return i<FAM.length;});return g;}).filter(function(g){return g.f.length;});
 var famX=[],x0=AX;
 ORDER.forEach(function(fi){if(GROUPS.length>1&&fi===GROUPS[1].f[0])x0+=64;famX[fi]=x0;x0+=famLanes[fi]*LW+14;});
 var W=x0+8, H=yy(Y1)+20;
@@ -2482,7 +2593,7 @@ FAM.forEach(function(f,fi){
   ag.appendChild(el("rect",{x:famX[fi]-4,y:y0,width:famLanes[fi]*LW,height:y1-y0,rx:22,"class":"area",fill:"var(--c"+fi+")"}));
 });
 svg.appendChild(ag);
-var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia","Elettronica"],FT=[];
+var SHORTF=["Jazz, blues e soul","Rock","Pop e disco","Rap","Mondo","Italia","Folk","Cinema","Francia","Elettronica","Musical"],FT=[];
 FAM.forEach(function(f,fi){var ns=N.filter(function(n){return n.f===fi;});if(!ns.length)return;
   var y0=Math.min.apply(null,ns.map(function(n){return n.top;}))-26;
   var tx=(SHORTF[fi]||f).toUpperCase(),cxx=famX[fi]-4+famLanes[fi]*LW/2,ln=[tx];
