@@ -586,7 +586,7 @@ window.ALMANACCO_DATA = [
       title: "Otello - Ave Maria",
       composer: "Giuseppe Verdi",
       desc: "La preghiera di Desdemona nel quarto atto: una voce quasi recitata che si apre piano in melodia, con l'orchestra leggera attorno.",
-      ytId: ""
+      ytId: "Agks7aFynv0"
     },
     risonanze: {
       title: "Blue Rondo à la Turk",
