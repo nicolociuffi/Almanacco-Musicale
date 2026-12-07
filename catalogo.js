@@ -589,10 +589,10 @@ window.ALMANACCO_DATA = [
       ytId: "GfOhqhNxiDE"
     },
     risonanze: {
-      title: "Blue Rondo à la Turk",
-      artist: "Dave Brubeck",
-      desc: "Cool Jazz: l'incontro tra la metrica irregolare turca in $9/8$ ($2+2+2+3$) e il blues americano classico.",
-      ytId: "vKNZqM0d-xo"
+      title: "Migliore",
+      artist: "Pinguini Tattici Nucleari",
+      desc: "Pop-rock italiano: la canzone dedicata a Giulia Tramontano e al figlio Thiago, un racconto di speranza più che di cronaca.",
+      ytId: ""
     }
   },
   {
