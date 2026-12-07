@@ -583,10 +583,10 @@ window.ALMANACCO_DATA = [
     date: "12-07",
     tag: "7 Dicembre · Sant'Ambrogio / Prima della Scala",
     classica: {
-      title: "Don Carlo - Ella giammai m'amò",
+      title: "Otello - Ave Maria",
       composer: "Giuseppe Verdi",
-      desc: "L'angoscia solitaria di Filippo II: il violoncello solo introduce il più cupo e introspettivo monologo per basso del melodramma.",
-      ytId: "B7cM8G_dO5Y"
+      desc: "La preghiera di Desdemona nel quarto atto: una voce quasi recitata che si apre piano in melodia, con l'orchestra leggera attorno.",
+      ytId: ""
     },
     risonanze: {
       title: "Blue Rondo à la Turk",
